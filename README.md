@@ -7,13 +7,17 @@ npm run dev      # http://localhost:4180, rebuilds when a file changes (Node 22+
 npm run build    # writes dist/
 ```
 
-For a real build, give both addresses. The build stops if the sign-in address still points at your computer.
+## Putting it online
+
+**To show people, on Render:** sign in at render.com, choose New, then Blueprint, connect GitHub and pick this repository. Render reads `render.yaml` and gives an address like `weprepare.onrender.com`. Every push to main updates it. This is a preview: "Try an interview" goes to a page that says the app isn't online yet, and search engines are asked not to list any page. Anyone with the address can open it.
+
+**For real:** give both addresses. The build stops if the sign-in address points at your own computer.
 
 ```bash
 SITE_URL=https://your-domain APP_SIGNIN_URL=https://your-app/signin npm run build
 ```
 
-Then put `dist/` on any static host. Tell the host to serve `404.html` for missing pages. `dist/_headers` sets caching and security headers on Netlify and Cloudflare Pages; on another host, set the same ones by hand.
+On Render, set the same two under Environment instead. On another static host, upload `dist/`, serve `404.html` for missing pages, and set the headers in `dist/_headers` (Netlify and Cloudflare Pages read that file themselves).
 
 ## Where things are
 

@@ -1,0 +1,28 @@
+# Render hosts the site from this file: Dashboard, New, Blueprint, then choose this repository.
+# Every push to main puts the new version online.
+#
+# It is a preview until APP_SIGNIN_URL is set to the app's public sign-in page (Environment, in the dashboard).
+# With a domain of its own, also set SITE_URL to it.
+services:
+  - type: web
+    name: weprepare
+    runtime: static
+    branch: main
+    buildCommand: node build.mjs
+    staticPublishPath: ./dist
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
+      - path: /*
+        name: Permissions-Policy
+        value: camera=(), microphone=(), geolocation=()
+      - path: /*
+        name: X-Frame-Options
+        value: SAMEORIGIN
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=604800, stale-while-revalidate=2592000

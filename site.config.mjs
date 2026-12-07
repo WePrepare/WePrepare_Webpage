@@ -4,6 +4,9 @@
 
 import { story } from "./data/story.mjs";
 
+// The address this copy is served from. Set SITE_URL for a real build; Render sets its own.
+const address = process.env.SITE_URL ?? process.env.RENDER_EXTERNAL_URL;
+
 export const site = {
   name: "WePrepare",
   category: "Interview practice for campus placements",
@@ -12,11 +15,13 @@ export const site = {
   description:
     "WePrepare is interview practice for students preparing for campus placements, with an AI panel that follows up on what you actually said.",
 
-  // Where this site lives. Set SITE_URL for a real build: `SITE_URL=https://… npm run build`.
-  url: (process.env.SITE_URL ?? "http://localhost:4180").replace(/\/$/, ""),
+  url: (address ?? "http://localhost:4180").replace(/\/$/, ""),
 
-  // Where "Try an interview" goes: the app's sign-in page. Set APP_SIGNIN_URL for a real build.
-  signIn: process.env.APP_SIGNIN_URL ?? "http://localhost:5173/signin",
+  // Where "Try an interview" goes: the app's sign-in page. Set APP_SIGNIN_URL once the app is online.
+  // A hosted copy without it is a preview: the button goes to /try/, which says the app isn't online yet,
+  // and every page asks search engines not to list it.
+  signIn: process.env.APP_SIGNIN_URL ?? (address ? "/try/" : "http://localhost:5173/signin"),
+  preview: !!address && !process.env.APP_SIGNIN_URL,
 
   tryLabel: "Try an interview",
 

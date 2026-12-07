@@ -79,7 +79,8 @@ writeFileSync(join(dist, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>
 // Everyone may read the public pages, search and AI assistants included. Whether to refuse
 // crawlers that only collect training data is an open decision (see README).
 const SEARCH = ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Perplexity-User", "Claude-SearchBot", "Claude-User", "DuckDuckBot", "Applebot"];
-writeFileSync(join(dist, "robots.txt"), `# Every public page may be read. These are named so the choice is on record:\n# search engines and AI assistants that fetch pages to answer people's questions.\n${SEARCH.map((b) => `User-agent: ${b}\nAllow: /\n`).join("\n")}\n# Everyone else, including crawlers that collect AI training data, until the team decides otherwise.\nUser-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
+if (site.preview) writeFileSync(join(dist, "robots.txt"), "# This is a preview. Crawlers may read it, which is how link previews work,\n# but every page asks not to be listed.\nUser-agent: *\nAllow: /\n");
+else writeFileSync(join(dist, "robots.txt"), `# Every public page may be read. These are named so the choice is on record:\n# search engines and AI assistants that fetch pages to answer people's questions.\n${SEARCH.map((b) => `User-agent: ${b}\nAllow: /\n`).join("\n")}\n# Everyone else, including crawlers that collect AI training data, until the team decides otherwise.\nUser-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
 writeFileSync(join(dist, "llms.txt"), `# ${site.name}\n\n> ${site.description}\n\n${site.positioning}\n\nWePrepare is not a hiring or screening tool for employers, not an exam test series, and not an assistant for use during a real interview. It is new: no college has used it yet. The panel speaks English only.\n\n## Pages\n\n${open.map((b) => `- [${text(b.page.ogTitle ?? b.page.title)}](${site.url}${b.page.path}): ${b.page.description}`).join("\n")}\n`);
 
 // ---- the site's own rules ----
@@ -96,7 +97,7 @@ for (const { page, html, ld, faqs } of built) {
   if (text(title).length > 75) bad(`title is ${text(title).length} characters`);
   if (page.description.length < 70 || page.description.length > 160) bad(`description is ${page.description.length} characters (70 to 160)`);
   for (const [re, what] of BANNED) if (what && re.test(words)) bad(`contains ${what}: “${words.match(re)[0]}”`);
-  for (const m of words.matchAll(/\bwe ?prepare\b/gi)) if (m[0] !== "WePrepare") bad(`the name is written “${m[0]}”`);
+  for (const m of words.replace(/[\w-]+(\.[\w-]+)+/g, " ").matchAll(/\bwe ?prepare\b/gi)) if (m[0] !== "WePrepare") bad(`the name is written “${m[0]}”`);      // web addresses aside
   for (const m of html.matchAll(/<img [^>]*>/g)) if (!/ width="/.test(m[0]) || !/ height="/.test(m[0]) || !/ alt="/.test(m[0])) bad(`image without size or alt: ${m[0].slice(0, 80)}`);
   for (const m of html.matchAll(/(?:src|poster)="(\/[^"?]+)/g)) if (!existsSync(join(dist, m[1]))) bad(`missing file ${m[1]}`);
   for (const m of html.matchAll(/srcset="([^"]+)"/g)) for (const part of m[1].split(",")) { const f = part.trim().split(/\s+/)[0]; if (!existsSync(join(dist, f))) bad(`missing size ${f}`); }
@@ -117,7 +118,7 @@ for (const { page, html, ld, faqs } of built) {
 let reach = new Set(["/"]);
 for (let i = 0; i < 3; i++) reach = new Set([...reach].flatMap((p) => [p, ...(links.get(p) ?? [])]));
 for (const { page } of open) if (!reach.has(page.path)) problems.push(`${page.path}: more than three clicks from home`);
-if (process.env.SITE_URL && /localhost|127\.0\.0\.1/.test(site.signIn)) problems.push("SITE_URL is set for a real build, but APP_SIGNIN_URL still points at this computer");
+if (!/localhost|127\.0\.0\.1/.test(site.url) && /localhost|127\.0\.0\.1/.test(site.signIn)) problems.push("this copy is for the web, but APP_SIGNIN_URL points at this computer");
 
 // Netlify and Cloudflare Pages read this file. Another host needs the same settings in its own way.
 // Pictures keep their names when they are remade, so a browser may reuse one for a week and checks again after that.
@@ -145,3 +146,4 @@ for (const f of readdirSync(root)) if (f.startsWith("dist.old-") && f !== `dist.
 for (const w of warnings) console.warn("warning:", w);
 if (problems.length) { console.error(`\n${problems.length} problem(s):\n` + [...new Set(problems)].map((p) => "  " + p).join("\n")); process.exitCode = 1; }
 else console.log(`Built ${built.length} pages. “${site.tryLabel}” goes to ${site.signIn}`);
+if (site.preview) console.log(`This is a preview for ${site.url}: hidden from search engines. Set APP_SIGNIN_URL to make it the real site.`);
