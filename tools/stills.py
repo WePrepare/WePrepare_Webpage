@@ -23,8 +23,25 @@ def quality(w):  # checked at 100% against the master: below 86 the plaster and 
     return 86 if w <= 1920 else 88 if w <= 3840 else 90
 
 
+def grade(im):
+    """Morning only. Paper in morning sun is a warm near-white, and the renderer's film curve leaves it grey.
+    Brightens and warms what is both bright and colourless (paper, cards, the glare on the floor) and nothing else."""
+    out = np.empty((im.height, im.width, 3), np.uint8)
+    src = np.asarray(im)
+    for y in range(0, im.height, 256):               # in strips: an 8K picture is 400 MB as decimals
+        x = src[y:y + 256].astype(np.float32) / 255
+        low, high = x.min(2, keepdims=True), x.max(2, keepdims=True)
+        bright = np.clip((low - 0.50) / 0.22, 0, 1)
+        how = bright * bright * (3 - 2 * bright) * np.clip(1 - (high - low) / 0.16, 0, 1)
+        warm = np.sqrt(x) * np.array([1.012, 0.998, 0.958], np.float32)
+        out[y:y + 256] = np.clip(x * (1 - how) + warm * how, 0, 1) * 255 + 0.5
+    return Image.fromarray(out)
+
+
 def write(src, out_dir, stem, minimum, ui=False):
     im = Image.open(src).convert("RGB")
+    if not ui and stem.endswith("-light"):
+        im = grade(im)
     if im.width < minimum:
         raise SystemExit(f"{src.name} is {im.width}px wide; the site needs at least {minimum}px. Render or capture it again.")
     sizes = [w for w in WIDTHS if w < im.width * 0.92] + [im.width]   # no near-duplicate just under the full size
