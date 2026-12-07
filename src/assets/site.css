@@ -158,7 +158,7 @@ a:hover { text-decoration-color: currentColor; }
 /* pinned and scrubbed only when the script is running */
 .walk.live { height: 520svh; }
 .live .walk-pin { position: sticky; top: 0; height: 100svh; }
-.live .sheet { position: absolute; }
+.live .sheet { position: absolute; background: light-dark(rgb(252 250 245 / .6), transparent); }
 .live .sheet-a, .live .sheet-c { opacity: 0; translate: 0 14px; transition: opacity .6s var(--out), translate .8s var(--out); }
 .live .sheet-a.on, .live .sheet-c.on { opacity: 1; translate: 0 0; }
 .live mark { background-size: 0% 78%; transition: background-size 1.1s .25s cubic-bezier(.35, 0, .25, 1); }

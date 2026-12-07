@@ -72,7 +72,7 @@ if (walk && !calm.matches) {
     canvas.width = w * r; canvas.height = h * r;
     // where the sheet of paper is in the last frame, as a share of the picture
     const s = Math.max(w / 16, h / 9), iw = 16 * s, ih = 9 * s, x = (w - iw) / 2, y = (h - ih) / 2;
-    const l = Math.max(0, x + iw * 0.152), t = Math.max(0, y + ih * 0.069), rr = Math.min(w, x + iw * 0.848), b = Math.min(h, y + ih * 0.937);
+    const l = Math.max(0, x + iw * 0.155), t = Math.max(0, y + ih * 0.071), rr = Math.min(w, x + iw * 0.845), b = Math.min(h, y + ih * 0.936);
     sheet.style.cssText = `left:${l}px;top:${t}px;width:${rr - l}px;height:${b - t}px`;
     drawn = -1;
   };

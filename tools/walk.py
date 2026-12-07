@@ -31,6 +31,9 @@ for theme in ("light", "dark"):
                 f = Path(f"{t}/b{i + 1:03d}.png")
                 if f.exists():
                     frames[i] = Image.open(f).convert("RGB").copy()
+        for i in range(1, 2 * N - 2, 2):   # ffmpeg can drop the last in-between: blend its neighbours
+            if i not in frames:
+                frames[i] = Image.blend(frames[i - 1], frames[i + 1], 0.5)
     size = 0
     for i, im in sorted(frames.items()):
         for s, w, q in (("l", 1440, 72), ("s", 900, 64)):

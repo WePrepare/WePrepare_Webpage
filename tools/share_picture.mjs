@@ -24,7 +24,7 @@ await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-sche
 await cdp("Emulation.setDeviceMetricsOverride", { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
 await cdp("Page.navigate", { url: "http://localhost:4180/" });
 await wait(3500);
-await js(`(()=>{const s=document.createElement("style");s.textContent=".nav,.lamp,.top .btn,.menu,.walk-cue{display:none!important}.line-h1{top:150px!important;font-size:96px!important}.top .outer,.line,.walk-what{width:auto}.walk-what{font-size:24px!important;bottom:44px!important}.brand .name{font-size:26px!important}.mark{width:38px!important;height:36px!important}.top{height:110px!important}";document.head.append(s);scrollTo(0,0)})()`);
+await js(`(()=>{const s=document.createElement("style");s.textContent=".nav,.lamp,.top .btn,.menu,.walk-cue{display:none!important}.line-h1{top:150px!important;font-size:96px!important}.walk-what{font-size:24px!important;bottom:44px!important}.brand .name{font-size:26px!important}.mark{width:38px!important;height:36px!important}.top{height:110px!important;margin-bottom:-110px!important}";document.head.append(s);scrollTo(0,0)})()`);
 await wait(1500);
 await shoot(1200, 630, "og.png");
 await cdp("Emulation.setDeviceMetricsOverride", { width: 180, height: 180, deviceScaleFactor: 1, mobile: false });
