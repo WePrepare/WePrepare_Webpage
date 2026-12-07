@@ -31,7 +31,7 @@
   // and it changes evenly across a flat surface, which keeps walls and tabletops exact.
   const SHAPE = `#version 300 es
     precision highp float; precision highp int;
-    uniform highp sampler2D shape; uniform float most; uniform int coarse;
+    uniform highp sampler2D shape; uniform float most; uniform int coarse, lead;
     uniform vec4 region;                  // the part of the whole still this covers
     uniform vec3 still, eye;              // where each camera is: along the room, up, and how far it looks down
     uniform vec2 stillView, eyeView;      // half of what each sees, across and up, at one metre
@@ -41,7 +41,7 @@
       vec4 t = texelFetch(shape, g, 0) * 255.0 + .5;
       float near = (floor(t.r) * 256.0 + floor(t.g)) / 65535.0 * most;
       sure = mod(floor(t.b), 128.0) / 127.0;
-      ivec2 cell = ivec2(max(0, (gl_VertexID >> 1) - 1), gl_InstanceID) * coarse;      // a triangle's last corner speaks for its cell
+      ivec2 cell = ivec2(max(0, (gl_VertexID >> 1) - lead), gl_InstanceID) * coarse;      // one corner of a triangle speaks for its cell: the first, or (lead 1) the last
       torn = 0.0;
       for (int y = 0; y < coarse; y++) for (int x = 0; x < coarse; x++) torn = max(torn, step(.501, texelFetch(shape, min(cell + ivec2(x, y), size - 1), 0).b));
       at = mix(region.xy, region.zw, vec2(g) / vec2(size - 1));
@@ -51,6 +51,21 @@
       s = sin(eye.z); c = cos(eye.z);
       float w = v.y * c - v.z * s;
       gl_Position = vec4(v.x / eyeView.x, (v.y * s + v.z * c) / eyeView.y, w * .9999 - .08 * near, w);
+    }`;
+  // The shade that keeps the words and the menu readable: the left side, the foot and the top of the screen. It is the same
+  // as the one in site.css, which covers the plain picture. Drawn here it is nearly free; as layers over the canvas, the
+  // browser had to blend the whole screen twice for every frame, and that alone dropped some.
+  const SHADE = `
+    uniform vec3 screen; uniform float shade;          // width, height and ten rems, in pixels; how much of it
+    vec3 shaded(vec3 c, float a) {
+      vec2 p = vec2(gl_FragCoord.x, screen.y - gl_FragCoord.y), q = p / screen.xy;
+      float t = p.y / screen.z;
+      float side = .55 * clamp(1.0 - length((q - vec2(.12, .34)) / vec2(.85, .90)) / .68, 0.0, 1.0);
+      float foot = .58 * clamp(1.0 - (1.0 - q.y) / .26, 0.0, 1.0);
+      float top = t < .38 ? mix(.86, .62, t / .38) : t < .74 ? mix(.62, .18, (t - .38) / .36) : .18 * clamp((1.0 - t) / .26, 0.0, 1.0);
+      vec3 ink = vec3(8.0, 13.0, 11.0) / 255.0 * a;
+      c = mix(c, ink, side * shade); c = mix(c, ink, foot * shade);
+      return mix(c, ink, top * shade);
     }`;
   const ROOM = `#version 300 es
     precision highp float; in vec2 at; in float sure; flat in float torn;
@@ -64,12 +79,12 @@
     }`;
   const CHAIR = `#version 300 es
     precision highp float; in vec2 at; in float sure; flat in float torn;
-    uniform sampler2D picture; uniform vec4 cut; uniform float fade; out vec4 o;
-    void main() { o = texture(picture, (at - cut.xy) / (cut.zw - cut.xy)) * fade * smoothstep(1.0, .975, at.y); }`;
+    uniform sampler2D picture; uniform vec4 cut; uniform float fade; out vec4 o;${SHADE}
+    void main() { o = texture(picture, (at - cut.xy) / (cut.zw - cut.xy)) * fade * smoothstep(1.0, .975, at.y); o.rgb = shaded(o.rgb, o.a); }`;
   const FULL = `#version 300 es
     void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4.0 - 1.0, 0.0, 1.0); }`;
   const BLEND = `#version 300 es
-    precision highp float; uniform sampler2D a, b; uniform highp sampler2D da, db; uniform float t; out vec4 o;
+    precision highp float; uniform sampler2D a, b; uniform highp sampler2D da, db; uniform float t; out vec4 o;${SHADE}
     void main() {
       ivec2 p = ivec2(gl_FragCoord.xy);
       vec4 A = texelFetch(a, p, 0), B = texelFetch(b, p, 0);
@@ -79,7 +94,7 @@
       wb *= 1.0 - smoothstep(1.05, 1.15, na / nb) * smoothstep(.5, .9, A.a) * smoothstep(0.0, .12, 1.0 - t);
       vec3 c = wa + wb > 0.0 ? (A.rgb * wa + B.rgb * wb) / (wa + wb) : vec3(.07, .05, .035);
       float grain = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.06711, .005837)))) - .5;          // half a shade of 256: keeps gradients smooth through the blend
-      o = vec4(c + grain / 255.0, 1.0);
+      o = vec4(shaded(c, 1.0) + grain / 255.0, 1.0);
     }`;
 
   function makeRoom(canvas) {
@@ -95,6 +110,8 @@
     const still = program(SHAPE, ROOM), chair = program(SHAPE, CHAIR), blend = program(FULL, BLEND);
     if (![still, chair, blend].every((p) => p.ok())) return null;
     gl.bindVertexArray(gl.createVertexArray());                              // every corner is worked out on the card
+    const first = gl.getExtension("WEBGL_provoking_vertex");                 // let the first corner speak, as Windows graphics prefer; otherwise the browser adds a slow step
+    if (first) first.provokingVertexWEBGL(first.FIRST_VERTEX_CONVENTION_WEBGL);
     const sharp = gl.getExtension("EXT_texture_filter_anisotropic");         // keeps the tabletop crisp at a low angle
     const texture = (min, mag, fill) => {
       const t = gl.createTexture();
@@ -104,13 +121,25 @@
       fill();
       return t;
     };
-    let W = 1, H = 1, layers = [];
+    // Somewhere to draw the two stills and their blend: full size for when the camera rests, and smaller for while it moves.
+    // Each has exactly the pixels it needs, because the card wipes a whole buffer even when only a corner of it is used.
+    const buffers = (w, h) => ({ w, h, layers: [0, 1, 2].map((n) => {
+      const l = { frame: gl.createFramebuffer() };
+      l.colour = texture(gl.NEAREST, gl.NEAREST, () => gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h));
+      if (n < 2) l.depth = texture(gl.NEAREST, gl.NEAREST, () => gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT16, w, h));
+      gl.bindFramebuffer(gl.FRAMEBUFFER, l.frame);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, l.colour, 0);
+      if (n < 2) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, l.depth, 0);
+      return l;
+    }) });
+    const drop = (set) => { for (const l of set?.layers ?? []) { gl.deleteTexture(l.colour); gl.deleteTexture(l.depth ?? null); gl.deleteFramebuffer(l.frame); } };
+    let W = 1, H = 1, full, quick;
     const fill = (bmp) => gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bmp);
     const look = (prog, part, key, eye, coarse) => {
       gl.useProgram(prog.p);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, part.picture); gl.uniform1i(prog.u("picture"), 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, part.shape.tex); gl.uniform1i(prog.u("shape"), 1);
-      gl.uniform1i(prog.u("coarse"), coarse); gl.uniform1f(prog.u("most"), part.shape.most);
+      gl.uniform1i(prog.u("coarse"), coarse); gl.uniform1i(prog.u("lead"), first ? 0 : 1); gl.uniform1f(prog.u("most"), part.shape.most);
       gl.uniform4f(prog.u("region"), ...part.shape.crop); gl.uniform4f(prog.u("cut"), ...part.cut);
       const x = 18 / key.cam[3], wide = 18 / eye[3], a = W / H;               // 36 mm film; the view covers the screen, cropped like object-fit: cover
       gl.uniform3f(prog.u("still"), key.cam[0], key.cam[1], key.cam[2] * rad); gl.uniform2f(prog.u("stillView"), x, x / WIDE);
@@ -122,16 +151,8 @@
       max: gl.getParameter(gl.MAX_TEXTURE_SIZE),
       resize(w, h) {
         W = w; H = h;
-        for (const l of layers) { gl.deleteTexture(l.colour); gl.deleteTexture(l.depth); gl.deleteFramebuffer(l.frame); }
-        layers = [0, 1, 2].map((n) => {                                        // two stills, and their blend when it is drawn smaller than the screen
-          const l = { frame: gl.createFramebuffer() };
-          l.colour = texture(gl.NEAREST, gl.NEAREST, () => gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H));
-          if (n < 2) l.depth = texture(gl.NEAREST, gl.NEAREST, () => gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT16, W, H));
-          gl.bindFramebuffer(gl.FRAMEBUFFER, l.frame);
-          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, l.colour, 0);
-          if (n < 2) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, l.depth, 0);
-          return l;
-        });
+        drop(full); drop(quick);
+        full = quick = null;
       },
       /** A still, with its smaller levels built on the card. A patch can be laid over part of it first. */
       picture: (bmp, patch) => texture(gl.LINEAR_MIPMAP_LINEAR, gl.LINEAR, () => {
@@ -142,9 +163,12 @@
       }),
       shape: (bmp) => texture(gl.NEAREST, gl.NEAREST, () => fill(bmp)),
       free: (t) => gl.deleteTexture(t),
-      /** One frame: up to two stills from where the camera is, blended, then your chair in front. coarse: 2 for half the cells. most: the pixels it may use. */
-      draw(eye, a, b, t, chairs, coarse, most) {
+      /** One frame: up to two stills from where the camera is, blended, then your chair in front. coarse: 2 for half the cells. most: the pixels it may use. shade: how much, and ten rems in canvas pixels. */
+      draw(eye, a, b, t, chairs, coarse, most, [shade, tall]) {
         const k = Math.min(1, Math.sqrt(most / (W * H))), w = Math.round(W * k), h = Math.round(H * k);
+        if (k === 1) full ??= buffers(W, H);
+        else if (quick?.w !== w || quick.h !== h) { drop(quick); quick = buffers(w, h); }
+        const { layers } = k === 1 ? full : quick;
         gl.viewport(0, 0, w, h);
         gl.disable(gl.BLEND);
         gl.enable(gl.DEPTH_TEST);
@@ -167,6 +191,8 @@
         gl.useProgram(blend.p);
         [[layers[0].colour, "a"], [layers[1].colour, "b"], [layers[0].depth, "da"], [layers[1].depth, "db"]].forEach(([tex, name], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(blend.u(name), i); });
         gl.uniform1f(blend.u("t"), t);
+        for (const prog of [blend, chair]) { gl.useProgram(prog.p); gl.uniform3f(prog.u("screen"), w, h, tall * k); gl.uniform1f(prog.u("shade"), shade); }
+        gl.useProgram(blend.p);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -244,8 +270,8 @@
     // The moment the camera settles, the room is drawn at the screen's full resolution (up to 2x). While you move it uses at
     // most two million pixels and half the cells: nobody can see the difference in motion, and it more than halves the work.
     // A computer that still can't keep 60 frames a second gets fewer. Text is never on the canvas, so it always stays sharp.
-    const scale = Math.min(devicePixelRatio || 1, 2);
-    let budget = 2.2e6, slow = 0, timed = 0, lastT = 0, lastLoad = 0, calm = 0, wasFine = false;
+    const scale = Math.min(devicePixelRatio || 1, 2), tenRems = 10 * parseFloat(getComputedStyle(document.documentElement).fontSize);
+    let budget = 1.9e6, slow = 0, timed = 0, lastT = 0, lastLoad = 0, calm = 0, wasFine = false;
     const fit = () => {
       const box = walk.querySelector(".walk-pin").getBoundingClientRect();
       W = canvas.width = Math.round(box.width * scale);
@@ -270,7 +296,7 @@
         chairs.push({ part: S.chairs[j], key: C[j], fade: 1 });                // whole, down to its feet, which the next one cuts off
         if (C[j + 1]) chairs.push({ part: S.chairs[j + 1], key: C[j + 1], fade: smooth(.3, .75, (p - C[j].at) / (C[j + 1].at - C[j].at)) });
       }
-      R.draw(eye, a, b, !b ? 0 : !a ? 1 : smooth(.12, .72, s), chairs, fine ? 1 : 2, fine ? Infinity : budget);
+      R.draw(eye, a, b, !b ? 0 : !a ? 1 : smooth(.12, .72, s), chairs, fine ? 1 : 2, fine ? Infinity : budget, [1 - smooth(.56, .66, p), tenRems * scale]);
       if (!canvas.classList.contains("ready")) { canvas.classList.add("ready"); setTimeout(() => canvas.classList.add("done"), 500); }
     };
     const speak = () => {                                                     // the lines and the sheet follow the scroll on their own
@@ -293,7 +319,7 @@
         const now = performance.now();
         if (!fine && lastT && now - lastT < 100 && now - lastLoad > 500) { timed++; if (now - lastT > 24) slow++; }
         lastT = fine ? 0 : now;
-        if (timed >= 24) { if (slow > 2 && budget > .8e6) budget *= .7; timed = slow = 0; }
+        if (timed >= 24) { if (slow > 1 && budget > .8e6) budget *= .7; timed = slow = 0; }
       } else lastT = 0;
       if (visible) requestAnimationFrame(frame); else looping = false;
     };

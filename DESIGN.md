@@ -87,9 +87,9 @@ Calm and exact; nothing bounces. Only transforms, opacity and canvas drawing mov
 - **Questions** open to their height smoothly where the browser supports it.
 - **Reduced motion, data saver, or no WebGL 2** shows the still room and every line of the sheet as a plain page.
 
-**How smooth:** `node tools/smooth.mjs light` (or `dark`) scrolls the home page with a mouse wheel and times every frame. On 8 December 2026, on a laptop's built-in graphics (Intel Iris Xe) with a 2× screen of 1440 × 900, every frame of the walk took 17.9 ms or less in both themes. 16.7 ms is 60 frames a second. While you move, the room is drawn with at most two million pixels; when the camera settles, at the screen's full resolution. A slower computer gets fewer pixels in motion.
+**How smooth:** `node tools/smooth.mjs light` (or `dark`) scrolls the home page with a mouse wheel and times every frame. On 8 December 2026, on a laptop's built-in graphics (Intel Iris Xe, 1440 × 900, 18 runs at 2× and 4 at 1×, both themes), 21 of 22 runs of the walk had no frame over 18 ms; the other had two slow ones. 16.7 ms is 60 frames a second. The card itself spends about 9 ms on a frame. While you move, the room is drawn with at most two million pixels; when the camera settles, at the screen's full resolution. A slower computer gets fewer pixels in motion.
 
-**Found to drop frames, so don't bring them back:** `backdrop-filter` on the header, the browser's own video controls while scrolling past, and drawing very large images on a 2D canvas.
+**Found to drop frames, so don't bring them back:** `backdrop-filter` on the header, the browser's own video controls while scrolling past, drawing very large images on a 2D canvas, see-through layers over the moving canvas (the shade behind the words is drawn with the room for this reason), and buffers larger than what is drawn into them.
 
 ## The room
 

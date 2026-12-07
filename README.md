@@ -47,7 +47,7 @@ With the dev server running:
 | `node tools/smooth.mjs light` | Scrolls the home page with a mouse wheel and times every frame. Also `dark`. |
 | `node tools/look.mjs http://localhost:4180/students/ shots` | Photographs a page in both themes, on desktop and phone. |
 
-On 8 December 2026: the main content of every page tested appeared within 1.5 seconds on a phone over 4G, nothing on the page moved while loading, and every frame of the walk took 17.9 ms or less (16.7 ms is 60 frames a second). The walk was also checked in Firefox and in Safari's engine.
+On 8 December 2026: the main content of every page tested appeared within 1.5 seconds on a phone over 4G, nothing on the page moved while loading, and 21 of 22 runs of the walk on a laptop with built-in graphics had no frame over 18 ms (16.7 ms is 60 frames a second). The walk was also checked in Firefox and in Safari's engine.
 
 ## The full-size pictures
 
