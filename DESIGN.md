@@ -13,7 +13,7 @@
 
 **You walk into the interview room and sit down.**
 
-Scrolling moves you from the door to your chair, then down to the sheet of paper on the table. On that sheet, a real question is asked, a student gets it wrong, and the interviewer doesn't let it go. The rest of the site is what happens next, set quietly.
+Scrolling walks you in from the door, past your chair and into it, then down to the sheet of paper on the table. On that sheet, a real question is asked, a student gets it wrong, and the interviewer doesn't let it go. The rest of the site is what happens next, set quietly.
 
 **Light is the morning. Dark is the same room at night, under the lamp.** Same camera, two renders.
 
@@ -64,11 +64,13 @@ Every picture is ultra HD at the source, and each screen downloads only the size
 
 | Picture | Source | Smallest allowed |
 |---|---|---|
-| The room from the door (the opening view, which zooms) | Blender render, 7680 × 4320 | 7680 wide |
-| The room from your chair, the paper, the panel's side | Blender renders, 5120 × 2880 | 5120 wide |
+| The room from the door, the opening view | Blender render, 7680 × 4320 | 7680 wide |
+| Five more viewpoints on the walk, and the panel's side | Blender renders, 5120 × 2880 | 5120 wide |
 | App screens | Real captures at 5–6× screen resolution | 3840 wide |
 
-`tools/stills.py` writes each in widths from 960 up to its own size, never above it, and lists them in `src/assets/pictures.json`. The build refuses a picture under its minimum, a srcset that names a missing file, and light and dark versions of different sizes. WebP quality is 86–90: checked at 100% against the masters, lower settings smoothed away the plaster and wood grain.
+`tools/stills.py` writes each in widths from 960 up to its own size, never above it, and lists them in `src/assets/pictures.json`. The build refuses a picture under its minimum, a srcset that names a missing file, and light and dark versions of different sizes. In the walk, no desktop screen gets a still under 4K; phones get 2560. WebP quality is 86–92: checked at 100% against the masters, lower settings smoothed away the plaster and wood grain. The night pictures and the sheet of paper get a trace of film grain first, because compression turns their soft gradients into steps.
+
+The morning stills are graded once: paper and name cards, which the renderer leaves grey, become a warm near-white. Nothing else in the picture changes.
 
 The four clips are the exception: real screen recordings at 1440 × 900. Making them 4K means recording new sessions; enlarging them would only blur them.
 
@@ -77,12 +79,20 @@ The four clips are the exception: real screen recordings at 1440 × 900. Making 
 Calm and exact; nothing bounces. Only transforms, opacity and canvas drawing move, so the graphics card does the work.
 
 - **Scrolling** is smoothed with Lenis on wheels and trackpads. Touch keeps its own.
-- **The walk** draws the visible part of the full-resolution still on a canvas each frame, so the zoom stays sharp all the way in. The stills are decoded off the main thread before they are needed. From the door the camera zooms in 2.2 times, dissolves to the view from the chair (rendered with the lens that matches that exact zoom, so the dissolve doesn't show), then pans down to the paper, wood meeting wood.
-- **Lines** arrive and leave on their own clock (opacity, rise, a little blur), so a fast scroll never leaves one half-drawn.
+- **The walk is a real camera move, not a zoom.** Six stills were taken on the way from the door to the paper. Each is laid over the shape of the room as that viewpoint sees it, and one camera travels along the path, so near things pass faster than far ones. Between two viewpoints both are drawn, and each is used where it knows best. Your chair is a separate picture, taken from four points because you pass so close to it, with the room complete behind it. It is drawn with WebGL 2 in `src/assets/walk.js`, where the method is explained.
+- **Why not a video:** the first walk was 61 frames at 1440 × 810, soft on a good screen and stepped when you scrolled slowly. Enough 4K frames would be about 20 MB for each theme. The stills and shapes are 3 to 4 MB for a theme on a laptop and about half that on a phone, stay sharp, and have every position in between. The first screen needs only the first still.
+- **Lines** arrive and leave on their own clock (opacity and a short rise), so a fast scroll never leaves one half-drawn.
+- **Clips** show our own play button. The browser's control bar covers the picture, and takes over once the clip plays.
 - **Switching theme** first fetches and decodes the other theme's pictures on screen, then cross-fades.
 - **Questions** open to their height smoothly where the browser supports it.
-- **Reduced motion** shows the still room and every line of the sheet as a plain page.
+- **Reduced motion, data saver, or no WebGL 2** shows the still room and every line of the sheet as a plain page.
+
+**How smooth:** `node tools/smooth.mjs light` (or `dark`) scrolls the home page with a mouse wheel and times every frame. On 8 December 2026, on a laptop's built-in graphics (Intel Iris Xe) with a 2× screen of 1440 × 900, every frame of the walk took 17.9 ms or less in both themes. 16.7 ms is 60 frames a second. While you move, the room is drawn with at most two million pixels; when the camera settles, at the screen's full resolution. A slower computer gets fewer pixels in motion.
+
+**Found to drop frames, so don't bring them back:** `backdrop-filter` on the header, the browser's own video controls while scrolling past, and drawing very large images on a 2D canvas.
 
 ## The room
 
-`tools/room_assets.py` and `tools/room_assets_2k.py` fetch the furniture, floor, wall and sky (Poly Haven, public domain). `tools/room_scene.py` builds and renders the four shots in Blender. `tools/stills.py` turns them into web pictures. The names on the cards are three of the app's interviewers.
+`tools/room_assets.py` and `tools/room_assets_2k.py` fetch the furniture, floor, wall and sky (Poly Haven, public domain). `tools/room_scene.py` builds the scene in Blender, renders the stills and measures the shapes; the jobs to run are listed at its top. `tools/stills.py` turns all of it into web pictures. The names on the cards are three of the app's interviewers.
+
+The stills and the shapes have to come from the same scene. If a camera, a chair or the table moves, make both again.

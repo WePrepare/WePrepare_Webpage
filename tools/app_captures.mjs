@@ -17,7 +17,7 @@ const report = "/mock/a2fc69e3-ded6-46a7-8ebb-609079be9291/report", goal = "/goa
 
 const exe = process.env.BROWSER_PATH ?? "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const port = 9450, wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const b = spawn(exe, ["--headless=new", `--remote-debugging-port=${port}`, "--hide-scrollbars", "--no-first-run", `--user-data-dir=${mkdtempSync(join(tmpdir(), "app-"))}`, "about:blank"], { stdio: "ignore" });
+const b = spawn(exe, ["--headless=new", "--window-size=1600,1000", `--remote-debugging-port=${port}`, "--hide-scrollbars", "--no-first-run", `--user-data-dir=${mkdtempSync(join(tmpdir(), "app-"))}`, "about:blank"], { stdio: "ignore" });
 let tab;
 for (let i = 0; i < 80 && !tab; i++) { await wait(250); tab = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((l) => l.find((t) => t.type === "page")).catch(() => null); }
 const ws = new WebSocket(tab.webSocketDebuggerUrl);

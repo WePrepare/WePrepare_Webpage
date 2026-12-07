@@ -8,7 +8,7 @@
 #   <shot>:<w>:<h>:<samples>          a still:                        door:7680:4320:28,seat:5120:2880:28,turn:5120:2880:28,paper:5120:2880:28,panel:5120:2880:28
 #   bare:<shot>:<w>:<h>:<samples>     the same without your chair     bare:hall:5120:2880:28,bare:chair:5120:2880:28
 #   patch:<shot>:<w>:<h>:<samples>    only the part your chair covers, without the chair        patch:door:7680:4320:28
-#   mine:<shot>:<w>:<h>:<samples>     your chair alone, on a transparent ground                 mine:door:7680:4320:48,mine:hall:5120:2880:48
+#   mine:<shot>:<w>:<h>:<samples>     your chair alone, on a transparent ground                 mine:door:7680:4320:48,mine:hall:5120:2880:48,mine:pass:5120:2880:48,mine:over:5120:2880:48
 #   geo:<shot>                        how far away everything is from there, without your chair: geo:door,geo:hall,geo:chair,geo:seat,geo:turn,geo:paper
 # The site draws the walk by laying each still over the shape that "geo" measured (src/assets/walk.js), so the stills and the shapes
 # have to come from the same scene. Move a camera or a chair, and both must be made again.
@@ -146,6 +146,8 @@ SHOTS={  # camera, target, lens, focus point, f-stop. The first six are the walk
  "paper":((0,-.305,1.175),(0,-.29,.755),35,(0,-.29,.755),5),
  "panel":((.95,3.1,1.62),(-.35,-2.2,.78),30,(0,-1.3,.8),3.2),     # the view from the other side, used further down the page
 }
+SHOTS["pass"]=((0,-3.05,1.402),(0,-.05,1.0495),19,(0,.2,.85),8)    # two more points on the way, only for pictures of your chair, which you pass very close to
+SHOTS["over"]=((0,-2.5,1.374),(0,.5,.971),19,(0,.2,.85),8)
 GW,GH,RAYS=960,540,2          # cells of the measured shape, and rays a cell each way. tools/room_shape.py relies on them.
 def aim(name):
     (p,q,f,fp,fs)=SHOTS[name]; p,q=Vector(p),Vector(q); cam.location=p; cam.rotation_euler=(q-p).to_track_quat("-Z","Y").to_euler(); cd.lens=f

@@ -46,7 +46,11 @@ if (lamp) {
 // ---- the header is clear over the room, paper everywhere else ----
 const top_ = $("[data-top]"), walk = $("[data-walk]");
 let over = null;
-const header = () => { const o = !!walk && walk.getBoundingClientRect().bottom > 90; if (o !== over) { over = o; top_.classList.toggle("over", o); } };
+const header = () => {
+  const room = walk && (walk.classList.contains("live") ? walk : $(".walk-room", walk));      // without the walk, only the picture is dark
+  const o = !!room && room.getBoundingClientRect().bottom > 90;
+  if (o !== over) { over = o; top_.classList.toggle("over", o); }
+};
 addEventListener("scroll", header, { passive: true });
 header();
 

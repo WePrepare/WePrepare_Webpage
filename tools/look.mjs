@@ -14,7 +14,7 @@ if (!url || !exe) throw new Error("usage: node look.mjs <url> [outDir]  (set BRO
 mkdirSync(out, { recursive: true });
 
 const port = 9300 + (process.pid % 600), wait = ms => new Promise(r => setTimeout(r, ms));
-const browser = spawn(exe, ["--headless=new", `--remote-debugging-port=${port}`, "--hide-scrollbars", "--no-first-run",
+const browser = spawn(exe, ["--headless=new", "--window-size=1600,1000", `--remote-debugging-port=${port}`, "--hide-scrollbars", "--no-first-run",
   `--user-data-dir=${mkdtempSync(join(tmpdir(), "look-"))}`, "about:blank"], { stdio: "ignore" });
 let tab;
 for (let i = 0; i < 60 && !tab; i++) {

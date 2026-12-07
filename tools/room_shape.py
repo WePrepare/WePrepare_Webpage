@@ -44,13 +44,15 @@ def trust(mask, cells):
 def shape_of_room(near):
     # Carry each nearer surface a little past its outline, along its own plane: the object keeps its edge, and what
     # stretches when the camera moves is the background.
-    for _ in range(RAYS + 1):
+    rim = np.ones(near.shape)                       # that margin is background seen at the wrong distance: trusted less the further out it is
+    for n in range(RAYS + 1):
         best = near.copy()
         for d in AROUND:
             jump, value = jump_to(near, d)
             best = np.where(jump & (value > best), value, best)
+        rim[best != near] = 1 - (n + 1) / (RAYS + 1.5)
         near = best
-    v = near[::RAYS, ::RAYS]
+    v, rim = near[::RAYS, ::RAYS], rim[::RAYS, ::RAYS]
     behind, far_behind = np.zeros(v.shape, bool), np.zeros(v.shape, bool)
     across, down = np.zeros(v.shape, bool), np.zeros(v.shape, bool)      # a big jump to the next point, right and below
     for d in AROUND:
@@ -68,12 +70,12 @@ def shape_of_room(near):
             down |= shift(big, 1, 0)
     torn = across | shift(across, 1, 0) | down | shift(down, 0, 1)
     # Background beside a nearer object is what another viewpoint shows better, so trust it gradually: over 14 cells, or
-    # 2 at a small step. The object itself is trusted right up to its outline.
-    sure = np.ones(v.shape)
+    # 2 at a small step. The object itself is trusted right up to its outline, and its margin less and less.
+    sure = rim
     if behind.any():
         nearest = distance_transform_edt(~behind, return_distances=False, return_indices=True)
         background = v <= v[tuple(nearest)] * 1.03
-        sure = np.where(background, np.minimum(trust(far_behind, 14), trust(behind, 2)), 1.0)
+        sure = np.where(background, np.minimum(trust(far_behind, 14), trust(behind, 2)), rim)
     return v, sure, torn
 
 

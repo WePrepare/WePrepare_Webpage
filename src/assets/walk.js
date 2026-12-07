@@ -54,8 +54,9 @@
     }`;
   const ROOM = `#version 300 es
     precision highp float; in vec2 at; in float sure; flat in float torn;
-    uniform sampler2D picture; uniform vec4 cut; uniform float away; out vec4 o;
+    uniform sampler2D picture, other; uniform vec4 cut; uniform float away, spare; out vec4 o;
     void main() {
+      if (spare > .5 && texelFetch(other, ivec2(gl_FragCoord.xy), 0).a > .98) discard;              // the other still is sure here, and has it to itself
       vec2 uv = (at - cut.xy) / (cut.zw - cut.xy);
       if (uv.x < 0.0 || uv.x > 1.0) discard;
       vec2 e = smoothstep(vec2(0.0), vec2(.07, .09), min(at, 1.0 - at));                       // trust its borders less
@@ -76,7 +77,9 @@
       float wa = A.a * (1.0 - t + .15 * (1.0 - B.a)), wb = B.a * (t + .15 * (1.0 - A.a));
       wa *= 1.0 - smoothstep(1.05, 1.15, nb / na) * smoothstep(.5, .9, B.a) * smoothstep(0.0, .12, t);          // what is clearly nearer hides the rest
       wb *= 1.0 - smoothstep(1.05, 1.15, na / nb) * smoothstep(.5, .9, A.a) * smoothstep(0.0, .12, 1.0 - t);
-      o = wa + wb > 0.0 ? vec4((A.rgb * wa + B.rgb * wb) / (wa + wb), 1.0) : vec4(.07, .05, .035, 1.0);
+      vec3 c = wa + wb > 0.0 ? (A.rgb * wa + B.rgb * wb) / (wa + wb) : vec3(.07, .05, .035);
+      float grain = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.06711, .005837)))) - .5;          // half a shade of 256: keeps gradients smooth through the blend
+      o = vec4(c + grain / 255.0, 1.0);
     }`;
 
   function makeRoom(canvas) {
@@ -120,13 +123,13 @@
       resize(w, h) {
         W = w; H = h;
         for (const l of layers) { gl.deleteTexture(l.colour); gl.deleteTexture(l.depth); gl.deleteFramebuffer(l.frame); }
-        layers = [0, 1].map(() => {
+        layers = [0, 1, 2].map((n) => {                                        // two stills, and their blend when it is drawn smaller than the screen
           const l = { frame: gl.createFramebuffer() };
           l.colour = texture(gl.NEAREST, gl.NEAREST, () => gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H));
-          l.depth = texture(gl.NEAREST, gl.NEAREST, () => gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, W, H));
+          if (n < 2) l.depth = texture(gl.NEAREST, gl.NEAREST, () => gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT16, W, H));
           gl.bindFramebuffer(gl.FRAMEBUFFER, l.frame);
           gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, l.colour, 0);
-          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, l.depth, 0);
+          if (n < 2) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, l.depth, 0);
           return l;
         });
       },
@@ -135,26 +138,31 @@
         fill(bmp);
         if (patch) gl.texSubImage2D(gl.TEXTURE_2D, 0, patch.x, patch.y, gl.RGBA, gl.UNSIGNED_BYTE, patch.bmp);
         gl.generateMipmap(gl.TEXTURE_2D);
-        if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+        if (sharp) gl.texParameterf(gl.TEXTURE_2D, sharp.TEXTURE_MAX_ANISOTROPY_EXT, 4);
       }),
       shape: (bmp) => texture(gl.NEAREST, gl.NEAREST, () => fill(bmp)),
       free: (t) => gl.deleteTexture(t),
-      /** One frame: up to two stills from where the camera is, blended, then your chair in front. */
-      draw(eye, a, b, t, chairs, coarse) {
-        gl.viewport(0, 0, W, H);
+      /** One frame: up to two stills from where the camera is, blended, then your chair in front. coarse: 2 for half the cells. most: the pixels it may use. */
+      draw(eye, a, b, t, chairs, coarse, most) {
+        const k = Math.min(1, Math.sqrt(most / (W * H))), w = Math.round(W * k), h = Math.round(H * k);
+        gl.viewport(0, 0, w, h);
         gl.disable(gl.BLEND);
         gl.enable(gl.DEPTH_TEST);
         gl.depthFunc(gl.LEQUAL);
         gl.clearColor(0, 0, 0, 0);
-        [a, b].forEach((s, i) => {
+        const order = t >= 1 ? [1, 0] : [0, 1];                                // the one that counts goes first
+        order.forEach((i, n) => {
+          const s = [a, b][i];
           gl.bindFramebuffer(gl.FRAMEBUFFER, layers[i].frame);
           gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
           if (!s) return;
           const go = look(still, s.part, s.key, eye, coarse);
+          gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, n ? layers[order[0]].colour : null); gl.uniform1i(still.u("other"), 2);
+          gl.uniform1f(still.u("spare"), n && (t <= 0 || t >= 1) ? 1 : 0);
           gl.uniform1f(still.u("away"), s.away);
           go();
         });
-        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, k < 1 ? layers[2].frame : null);
         gl.disable(gl.DEPTH_TEST);
         gl.useProgram(blend.p);
         [[layers[0].colour, "a"], [layers[1].colour, "b"], [layers[0].depth, "da"], [layers[1].depth, "db"]].forEach(([tex, name], i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(blend.u(name), i); });
@@ -162,7 +170,12 @@
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-        for (const c of chairs) { const go = look(chair, c.part, c.key, eye, coarse); gl.uniform1f(chair.u("fade"), c.fade); go(); }
+        for (const c of chairs.filter((c) => c.fade > 0)) { const go = look(chair, c.part, c.key, eye, coarse); gl.uniform1f(chair.u("fade"), c.fade); go(); }
+        if (k < 1) {
+          gl.bindFramebuffer(gl.READ_FRAMEBUFFER, layers[2].frame);
+          gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+          gl.blitFramebuffer(0, 0, w, h, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.LINEAR);
+        }
       },
     };
   }
@@ -171,13 +184,15 @@
   window.startWalk = (walk, { isDark, onSheet }) => {
     const canvas = walk.querySelector("[data-room]"), R = "createImageBitmap" in window && makeRoom(canvas);
     if (!R) return null;
-    walk.classList.add("live", "settling");
-    const { stills: K, sheet: paper } = JSON.parse(walk.dataset.shots), sheet = walk.querySelector(".sheet");
+    walk.classList.add("live", "settling", "no-paper");
+    const { stills: K, chairs: C, sheet: paper } = JSON.parse(walk.dataset.shots), sheet = walk.querySelector(".sheet");
     const lines = [...walk.querySelectorAll("[data-at]")].map((el) => ({ el, at: el.dataset.at.split(" ").map(Number), on: null }));
     const beats = [...walk.querySelectorAll("[data-beat]")].map((el) => ({ el, at: +el.dataset.beat, on: null }));
     const small = matchMedia("(max-width: 44rem)").matches, store = { light: {}, dark: {} }, wanted = {}, shapes = {};
     const when = K.map((k) => k.at), way = [0, 1, 2].map((i) => path(when, K.map((k) => k.cam[i]))).concat(path(when, K.map((k) => k.view)));
-    let W = 0, H = 0, p = 0, drawnAt = -1, dirty = true, visible = true, looping = false, down = null, lastScroll = 0, coarse = small ? 2 : 1, lastEye = [];
+    for (const c of C) { c.at = 0; while (c.at < 1 && way[0](c.at) < c.cam[0] - .001) c.at += .0005; }      // how far into the scroll we pass the point it was taken from
+    const gone = K[2].at + .01;                                               // by here your chair has passed under you
+    let W = 0, H = 0, p = 0, drawnAt = -1, dirty = true, visible = true, looping = false, down = null, lastScroll = 0;
     const theme = () => (isDark() ? "dark" : "light");
     addEventListener("scroll", () => { lastScroll = performance.now(); }, { passive: true });
     const pause = () => new Promise((done) => { const check = () => (performance.now() - lastScroll > 180 ? done() : setTimeout(check, 60)); check(); });
@@ -186,9 +201,9 @@
     const get = (url) => fetch(url).then((r) => (r.ok ? r.blob() : Promise.reject(new Error(`${r.status} ${url}`))));
     const shape = (name, s) => (shapes[name] ??= get(`/assets/room/${name}-shape.webp`).then((b) => createImageBitmap(b, { colorSpaceConversion: "none", premultiplyAlpha: "none" }))
       .then((bmp) => ({ tex: R.shape(bmp), most: s.most, grid: s.grid, crop: s.crop ?? [0, 0, 1, 1] })));
-    /** The smallest size that stays sharp where this still is used (never under 4K), and, on an upright screen, only its middle. */
+    /** The smallest size that stays sharp where this still is used: never under 4K, except on phones. On an upright screen, only its middle. */
     const size = (k) => {
-      const across = Math.max(W, H * WIDE) * k.deep, list = k.widths.filter((w) => w <= R.max && (!small || w <= 3840));
+      const across = Math.max(W, H * WIDE) * k.deep, list = k.widths.filter((w) => w <= R.max && (!small || w <= 2560));
       const w = list.find((v) => v >= Math.max(across, 3840)) ?? list.at(-1), a = W / H;
       const half = a < 1 ? Math.min(.5, .5 * ((a / WIDE) * (k.cam[3] / k.view) * 1.3 + .08)) : .5, x = Math.floor(((.5 - half) * w) / 16) * 16;
       return { w, h: Math.round(w / WIDE), x, cut: [x / w, 0, 1 - x / w, 1] };
@@ -198,31 +213,39 @@
       if (had && had.w >= s.w && had.x <= s.x) return had.job;
       const job = (async () => {
         if (had) await had.job;
-        const [body, solid, patch, own, ownShape] = await Promise.all([
+        const [body, solid, patch] = await Promise.all([
           get(`/assets/room/${k.n}-${t}-${s.w}.webp`).then((b) => createImageBitmap(b, s.x, 0, s.w - 2 * s.x, s.h)),
           shape(k.n, k),
           k.patch && get(`/assets/room/${k.n}-patch-${t}.webp`).then((b) => createImageBitmap(b, { resizeWidth: Math.round((k.patch[2] - k.patch[0]) * s.w), resizeHeight: Math.round((k.patch[3] - k.patch[1]) * s.h), resizeQuality: "high" })),
-          k.mine && (had ? null : get(`/assets/room/${k.n}-mine-${t}.webp`).then((b) => createImageBitmap(b, { premultiplyAlpha: "premultiply" }))),
-          k.mine && shape(`${k.n}-mine`, k.mine),
         ]);
         if (store[t][k.n] || !needed().includes(k)) await pause();            // sending it to the card waits for a pause in the scrolling, unless it is needed now
         const old = store[t][k.n], part = { picture: R.picture(body, patch && { bmp: patch, x: Math.round(k.patch[0] * s.w) - s.x, y: Math.round(k.patch[1] * s.h) }), cut: s.cut, shape: solid };
-        if (k.mine) part.mine = own ? { picture: R.picture(own), cut: k.mine.crop, shape: ownShape } : old?.mine;
-        for (const b of [body, patch, own]) b?.close();                        // the card has them now
+        for (const b of [body, patch]) b?.close();                             // the card has them now
         store[t][k.n] = part;
+        lastLoad = performance.now();
         if (old) R.free(old.picture);
+        if (k === K.at(-1)) walk.classList.remove("no-paper");
         dirty = true;
         kick();
       })().catch(() => {});
       wanted[id] = { w: s.w, x: s.x, job };
       return job;
     };
+    /** Your chair, from each of its four points. The stills are of a room without it, so nothing near the door is drawn before this has come. */
+    const loadChairs = (t) => (wanted[`${t}/chairs`] ??= { job: Promise.all(C.map(async (c) => {
+      const [bmp, solid] = await Promise.all([get(`/assets/room/${c.n}-mine-${t}.webp`).then((b) => createImageBitmap(b, { premultiplyAlpha: "premultiply" })), shape(`${c.n}-mine`, c)]);
+      const picture = R.picture(bmp);
+      bmp.close();
+      return { picture, cut: c.crop, shape: solid };
+    })).then((all) => { store[t].chairs = all; dirty = true; kick(); }).catch(() => {}) }).job;
     const needed = () => { const i = leg(); return p >= K.at(-1).at ? [K.at(-1)] : [K[i], K[i + 1]]; };
-    const loadAll = (t) => [...new Set([...needed(), ...K])].reduce((before, k) => before.then(() => load(t, k)), Promise.resolve());
+    const loadAll = (t) => { loadChairs(t); return [...new Set([...needed(), ...K])].reduce((before, k) => before.then(() => load(t, k)), Promise.resolve()); };
 
-    // Drawn at the screen's own resolution, up to 2x. A computer that can't keep 60 frames a second gets a coarser
-    // shape first, then fewer pixels. Text is never on the canvas, so it always stays sharp.
-    let scale = Math.min(devicePixelRatio || 1, 2), slow = 0, timed = 0, lastT = 0;
+    // The moment the camera settles, the room is drawn at the screen's full resolution (up to 2x). While you move it uses at
+    // most two million pixels and half the cells: nobody can see the difference in motion, and it more than halves the work.
+    // A computer that still can't keep 60 frames a second gets fewer. Text is never on the canvas, so it always stays sharp.
+    const scale = Math.min(devicePixelRatio || 1, 2);
+    let budget = 2.2e6, slow = 0, timed = 0, lastT = 0, lastLoad = 0, calm = 0, wasFine = false;
     const fit = () => {
       const box = walk.querySelector(".walk-pin").getBoundingClientRect();
       W = canvas.width = Math.round(box.width * scale);
@@ -234,23 +257,23 @@
       sheet.style.cssText = `left:${l}px;top:${t}px;width:${r - l}px;height:${u - t}px`;
       dirty = true;
     };
-    const draw = () => {
+    const draw = (fine) => {
       const S = store[theme()], eye = way.map((f) => f(p)), i = leg(), s = clamp((p - K[i].at) / (K[i + 1].at - K[i].at));
       const one = (j, away) => S[K[j].n] && { part: S[K[j].n], key: K[j], away };
       let a = one(i, smooth(0, .12, s)), b = one(i + 1, smooth(0, .12, 1 - s));
       if (!a && !b) { let j = i; while (j >= 0 && !S[K[j].n]) j--; a = j >= 0 && one(j, 1); }        // not here yet: carry on from the last one that is
-      if ((a || b) && (dirty || eye.some((v, j) => v !== lastEye[j]))) {       // over the paper the camera rests, and nothing is redrawn
-        lastEye = eye;
-        const chairs = [];
-        if (p < K[2].at + .01) {                                              // your chair, until it has passed under you
-          const far = S[K[0].n]?.mine, near = S[K[1].n]?.mine, fade = i ? 1 : smooth(.3, .75, s);
-          if (far && (!i || !near)) chairs.push({ part: far, key: K[0], fade: 1 });        // down to its feet, which the nearer still cuts off
-          if (near && fade > 0) chairs.push({ part: near, key: K[1], fade });
-        }
-        R.draw(eye, a, b, !b ? 0 : !a ? 1 : smooth(.12, .72, s), chairs, coarse);
-        if (!canvas.classList.contains("ready")) { canvas.classList.add("ready"); setTimeout(() => canvas.classList.add("done"), 500); }
+      if ((!a && !b) || (p < gone && !S.chairs)) return;
+      const chairs = [];
+      if (p < gone) {
+        let j = C.length - 1;
+        while (j > 0 && p < C[j].at) j--;
+        chairs.push({ part: S.chairs[j], key: C[j], fade: 1 });                // whole, down to its feet, which the next one cuts off
+        if (C[j + 1]) chairs.push({ part: S.chairs[j + 1], key: C[j + 1], fade: smooth(.3, .75, (p - C[j].at) / (C[j + 1].at - C[j].at)) });
       }
-      walk.classList.toggle("no-paper", !S.paper);
+      R.draw(eye, a, b, !b ? 0 : !a ? 1 : smooth(.12, .72, s), chairs, fine ? 1 : 2, fine ? Infinity : budget);
+      if (!canvas.classList.contains("ready")) { canvas.classList.add("ready"); setTimeout(() => canvas.classList.add("done"), 500); }
+    };
+    const speak = () => {                                                     // the lines and the sheet follow the scroll on their own
       for (const L of lines) { const on = p >= L.at[0] && p < L.at[1]; if (on !== L.on) { L.on = on; L.el.classList.toggle("is-on", on); } }
       for (const b of beats) { const on = p >= b.at; if (on !== b.on) { b.on = on; b.el.classList.toggle("on", on); } }
       const d = p > .6;
@@ -258,17 +281,19 @@
     };
     const progress = () => { const r = walk.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); };
     const frame = () => {
+      const was = p, travel = walk.offsetHeight - innerHeight, last = K.at(-1).at;
       p = progress();
-      if (dirty || Math.abs(p - drawnAt) > .00004) {
-        draw();
-        drawnAt = p; dirty = false;
+      const step = Math.abs(p - was) * travel, moved = Math.abs(Math.min(p, last) - drawnAt) * travel;      // pixels since the last frame, and since the last picture
+      calm = step < .5 ? calm + 1 : 0;
+      const fine = calm > 2;
+      if (p !== was || dirty) speak();
+      if (dirty || (fine ? moved >= .75 || (step === 0 && (!wasFine || moved > 0)) : moved > 0)) {       // over the paper the camera rests, and nothing is redrawn
+        draw(fine);
+        drawnAt = Math.min(p, last); dirty = false; wasFine = fine;
         const now = performance.now();
-        if (lastT && now - lastT < 100) { timed++; if (now - lastT > 24) slow++; }
-        lastT = now;
-        if (timed >= 40) {
-          if (slow > 8) { if (coarse < 2) coarse = 2; else if (scale > 1.25) { scale = Math.max(1.25, scale - .5); fit(); } }
-          timed = slow = 0;
-        }
+        if (!fine && lastT && now - lastT < 100 && now - lastLoad > 500) { timed++; if (now - lastT > 24) slow++; }
+        lastT = fine ? 0 : now;
+        if (timed >= 24) { if (slow > 2 && budget > .8e6) budget *= .7; timed = slow = 0; }
       } else lastT = 0;
       if (visible) requestAnimationFrame(frame); else looping = false;
     };
@@ -280,17 +305,18 @@
       loadAll(t);
       setTimeout(() => {
         if (theme() === old) return;                                          // switched back meanwhile
-        for (const k of K) { const s = store[old][k.n]; if (s) { R.free(s.picture); if (s.mine) R.free(s.mine.picture); } delete wanted[`${old}/${k.n}`]; }
+        for (const s of [...K.map((k) => store[old][k.n]), ...(store[old].chairs ?? [])]) if (s) R.free(s.picture);
+        for (const id in wanted) if (id.startsWith(old)) delete wanted[id];
         store[old] = {};
       }, 2500);
       dirty = true;
       kick();
     });
     canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); canvas.classList.remove("ready", "done"); });      // the still underneath shows again
-    fit(); p = progress(); draw();
+    fit(); p = progress(); speak();
     requestAnimationFrame(() => requestAnimationFrame(() => walk.classList.remove("settling")));      // no fade on the first paint
     loadAll(theme());
     kick();
-    return (t) => (visible ? needed().map((k) => load(t, k)) : []);
+    return (t) => (visible ? [loadChairs(t), ...needed().map((k) => load(t, k))] : []);
   };
 })();

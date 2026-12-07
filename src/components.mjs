@@ -133,12 +133,16 @@ export const walkShots = () => {
   const stills = WALK.map((k) => {
     const out = { ...k, widths: pictureSet("room", k.n).widths, ...shape(k.n) };
     if (pictures[`room/${k.n}-patch-light`]) out.patch = pictures[`room/${k.n}-patch-light`].crop;
-    if (pictures[`room/${k.n}-mine-light`]) out.mine = shape(`${k.n}-mine`);
     return out;
   });
   const [l, d] = [pictures["room/paper-light"].sheet, pictures["room/paper-dark"].sheet];
   if (!l || !d) throw new Error("the paper still has no measured sheet: run tools/stills.py");
-  return JSON.stringify({ stills, sheet: l.map((v, i) => Math.round(((v + d[i]) / 2) * 1e4) / 1e4) });
+  // Your chair is a picture of its own, taken from four points on the way, because you pass so close to it.
+  const chairs = ["door", "hall", "pass", "over"].map((n) => {
+    if (!["light", "dark"].every((t) => pictures[`room/${n}-mine-${t}`])) throw new Error(`no picture of your chair from “${n}”: run tools/stills.py`);
+    return { n, ...shape(`${n}-mine`) };
+  });
+  return JSON.stringify({ stills, chairs, sheet: l.map((v, i) => Math.round(((v + d[i]) / 2) * 1e4) / 1e4) });
 };
 
 const SCREENS = {

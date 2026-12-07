@@ -17,11 +17,11 @@ export default {
     <h1 class="line line-h1" data-at="-1 .09">Meet the<br>panel before<br>the panel.</h1>
     <p class="line line-a" data-at=".14 .30">You know<br>the answer.</p>
     <p class="line line-b" data-at=".40 .55">Then someone<br>asks why.</p>
-    <div class="sheet" data-at=".70 2">
+    <div class="sheet" data-at=".73 2">
       <p class="sheet-who">Rohit asks</p>
       <p class="sheet-q">${story.question}</p>
-      <div class="sheet-a" data-beat=".78"><p class="sheet-who">Varun answers</p><p class="sheet-said">${story.saidLead} <mark>the second one just <span class="ring">overwrites<svg viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"><path d="M18 52C12 20 92 6 160 7c76 1 130 17 128 41-2 25-72 37-146 36C66 83 6 70 20 41 28 25 70 12 118 9"/></svg></span> the first one.</mark></p></div>
-      <div class="sheet-c" data-beat=".88"><p class="sheet-who">Rohit doesn’t let it go</p><p class="sheet-said">“${story.challenge}”</p></div>
+      <div class="sheet-a" data-beat=".80"><p class="sheet-who">Varun answers</p><p class="sheet-said">${story.saidLead} <mark>the second one just <span class="ring">overwrites<svg viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"><path d="M18 52C12 20 92 6 160 7c76 1 130 17 128 41-2 25-72 37-146 36C66 83 6 70 20 41 28 25 70 12 118 9"/></svg></span> the first one.</mark></p></div>
+      <div class="sheet-c" data-beat=".90"><p class="sheet-who">Rohit doesn’t let it go</p><p class="sheet-said">“${story.challenge}”</p></div>
     </div>
     <p class="walk-what" data-at="-1 .05">Interview practice for<br>campus placements</p>
     <p class="walk-cue" data-at="-1 .04" aria-hidden="true">Scroll to walk in</p>

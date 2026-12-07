@@ -14,7 +14,7 @@ const exe = [
 ].find(existsSync);
 if (!exe) { console.error("Needs Edge or Chrome."); process.exit(1); }
 const wait = (ms) => new Promise((r) => setTimeout(r, ms)), port = 9400 + (process.pid % 400);
-const browser = spawn(exe, ["--headless=new", `--remote-debugging-port=${port}`, "--no-first-run", "--hide-scrollbars", `--user-data-dir=${mkdtempSync(join(tmpdir(), "smooth-"))}`, "about:blank"], { stdio: "ignore" });
+const browser = spawn(exe, ["--headless=new", "--window-size=1600,1000", `--remote-debugging-port=${port}`, "--no-first-run", "--hide-scrollbars", `--user-data-dir=${mkdtempSync(join(tmpdir(), "smooth-"))}`, "about:blank"], { stdio: "ignore" });
 let tab;
 for (let i = 0; i < 80 && !tab; i++) { await wait(250); tab = await fetch(`http://127.0.0.1:${port}/json`).then((r) => r.json()).then((l) => l.find((t) => t.type === "page")).catch(() => null); }
 const ws = new WebSocket(tab.webSocketDebuggerUrl);

@@ -1,6 +1,8 @@
 """Every picture on the site, in the sizes a screen might ask for, and the shapes the walk is drawn on.
 
-    python tools/stills.py <rendered room folder> <app captures folder>       (needs numpy, scipy and Pillow)
+    python tools/stills.py <rendered room folder> <app captures folder> [names]       (needs numpy, scipy and Pillow)
+
+With names, such as "hall turn" or "note", only those are made again.
 
 The room: what tools/room_scene.py writes.
     <shot>_<light|dark>.png          a still: 8K for the door, 5K for the rest
@@ -45,7 +47,15 @@ def grade(im):
     return Image.fromarray(out)
 
 
+def grain(im, strength=1.6):
+    """Film grain, under two shades of 256. Without it, compression turns soft gradients (the night walls, the sheet of paper)
+    into flat steps that show on a good screen. Needs quality 92, or the grain itself is smoothed away."""
+    a = np.asarray(im).astype(np.float32) + np.random.default_rng(7).normal(0, strength, (im.height, im.width, 1)).astype(np.float32)
+    return Image.fromarray(np.uint8(np.clip(a, 0, 255) + 0.5))
+
+
 def write(im, out_dir, stem, minimum, ui=False):
+    soft = not ui and (stem.endswith("-dark") or stem.startswith("paper-"))
     if im.width < minimum:
         raise SystemExit(f"{stem} is {im.width}px wide; the site needs at least {minimum}px. Render or capture it again.")
     sizes = [w for w in WIDTHS if w < im.width * 0.92] + [im.width]   # no near-duplicate just under the full size
@@ -54,7 +64,8 @@ def write(im, out_dir, stem, minimum, ui=False):
     for w in sizes:
         h = round(im.height * w / im.width)
         p = out_dir / f"{stem}-{w}.webp"
-        (im if w == im.width else im.resize((w, h), Image.LANCZOS)).save(p, quality=92 if ui else quality(w), method=6)
+        one = im if w == im.width else im.resize((w, h), Image.LANCZOS)
+        (grain(one) if soft else one).save(p, quality=92 if ui or soft else quality(w), method=6)
     print(f"{stem}: {im.width}x{im.height}, {len(sizes)} sizes, largest {p.stat().st_size / 1e6:.1f} MB")
     entry = {"widths": sizes, "size": [im.width, im.height]}
     if stem.startswith("paper-"):   # the text in the walk sits on the paper, so measure the paper's edges
@@ -74,7 +85,7 @@ def write_patch(still, patch, stem, crop, theme):
     mask = Image.new("L", patch.size, 0)
     mask.paste(255, (24, 24, patch.width - 24, patch.height - (24 if crop[3] < 1 else 0)))
     under.paste(patch, (0, 0), mask.filter(ImageFilter.GaussianBlur(9)))
-    (grade(under) if theme == "light" else under).save(room_out / f"{stem}-{theme}.webp", quality=90, method=6)
+    (grade(under) if theme == "light" else grain(under, 2.2)).save(room_out / f"{stem}-{theme}.webp", quality=92, method=6)
     manifest[f"room/{stem}-{theme}"] = {"size": list(patch.size), "crop": crop}
 
 
@@ -82,9 +93,13 @@ room, app = Path(sys.argv[1]), Path(sys.argv[2])
 room_out, app_out = ROOT / "room", ROOT / "app"
 room_out.mkdir(parents=True, exist_ok=True)
 app_out.mkdir(parents=True, exist_ok=True)
-MANIFEST, manifest = ROOT / "pictures.json", {}                       # written from scratch each time, never by hand
+only = set(sys.argv[3:])
+MANIFEST = ROOT / "pictures.json"                                     # never written by hand
+manifest = json.loads(MANIFEST.read_text()) if only else {}
 for f in sorted(room.glob("*_light.png")) + sorted(room.glob("*_dark.png")):
     name, theme = f.stem.rsplit("_", 1)
+    if only and name not in only:
+        continue
     crop = json.loads((room / f"{name}_geo.json").read_text()).get("crop") if "-" in name else None
     if name.endswith("-patch"):
         write_patch(Image.open(room / f"{name[:-6]}_{theme}.png").convert("RGB"), Image.open(f).convert("RGB"), name, crop, theme)
@@ -96,8 +111,10 @@ for f in sorted(room.glob("*_light.png")) + sorted(room.glob("*_dark.png")):
         im = Image.open(f).convert("RGB")
         write(grade(im) if theme == "light" else im, room_out, f"{name}-{theme}", 7680 if name == "door" else 5120)
 for f in sorted(room.glob("*_geo.npy")):
-    manifest[f"room/{f.stem[:-4]}-shape"] = pack(f, room_out)
+    if not only or f.stem[:-4] in only:
+        manifest[f"room/{f.stem[:-4]}-shape"] = pack(f, room_out)
 for f in sorted(app.glob("*_light.png")) + sorted(app.glob("*_dark.png")):
-    write(Image.open(f).convert("RGB"), app_out, f.stem.replace("_", "-"), 3840, ui=True)
+    if not only or f.stem.rsplit("_", 1)[0] in only:
+        write(Image.open(f).convert("RGB"), app_out, f.stem.replace("_", "-"), 3840, ui=True)
 MANIFEST.write_text(json.dumps(dict(sorted(manifest.items())), indent=1) + "\n", newline="\n")
 print(f"{len(manifest)} pictures and shapes listed in {MANIFEST.name}")
