@@ -1,6 +1,6 @@
 # WePrepare Webpage
 
-The public site, separate from the app. 18 static pages, light and dark, no packages to install. "Try an interview" goes to the app's sign-in page.
+The public site, separate from the app. 22 static pages, light and dark, no packages to install. "Try an interview" goes to the app's sign-in page.
 
 ```bash
 npm run dev      # http://localhost:4180, rebuilds when a file changes (Node 22+)
@@ -26,7 +26,8 @@ Then put `dist/` on any static host. Tell the host to serve `404.html` for missi
 | The recorded exchange, clips and captions | `data/story.mjs` |
 | Colours, type, spacing | `src/assets/site.css`; the reasons are in `DESIGN.md` |
 | The room, morning and night | `tools/room_scene.py` in Blender, then `tools/stills.py` |
-| App screens, light and dark | Real captures at 5–6× resolution, then `tools/stills.py` |
+| The walk into it: the path, the timing | `WALK` in `src/components.mjs`; how it is drawn is in `src/assets/walk.js` |
+| App screens, light and dark | `tools/app_captures.mjs` with the app running, then `tools/stills.py` |
 | The messaging: positioning, the old way, the three pillars | `site.config.mjs` |
 | The link-preview picture | `node tools/share_picture.mjs`, with the dev server running |
 
@@ -34,7 +35,9 @@ The build also makes the sitemap, robots.txt, llms.txt, link previews, captions 
 
 ## What the build refuses
 
-A college's name, a price, the word "free", a guarantee, filler words, the name spelled any way but WePrepare, a figure with no source, a comparison cell with no evidence, a broken link, a picture with no size or description, a page more than three clicks from home.
+A college's name, a price, the word "free", a guarantee, filler words, the name spelled any way but WePrepare, a figure with no source, a comparison cell with no evidence, a broken link, a picture with no size or description, a room picture under 5K (8K for the opening view), an app screen under 4K, a page more than three clicks from home.
+
+To check how smoothly it scrolls: `node tools/smooth.mjs light`, with the dev server running. To photograph a page in both themes, on desktop and phone: `node tools/look.mjs http://localhost:4180/students/ shots`.
 
 ## Before it goes public
 

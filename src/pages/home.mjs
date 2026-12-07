@@ -3,13 +3,13 @@ import { story, plan, recorded } from "../../data/story.mjs";
 import { tryButton, link, said, figure, fold, clip, longDate, still, figureValue, pillars, walkShots } from "../components.mjs";
 import { rounds } from "./rounds.mjs";
 
-
 export default {
   path: "/",
   title: site.headline,
   description: site.description,
   hero: true,
   bare: true,
+  scripts: ["/assets/walk.js"],
   body: (ctx) => `
 <section class="walk" data-walk data-shots='${walkShots()}'>
   <div class="walk-pin">

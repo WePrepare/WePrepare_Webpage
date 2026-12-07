@@ -40,7 +40,7 @@ const dates = existsSync(datesFile) ? JSON.parse(readFileSync(datesFile, "utf8")
 
 mkdirSync(join(dist, "assets"), { recursive: true });
 cpSync(join(root, "src/assets"), join(dist, "assets"), { recursive: true });
-const version = hash(readFileSync(join(root, "src/assets/site.css"), "utf8") + readFileSync(join(root, "src/assets/site.js"), "utf8"));
+const version = hash(readFileSync(join(root, "src/assets/site.css"), "utf8") + readFileSync(join(root, "src/assets/site.js"), "utf8") + readFileSync(join(root, "src/assets/walk.js"), "utf8"));
 
 // Captions, from the same timings as the transcripts.
 const stamp = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${(s % 60).toFixed(3).padStart(6, "0")}`;
@@ -60,7 +60,7 @@ for (const page of pages) {
   const ld = [];
   if (!page.noindex) {
     if (page.path === "/") ld.push({ "@context": "https://schema.org", "@graph": [org, { "@type": "WebSite", name: site.name, url: site.url + "/", publisher: { "@id": org["@id"] } }] });
-    else ld.push({ "@context": "https://schema.org", "@type": page.schema ?? "Article", headline: page.ogTitle ?? page.title, description: page.description, url, datePublished: d.published, dateModified: d.modified, image: site.url + "/assets/img/og.png", author: page.author ? { "@type": "Person", name: page.author } : org, publisher: org });
+    else ld.push({ "@context": "https://schema.org", "@type": page.schema ?? "Article", headline: page.ogTitle ?? page.title, description: page.description, url, datePublished: d.published, dateModified: d.modified, image: site.url + "/assets/img/og.jpg", author: page.author ? { "@type": "Person", name: page.author } : org, publisher: org });
     if (ctx.faqs.length) ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: ctx.faqs.map((f) => ({ "@type": "Question", name: text(f.question), acceptedAnswer: { "@type": "Answer", text: text(f.answer) } })) });
     if (page.crumbs) ld.push({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: page.crumbs.map(([p, n], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: site.url + p })) });
     for (const c of ctx.clips) ld.push({ "@context": "https://schema.org", "@type": "VideoObject", name: c.title, description: `${c.title}. A recording of ${site.name} with a sample student.`, uploadDate: recorded, duration: `PT${c.seconds}S`, thumbnailUrl: `${site.url}/assets/img/poster-${c.file}.webp`, contentUrl: `${site.url}/assets/video/${c.file}.mp4`, transcript: c.lines.map((l) => `${l[2]}: ${l[3]}`).join(" ") });

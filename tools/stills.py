@@ -1,20 +1,27 @@
-"""Every picture on the site, in the sizes a screen might ask for.
+"""Every picture on the site, in the sizes a screen might ask for, and the shapes the walk is drawn on.
 
-    python tools/stills.py <rendered room folder> <app captures folder>
+    python tools/stills.py <rendered room folder> <app captures folder>       (needs numpy, scipy and Pillow)
 
-The room: Blender renders from tools/room_scene.py, named <shot>_<light|dark>.png (8K for the door, 5K for the rest).
-The app: real captures of the app at five to six times screen resolution (tools/app_captures.mjs), <name>_<theme>.png.
+The room: what tools/room_scene.py writes.
+    <shot>_<light|dark>.png          a still: 8K for the door, 5K for the rest
+    door-patch_<theme>.png           the part of the door still that your chair covers, without the chair
+    <shot>-mine_<theme>.png          your chair alone, on a transparent ground
+    <name>_geo.npy and .json         how far away everything is, and where the camera stood
+The app: real captures at five to six times screen resolution (tools/app_captures.mjs), <name>_<theme>.png.
 
-Each is written as WebP at the standard widths up to its own width, never above it: nothing is enlarged.
-The browser then fetches the one size its screen needs.
+Pictures are written as WebP at the standard widths up to their own width, never above it: nothing is enlarged.
+The browser then fetches the one size its screen needs. src/assets/pictures.json lists what exists.
 """
 import json
 import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
+from room_shape import pack
+
+Image.MAX_IMAGE_PIXELS = None
 ROOT = Path(__file__).parents[1] / "src/assets"
 WIDTHS = [960, 1280, 1920, 2560, 3840, 5120, 7680]
 
@@ -38,22 +45,16 @@ def grade(im):
     return Image.fromarray(out)
 
 
-def write(src, out_dir, stem, minimum, ui=False):
-    im = Image.open(src).convert("RGB")
-    if not ui and stem.endswith("-light"):
-        im = grade(im)
+def write(im, out_dir, stem, minimum, ui=False):
     if im.width < minimum:
-        raise SystemExit(f"{src.name} is {im.width}px wide; the site needs at least {minimum}px. Render or capture it again.")
+        raise SystemExit(f"{stem} is {im.width}px wide; the site needs at least {minimum}px. Render or capture it again.")
     sizes = [w for w in WIDTHS if w < im.width * 0.92] + [im.width]   # no near-duplicate just under the full size
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for old in out_dir.glob(f"{stem}-*.webp"):
+    for old in out_dir.glob(f"{stem}-[0-9]*.webp"):
         old.unlink()
-    total = 0
     for w in sizes:
         h = round(im.height * w / im.width)
         p = out_dir / f"{stem}-{w}.webp"
         (im if w == im.width else im.resize((w, h), Image.LANCZOS)).save(p, quality=92 if ui else quality(w), method=6)
-        total += p.stat().st_size
     print(f"{stem}: {im.width}x{im.height}, {len(sizes)} sizes, largest {p.stat().st_size / 1e6:.1f} MB")
     entry = {"widths": sizes, "size": [im.width, im.height]}
     if stem.startswith("paper-"):   # the text in the walk sits on the paper, so measure the paper's edges
@@ -66,15 +67,37 @@ def write(src, out_dir, stem, minimum, ui=False):
     manifest[f"{out_dir.name}/{stem}"] = entry
 
 
+def write_patch(still, patch, stem, crop, theme):
+    """The room behind your chair, faded into the still at its border so no seam shows. It goes over the still on the graphics card."""
+    x, y = round(crop[0] * still.width), round(crop[1] * still.height)
+    under = still.crop((x, y, x + patch.width, y + patch.height))
+    mask = Image.new("L", patch.size, 0)
+    mask.paste(255, (24, 24, patch.width - 24, patch.height - (24 if crop[3] < 1 else 0)))
+    under.paste(patch, (0, 0), mask.filter(ImageFilter.GaussianBlur(9)))
+    (grade(under) if theme == "light" else under).save(room_out / f"{stem}-{theme}.webp", quality=90, method=6)
+    manifest[f"room/{stem}-{theme}"] = {"size": list(patch.size), "crop": crop}
+
+
 room, app = Path(sys.argv[1]), Path(sys.argv[2])
-MANIFEST = ROOT / "pictures.json"   # what exists, read by the pages; never written by hand
-manifest = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
-for f in sorted(room.glob("*_*.png")):
-    shot, theme = f.stem.split("_")
-    write(f, ROOT / "room", f"{shot}-{theme}", 7680 if shot == "door" else 5120)
-for f in sorted(app.glob("*_*.png")):
-    name, theme = f.stem.split("_")
-    write(f, ROOT / "app", f"{name}-{theme}", 3840, ui=True)
-manifest = {k: v for k, v in sorted(manifest.items()) if (ROOT / f"{k}-{v['widths'][-1]}.webp").exists()}
-MANIFEST.write_text(json.dumps(manifest, indent=1) + chr(10))
-print(f"{len(manifest)} pictures listed in {MANIFEST.name}")
+room_out, app_out = ROOT / "room", ROOT / "app"
+room_out.mkdir(parents=True, exist_ok=True)
+app_out.mkdir(parents=True, exist_ok=True)
+MANIFEST, manifest = ROOT / "pictures.json", {}                       # written from scratch each time, never by hand
+for f in sorted(room.glob("*_light.png")) + sorted(room.glob("*_dark.png")):
+    name, theme = f.stem.rsplit("_", 1)
+    crop = json.loads((room / f"{name}_geo.json").read_text()).get("crop") if "-" in name else None
+    if name.endswith("-patch"):
+        write_patch(Image.open(room / f"{name[:-6]}_{theme}.png").convert("RGB"), Image.open(f).convert("RGB"), name, crop, theme)
+    elif name.endswith("-mine"):
+        im = Image.open(f)
+        im.save(room_out / f"{name}-{theme}.webp", quality=90, method=6)
+        manifest[f"room/{name}-{theme}"] = {"size": list(im.size), "crop": crop}
+    else:
+        im = Image.open(f).convert("RGB")
+        write(grade(im) if theme == "light" else im, room_out, f"{name}-{theme}", 7680 if name == "door" else 5120)
+for f in sorted(room.glob("*_geo.npy")):
+    manifest[f"room/{f.stem[:-4]}-shape"] = pack(f, room_out)
+for f in sorted(app.glob("*_light.png")) + sorted(app.glob("*_dark.png")):
+    write(Image.open(f).convert("RGB"), app_out, f.stem.replace("_", "-"), 3840, ui=True)
+MANIFEST.write_text(json.dumps(dict(sorted(manifest.items())), indent=1) + "\n", newline="\n")
+print(f"{len(manifest)} pictures and shapes listed in {MANIFEST.name}")

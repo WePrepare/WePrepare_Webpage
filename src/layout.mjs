@@ -38,9 +38,10 @@ ${page.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonica
 <meta property="og:title" content="${esc(page.ogTitle ?? page.title)}">
 <meta property="og:description" content="${esc(page.description)}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:image" content="${site.url}/assets/img/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image" content="${site.url}/assets/img/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
 <meta property="og:image:alt" content="An empty chair facing a long table and three leather chairs, with the words: ${site.headline}">
 <meta property="og:locale" content="${site.locale.replace("-", "_")}">
 <meta name="twitter:card" content="summary_large_image">
@@ -52,7 +53,8 @@ ${page.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonica
 ${(page.preload ?? []).map((h) => `<link rel="preload" href="${h}" as="image" fetchpriority="high">`).join("\n")}
 <link rel="stylesheet" href="/assets/site.css?v=${version}">
 <script src="/assets/vendor/lenis-1.3.30.min.js" defer></script>
-<script src="/assets/site.js?v=${version}" defer></script>
+${(page.scripts ?? []).map((f) => `<script src="${f}?v=${version}" defer></script>
+`).join("")}<script src="/assets/site.js?v=${version}" defer></script>
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head>
 <body class="${page.hero ? "has-hero" : "no-hero"} p-${page.path === "/" ? "home" : page.path.split("/")[1] || "x"}">

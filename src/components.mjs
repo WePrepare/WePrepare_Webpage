@@ -117,16 +117,29 @@ export const figureValue = (key) => {
 /** The room, morning and night. */
 export const still = (name, alt = "", attrs = "", sizes = "100vw") => picture("room", name, { alt, attrs, sizes });
 
-/** What the walk needs to know: each shot's widths and size, and the point it zooms towards. */
-export const walkShots = () => JSON.stringify(Object.fromEntries([["door", [0.5, 0.524]], ["seat", [0.5, 0.5]], ["paper", [0.5, 0.5]]].map(([n, o]) => {
-  const set = { ...pictureSet("room", n), o };
-  if (n === "paper") {
-    const [l, d] = [pictures["room/paper-light"].sheet, pictures["room/paper-dark"].sheet];
-    if (!l || !d) throw new Error("the paper shot has no measured sheet: run tools/stills.py");
-    set.sheet = l.map((v, i) => Math.round(((v + d[i]) / 2) * 1e4) / 1e4);
-  }
-  return [n, set];
-})));
+/* The walk's viewpoints: how far into the scroll we reach each one, and the lens we look through there (mm).
+   Where each still was taken from, and its shape, come from the 3D scene by way of pictures.json.
+   "deep" is how much a still is enlarged where it is used, so each screen fetches a size that stays sharp. */
+const WALK = [
+  { n: "door", at: 0, view: 30, deep: 1.3 },
+  { n: "hall", at: 0.24, view: 27.5, deep: 1.33 },
+  { n: "chair", at: 0.41, view: 24.5, deep: 1.33 },
+  { n: "seat", at: 0.555, view: 21.4, deep: 1.33 },
+  { n: "turn", at: 0.655, view: 25, deep: 1.7 },
+  { n: "paper", at: 0.74, view: 35, deep: 1.05 },
+];
+export const walkShots = () => {
+  const shape = (name) => pictures[`room/${name}-shape`] ?? (() => { throw new Error(`no shape for ${name}: run tools/stills.py`); })();
+  const stills = WALK.map((k) => {
+    const out = { ...k, widths: pictureSet("room", k.n).widths, ...shape(k.n) };
+    if (pictures[`room/${k.n}-patch-light`]) out.patch = pictures[`room/${k.n}-patch-light`].crop;
+    if (pictures[`room/${k.n}-mine-light`]) out.mine = shape(`${k.n}-mine`);
+    return out;
+  });
+  const [l, d] = [pictures["room/paper-light"].sheet, pictures["room/paper-dark"].sheet];
+  if (!l || !d) throw new Error("the paper still has no measured sheet: run tools/stills.py");
+  return JSON.stringify({ stills, sheet: l.map((v, i) => Math.round(((v + d[i]) / 2) * 1e4) / 1e4) });
+};
 
 const SCREENS = {
   note: "Notes on one question. Under what was missing or incorrect: claimed that the second key overwrites the first. You said, the second one just overwrites the first one. Then the fix.",

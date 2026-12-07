@@ -1,11 +1,20 @@
-# The interview room, in Blender. Run tools/room_assets.py once first, then for each light:
-#   blender -b --factory-startup -P tools/room_scene.py -- light "door:7680:4320:24,seat:5120:2880:28,paper:5120:2880:28,panel:5120:2880:28" <output folder>/
-#   blender -b --factory-startup -P tools/room_scene.py -- dark  "door:7680:4320:24,seat:5120:2880:28,paper:5120:2880:28,panel:5120:2880:28" <output folder>/
-# then: python tools/stills.py <output folder> <app captures folder>
-# The seat shot's lens (21.4 mm) is chosen so that it matches the door shot zoomed 2.2 times, which hides the dissolve.
+# The interview room, in Blender. Run tools/room_assets.py and tools/room_assets_2k.py once first. Then, for each light (about an hour
+# and a half each on a 12-core laptop):
+#   blender -b --factory-startup -P tools/room_scene.py -- light <jobs> <output folder>/
+#   blender -b --factory-startup -P tools/room_scene.py -- dark  <jobs> <output folder>/
+# and once, with either light, the measuring jobs (5 minutes). Then: python tools/stills.py <output folder> <app captures folder>
+#
+# Jobs, separated by commas. 28 samples are enough with the denoiser; the small ones take 48.
+#   <shot>:<w>:<h>:<samples>          a still:                        door:7680:4320:28,seat:5120:2880:28,turn:5120:2880:28,paper:5120:2880:28,panel:5120:2880:28
+#   bare:<shot>:<w>:<h>:<samples>     the same without your chair     bare:hall:5120:2880:28,bare:chair:5120:2880:28
+#   patch:<shot>:<w>:<h>:<samples>    only the part your chair covers, without the chair        patch:door:7680:4320:28
+#   mine:<shot>:<w>:<h>:<samples>     your chair alone, on a transparent ground                 mine:door:7680:4320:48,mine:hall:5120:2880:48
+#   geo:<shot>                        how far away everything is from there, without your chair: geo:door,geo:hall,geo:chair,geo:seat,geo:turn,geo:paper
+# The site draws the walk by laying each still over the shape that "geo" measured (src/assets/walk.js), so the stills and the shapes
+# have to come from the same scene. Move a camera or a chair, and both must be made again.
 import bpy, sys, math, os
 from mathutils import Vector
-a=sys.argv[sys.argv.index("--")+1:]; THEME,JOBS,OUT=a[0],[j.split(":") for j in a[1].split(",")],a[2]; W,H=int(JOBS[0][1]),int(JOBS[0][2])
+a=sys.argv[sys.argv.index("--")+1:]; THEME,JOBS,OUT=a[0],[j.split(":") for j in a[1].split(",")],a[2]; W,H=1920,1080
 B=os.path.join(os.path.dirname(os.path.abspath(__file__)),"room","").replace("\\","/")
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 TEX=B+("tex4k/" if os.path.isdir(B+"tex4k") else "tex/"); M4=B+"models4k/"
@@ -120,28 +129,61 @@ else:
     s=lamp("SUN",(8,0,4),13,(1,.83,.62)); s.data.angle=math.radians(1.2); d=Vector((-1,.34,-.46)); s.rotation_euler=d.to_track_quat("-Z","Y").to_euler()
     lamp("AREA",(-1,-5.5,3.3),60,(1,.96,.90),4); lamp("AREA",(.2,-.5,3.3),26,(1,.95,.86),1.2)
     for (u0,u1) in wins: o=lamp("AREA",(X1+.5,(u0+u1)/2,1.9),150,(.86,.94,1),1.7); o.rotation_euler=(0,math.radians(90),0)
-# camera: in from the door, over the chair, down to the paper
+# camera
 cd=bpy.data.cameras.new("c"); cam=bpy.data.objects.new("c",cd); C.objects.link(cam); S.camera=cam
-K=[(0,(-1.0,-5.75,1.50),(-.28,.5,1.36),29),(.42,(-.12,-2.9,1.42),(.10,.6,.98),29),(.70,(0,-1.10,1.27),(0,1.0,.90),27),(1,(0,-.305,1.175),(0,-.29,.755),35)]
-def ease(u): return u*u*(3-2*u)
-def at(t):
-    for (t0,p0,q0,f0),(t1,p1,q1,f1) in zip(K,K[1:]):
-        if t<=t1: u=ease((t-t0)/(t1-t0)); return Vector(p0).lerp(Vector(p1),u),Vector(q0).lerp(Vector(q1),u),f0+(f1-f0)*u
-R=S.render; R.engine="CYCLES"; R.resolution_x,R.resolution_y=W,H; R.resolution_percentage=100; cy=S.cycles; cy.samples=16; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.06; cy.use_denoising=True; cy.max_bounces=14; cy.diffuse_bounces=4; cy.transmission_bounces=14; cy.transparent_max_bounces=14; cy.sample_clamp_indirect=6; cy.caustics_reflective=False; cy.caustics_refractive=False; R.use_persistent_data=True
-S.view_settings.view_transform="AgX"; S.view_settings.look="AgX - Base Contrast"; S.view_settings.exposure=.55 if not night else .75
-R.image_settings.file_format="JPEG"; R.image_settings.quality=95
-import time
-SHOTS={  # camera, target, lens, focus point, f-stop
- "door":((0,-5.95,1.48),(0,.45,1.05),30,(0,.2,.85),5.6),
- "seat":((0,-1.10,1.27),(0,1.0,.90),21.4,(0,.6,.85),4),
- "paper":((0,-.305,1.175),(0,-.29,.755),35,(0,-.29,.755),5),
- "panel":((.95,3.1,1.62),(-.35,-2.2,.78),30,(0,-1.3,.8),3.2),
-}
+R=S.render; R.engine="CYCLES"; R.resolution_x,R.resolution_y=W,H; R.resolution_percentage=100; cy=S.cycles; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.06; cy.use_denoising=True; cy.max_bounces=14; cy.diffuse_bounces=4; cy.transmission_bounces=14; cy.transparent_max_bounces=14; cy.sample_clamp_indirect=6; cy.caustics_reflective=False; cy.caustics_refractive=False; R.use_persistent_data=True
 cy.use_auto_tile=True; cy.tile_size=2048
+S.view_settings.view_transform="AgX"; S.view_settings.look="AgX - Base Contrast"
 R.image_settings.file_format="PNG"; R.image_settings.color_depth="8"; R.image_settings.compression=30
-for name,w,h,spp in JOBS:
+import json, time
+import numpy as np
+SHOTS={  # camera, target, lens, focus point, f-stop. The first six are the walk, in order: the camera only moves forward, up, down and tilts.
+ "door":((0,-5.95,1.48),(0,.45,1.05),30,(0,.2,.85),5.6),
+ "hall":((0,-3.75,1.43),(0,.5,1.02),25,(0,.2,.85),5.6),
+ "chair":((0,-2.2,1.36),(0,.8,.93),19,(0,.2,.85),8),              # just before you pass over your chair
+ "seat":((0,-1.10,1.27),(0,1.0,.90),21.4,(0,.6,.85),4),
+ "turn":((0,-.62,1.24),(0,-.1833,.755),17,(0,-.29,.755),8),       # looking down: wide, so the near edge of the table is covered
+ "paper":((0,-.305,1.175),(0,-.29,.755),35,(0,-.29,.755),5),
+ "panel":((.95,3.1,1.62),(-.35,-2.2,.78),30,(0,-1.3,.8),3.2),     # the view from the other side, used further down the page
+}
+GW,GH,RAYS=960,540,2          # cells of the measured shape, and rays a cell each way. tools/room_shape.py relies on them.
+def aim(name):
     (p,q,f,fp,fs)=SHOTS[name]; p,q=Vector(p),Vector(q); cam.location=p; cam.rotation_euler=(q-p).to_track_quat("-Z","Y").to_euler(); cd.lens=f
-    cd.dof.use_dof=True; cd.dof.focus_distance=(Vector(fp)-p).length; cd.dof.aperture_fstop=fs
-    S.view_settings.exposure=(.55 if not night else .75)+(.6 if (name=="paper" and not night) else 0)
-    R.resolution_x,R.resolution_y=int(w),int(h); cy.samples=int(spp); R.filepath=f"{OUT}{name}_{THEME}.png"
-    s0=time.time(); bpy.ops.render.render(write_still=True); print("@@",THEME,name,w,h,spp,round(time.time()-s0,1),"s",flush=True)
+    cd.dof.use_dof=True; cd.dof.focus_distance=(Vector(fp)-p).length; cd.dof.aperture_fstop=fs; S.view_settings.exposure=(.75 if night else .55)+(.6 if name=="paper" and not night else 0)
+def measure(name,crop=(0,0,GW,GH),rays=RAYS,hide=()):
+    """1/distance at every point the still shows, and whether it is your chair"""
+    (p,q,f,_,_)=SHOTS[name]; p,q=Vector(p),Vector(q); turn=(q-p).to_track_quat("-Z","Y").to_matrix(); right,up,ahead=turn.col[0],turn.col[1],-turn.col[2]
+    for o in hide: o.hide_viewport=True
+    bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); tx,ty=18/f,18/f*9/16; i0,j0,i1,j1=crop; nx,ny=int((i1-i0)*rays)+1,int((j1-j0)*rays)+1
+    near=np.zeros((ny,nx),np.float32); own=np.zeros((ny,nx),bool)
+    for j in range(ny):
+        row=ahead+up*((1-2*(j0+j/rays)/GH)*ty)
+        for i in range(nx):
+            hit,at,_n,_i,ob,_m=S.ray_cast(dg,p,row+right*((2*(i0+i/rays)/GW-1)*tx))
+            if hit: near[j,i]=1/(at-p).dot(ahead); own[j,i]=ob.name==mine.name
+    for o in hide: o.hide_viewport=False
+    return near,own
+def around_chair(name):
+    """the cells your chair covers, with a margin, on whole pixels at every width the site uses"""
+    _,own=measure(name,rays=.25); ys,xs=np.where(own); m=12
+    return [int(max(0,xs.min()*4-m)//6*6),int(max(0,ys.min()*4-m)//6*6),int(min(GW,-(-(xs.max()*4+m+4)//6)*6)),int(min(GH,-(-(ys.max()*4+m+4)//6)*6))]
+def note(name,shot,crop=None):
+    (p,q,f,_,_)=SHOTS[shot]; d={"cam":[p[1],p[2],round(math.degrees(math.atan2(p[2]-q[2],q[1]-p[1])),5),f]}      # along the room, up, degrees down, lens
+    if crop: d["crop"]=[round(crop[0]/GW,6),round(crop[1]/GH,6),round(crop[2]/GW,6),round(crop[3]/GH,6)]
+    open(f"{OUT}{name}_geo.json","w").write(json.dumps(d))
+solid=[o for o in C.objects if o.type in("MESH","FONT")]
+for job in JOBS:
+    kind,name=(job[0],job[1]) if job[0] in("geo","bare","patch","mine") else ("",job[0]); size=[int(v) for v in job[(2 if kind else 1):]]; t0=time.time(); aim(name)
+    if kind=="geo": near,_=measure(name,hide=[mine]); np.save(f"{OUT}{name}_geo.npy",near); note(name,name)
+    else:
+        R.resolution_x,R.resolution_y,cy.samples=size; out=name+("-"+kind if kind in("patch","mine") else "")
+        if kind in("patch","mine"):
+            c=around_chair(name); note(out,name,c); R.use_border=R.use_crop_to_border=True; R.border_min_x,R.border_max_x,R.border_min_y,R.border_max_y=c[0]/GW,c[2]/GW,1-c[3]/GH,1-c[1]/GH
+        away=[o for o in C.objects if o.type!="LIGHT" and o!=mine] if kind=="mine" else [mine] if kind else []
+        if kind=="mine":
+            R.film_transparent=True; R.image_settings.color_mode="RGBA"; near,_=measure(name,c,hide=[o for o in solid if o!=mine]); np.save(f"{OUT}{out}_geo.npy",near)
+        for o in away: o.visible_camera=False           # hidden from the camera only: light, shadows and reflections stay as they are
+        R.filepath=f"{OUT}{out}_{THEME}.png"; bpy.ops.render.render(write_still=True)
+        for o in away: o.visible_camera=True
+        R.film_transparent=False; R.image_settings.color_mode="RGB"; R.use_border=R.use_crop_to_border=False
+    print("@@",THEME,*job,round(time.time()-t0,1),"s",flush=True)
