@@ -47,7 +47,7 @@ With the dev server running:
 | `node tools/smooth.mjs light` | Scrolls the home page with a mouse wheel and times every frame. Also `dark`. |
 | `node tools/look.mjs http://localhost:4180/students/ shots` | Photographs a page in both themes, on desktop and phone. |
 
-On 8 December 2026: the main content of every page tested appeared within 1.5 seconds on a phone over 4G, nothing on the page moved while loading, and every frame of the walk took 17.9 ms or less (16.7 ms is 60 frames a second).
+On 8 December 2026: the main content of every page tested appeared within 1.5 seconds on a phone over 4G, nothing on the page moved while loading, and every frame of the walk took 17.9 ms or less (16.7 ms is 60 frames a second). The walk was also checked in Firefox and in Safari's engine.
 
 ## The full-size pictures
 
@@ -73,9 +73,8 @@ The renders and app captures (about 280 MB) are too big for git. They are in `to
 - [ ] A one-line bio for each co-founder (`site.config.mjs`). Until then pages are signed "the WePrepare team", and the build warns.
 - [ ] Which founder signs which page, if pages are to carry a named author.
 - [ ] The placement vocabulary (TPO, drives, mass recruiters) checked with placement officers, and situations in their own words from the first pilot interviews.
-- [ ] The four clips are 1440 × 900 recordings. For 4K, record new sessions; the story on the home page would then follow the new exchange.
+- [ ] The four clips have to be recorded again before paid use: their 3D heads are licensed for non-commercial use only. Record them once, at 4K, when the app has its final faces (today they are 1440 × 900). The story on the home page then follows the new exchange. The room itself is fine: our own render of public-domain models.
 
 **Checks**
 - [ ] A privacy policy. `/your-data/` promises one, and the providers' training terms, before the first college starts.
-- [ ] The clips show 3D heads made with models licensed for non-commercial use. Replace the clips or the heads before paid use. The room itself is fine: our own render of public-domain models.
 - [ ] Each founder has read the pages about them.

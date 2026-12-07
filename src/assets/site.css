@@ -142,7 +142,7 @@ a:hover { text-decoration-color: currentColor; }
 .line { position: absolute; left: max(var(--edge), calc((100% - 84rem) / 2)); font-weight: 300; letter-spacing: -.038em; line-height: 1.02; font-size: clamp(3rem, 7.5vw, 7.25rem); }
 .line-h1 { top: 17svh; }
 .line-a, .line-b { top: 15svh; font-size: clamp(2.5rem, 5.6vw, 5.25rem); }
-.walk-what { position: absolute; left: max(var(--edge), calc((100% - 84rem) / 2)); bottom: 2.25rem; font-size: 1.0625rem; line-height: 1.4; }
+.walk-what { position: absolute; left: max(var(--edge), calc((100% - 84rem) / 2)); bottom: 2.25rem; font-size: 1.0625rem; line-height: 1.4; white-space: nowrap; }
 .walk-cue { position: absolute; right: max(var(--edge), calc((100% - 84rem) / 2)); bottom: 2.25rem; font-size: .875rem; color: var(--on-dark-2); }
 .walk-cue::after { content: ""; display: inline-block; width: 1px; height: 2.6rem; margin-left: .9rem; vertical-align: middle; background: linear-gradient(currentColor 40%, transparent 40%) 0 0 / 100% 200%; }
 .sheet { color: #171c1a; display: flex; flex-direction: column; justify-content: center; padding: clamp(1.25rem, 4.6vw, 5rem); }
