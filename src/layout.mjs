@@ -1,0 +1,71 @@
+import { site, enquiryEmails } from "../site.config.mjs";
+import { wordmark, tryButton, longDate, esc } from "./components.mjs";
+
+const NAV = [
+  ["/students/", "For students"],
+  ["/colleges/", "For colleges"],
+  ["/rounds/", "Rounds"],
+  ["/demo/", "See it work"],
+];
+
+const FOOT = [
+  ["Practise", [["/students/", "For students"], ["/rounds/", "All rounds"], ["/demo/", "See it work"]]],
+  ["For colleges", [["/colleges/", "Running it for a batch"], ["/brief/", "One page to forward"], ["/compare/", "Ways to practise, compared"], ["/contact/", "Write to us"]]],
+  ["Check us", [["/your-data/", "Where your data goes"], ["/how-we-measure/", "How we measure"], ["/about/", "Who we are"]]],
+];
+
+export function layout(page, body, { version, jsonld, dates, bare = false }) {
+  const title = page.path === "/" ? `${site.name}: ${site.category.toLowerCase()}` : `${page.title} | ${site.name}`;
+  const canonical = site.url + page.path;
+  const here = (href) => (page.path === href || (href !== "/" && page.path.startsWith(href)) ? ' aria-current="page"' : "");
+  const author = page.author ? site.founders.find((f) => f.name === page.author) : null;
+  return `<!doctype html>
+<html lang="${site.locale}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(page.description)}">
+${page.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${canonical}">`}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="${site.name}">
+<meta property="og:title" content="${esc(page.ogTitle ?? page.title)}">
+<meta property="og:description" content="${esc(page.description)}">
+<meta property="og:url" content="${canonical}">
+<meta property="og:image" content="${site.url}/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An empty chair facing a long table and three leather chairs, with the words: ${site.headline}">
+<meta property="og:locale" content="${site.locale.replace("-", "_")}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/img/icon-180.png">
+<link rel="preload" href="/assets/fonts/albert-sans.woff2" as="font" type="font/woff2" crossorigin>
+${(page.preload ?? []).map((h) => `<link rel="preload" href="${h}" as="image" fetchpriority="high">`).join("\n")}
+<link rel="stylesheet" href="/assets/site.css?v=${version}">
+<script src="/assets/site.js?v=${version}" defer></script>
+${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n")}
+</head>
+<body class="${page.hero ? "has-hero" : "no-hero"} p-${page.path === "/" ? "home" : page.path.split("/")[1] || "x"}">
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top" data-top><div class="outer">
+<a class="brand" href="/"${page.path === "/" ? ' aria-current="page"' : ""} aria-label="${site.name}, home">${wordmark}</a>
+<nav class="nav" aria-label="Main">${NAV.map(([h, t]) => `<a href="${h}"${here(h)}>${t}</a>`).join("")}</nav>
+<button class="lamp" type="button" data-lamp hidden aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="sun" cx="12" cy="12" r="5"/><g class="rays"><path d="M12 1.8v3M12 19.2v3M1.8 12h3M19.2 12h3M4.8 4.8l2.1 2.1M17.1 17.1l2.1 2.1M4.8 19.2l2.1-2.1M17.1 6.9l2.1-2.1"/></g><path class="moon" d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a8.6 8.6 0 1 0 11 11Z"/></svg></button>
+${tryButton("btn-small")}
+<details class="menu"><summary aria-label="Menu"><span></span><span></span></summary><nav aria-label="Menu"><a class="menu-try" href="${site.signIn}" data-try>${site.tryLabel}</a>${NAV.concat([["/contact/", "Write to us"]]).map(([h, t]) => `<a href="${h}"${here(h)}>${t}</a>`).join("")}</nav></details>
+</div></header>
+<main id="main">
+${body}
+${bare ? "" : `<div class="inner signed"><p>Written by ${author ? `${author.name}, ${author.title.toLowerCase()} of ${site.name}` : `the ${site.name} team`}. First published <time datetime="${dates.published}">${longDate(dates.published)}</time>. Last changed <time datetime="${dates.modified}">${longDate(dates.modified)}</time>. <a href="/contact/">Tell us if something here is wrong</a>.</p></div>`}
+</main>
+<footer class="foot"><div class="outer">
+<div class="foot-lead"><p class="foot-name">${wordmark}</p><p>${site.description}</p><p>The interviewers, their faces and their voices are AI-generated. Students shown are sample students.</p></div>
+${FOOT.map(([h, ls]) => `<nav aria-label="${h}"><h2>${h}</h2>${ls.map(([href, t]) => `<a href="${href}"${here(href)}>${t}</a>`).join("")}</nav>`).join("")}
+<p class="foot-end"><span>© ${new Date().getFullYear()} ${site.name}</span> <a href="mailto:${enquiryEmails.join(",")}">Email the founders</a> <a href="${site.profiles[0]}">GitHub</a></p>
+</div></footer>
+</body>
+</html>`;
+}

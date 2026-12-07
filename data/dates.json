@@ -1,0 +1,92 @@
+{
+ "/about/": {
+  "published": "2026-12-07",
+  "modified": "2026-12-07",
+  "hash": "c998def171d6"
+ },
+ "/brief/": {
+  "published": "2026-12-07",
+  "modified": "2026-12-07",
+  "hash": "55011ced2bd4"
+ },
+ "/colleges/": {
+  "published": "2026-12-07",
+  "modified": "2026-12-07",
+  "hash": "98ae758b7fd0"
+ },
+ "/compare/": {
+  "published": "2026-12-07",
+  "modified": "2026-12-07",
+  "hash": "564950c6f8ab"
+ },
+ "/contact/": {
+  "published": "2026-12-07",
+  "modified": "2026-12-07",
+  "hash": "0a4248e5182d"
+ },
+ "/your-data/": {
+  "published": "2026-12-07",
+  "modified": "2026-12-07",
+  "hash": "5d504fbfc1a8"
+ },
+ "/demo/": {
+  "published": "2026-12-07",
+  "modified": "2026-12-07",
+  "hash": "ca1505d0bea6"
+ },
+ "/": {
+  "published": "2026-12-07",
+  "modified": "2026-12-07",
+  "hash": "a4f40ca109ec"
+ },
+ "/how-we-measure/": {
+  "published": "2026-12-07",
+  "modified": "2026-12-07",
+  "hash": "e3c3131d6a88"
+ },
+ "/404.html": {
+  "published": "2026-12-07",
+  "modified": "2026-12-07",
+  "hash": "5bd8e6e92a10"
+ },
+ "/rounds/": {
+  "published": "2026-12-07",
+  "modified": "2026-12-07",
+  "hash": "e8a46475c931"
+ },
+ "/rounds/technical-interview/": {
+  "published": "2026-12-07",
+  "modified": "2026-12-07",
+  "hash": "890bec86206b"
+ },
+ "/rounds/hr-interview/": {
+  "published": "2026-12-07",
+  "modified": "2026-12-07",
+  "hash": "a157791f677d"
+ },
+ "/rounds/group-discussion/": {
+  "published": "2026-12-07",
+  "modified": "2026-12-07",
+  "hash": "2ccf300f972b"
+ },
+ "/rounds/course-viva/": {
+  "published": "2026-12-07",
+  "modified": "2026-12-07",
+  "hash": "0e83c703ac9c"
+ },
+ "/rounds/coding-round/": {
+  "published": "2026-12-07",
+  "modified": "2026-12-07",
+  "hash": "811e539314f5"
+ },
+ "/rounds/aptitude-test/": {
+  "published": "2026-12-07",
+  "modified": "2026-12-07",
+  "hash": "45d742cc3464"
+ },
+ "/students/": {
+  "published": "2026-12-07",
+  "modified": "2026-12-07",
+  "hash": "04e7113bfde8"
+ }
+}

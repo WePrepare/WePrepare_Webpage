@@ -1,0 +1,28 @@
+import { qa, table, list, link } from "../components.mjs";
+
+export default {
+  path: "/your-data/",
+  title: "Where your data goes when you practise",
+  description: "What WePrepare stores, which outside services receive your voice and answers, who can see them, and what our delete button doesn't cover yet.",
+  crumbs: [["/", "Home"], ["/your-data/", "Your data"]],
+  body: (ctx) => `<div class="page-head"><div class="wrap"><h1>Where your data goes</h1>
+<p class="lead">A practice panel has to hear you, so some of what you say leaves our server. This page says what, where it goes, and what isn’t finished. It describes how the app works today. It isn’t a legal privacy policy, and one will be published before the first college starts.</p></div></div>
+<div class="wrap wide">${table(["What", "Where it goes", "When", "Do we keep it?"], [
+  ["Your recorded voice in an interview", "Groq, to be turned into text", "Each time you answer by speaking", "No, unless you switch on “Keep my answers”"],
+  ["Your live speech", "Your browser’s own speech service, for the captions", "While you talk", "No"],
+  ["Your answers as text", "Groq and NVIDIA, whose computers run the AI models", "During the interview, and when notes are written", "Yes. They are your notes and history"],
+  ["Your voice in a group discussion", "A speech-to-text service. Which one depends on how the server is set up", "During the discussion", "The transcript, for your report"],
+  ["What AI participants say", "Microsoft’s voice service, to be spoken aloud. Their lines can repeat your point", "During the discussion", "In the transcript"],
+  ["Your camera picture", "Nowhere. It is shown only to you", "If you switch it on", "No"],
+], { caption: "Checked in the app’s code on 7 December 2026" })}</div>
+<div class="wrap qas">
+${qa(ctx, "What do you store about me?", "Your email, the name you give, your resume if you upload it, your answers, the notes on them, and the skill graph built from them.", "<p>The interviewer’s own voice is made on our server, so the questions you are asked are not sent to a voice company.</p>")}
+${qa(ctx, "Who can see it?", "You can. Placement staff see weekly totals, and a report only if you share it. An administrator can open a report by giving a reason, which you can see.", "")}
+${qa(ctx, "Can I delete it?", "Partly, today. The delete button in Settings removes your skill graph and profile. Your interview answers and notes are not removed by it yet.",
+  `<p>We’re fixing that. Until then, ${link("/contact/", "write to us")} from the email you signed in with and we’ll remove the rest by hand.</p>`)}
+${qa(ctx, "Can I practise without my voice going anywhere?", "Yes. Type your answers. The text still goes to the AI services that run the panel, but no recording is made.", "")}
+${qa(ctx, "Do those services train on my answers?", "We haven’t finished checking each provider’s terms, so we won’t tell you they don’t. The answer will be on this page before the first college starts.", "")}
+${qa(ctx, "What does this website collect?", "Nothing about you. It has no tracking, no cookies and no account. It remembers your light or dark setting, in your own browser.",
+  list(["“Try an interview” takes you to the app, where the table above applies.", "The contact form opens your own email program. The site doesn’t receive it."]))}
+</div>`,
+};

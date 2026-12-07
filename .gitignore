@@ -1,0 +1,8 @@
+dist/
+shots/
+node_modules/
+.build-*/
+tools/room/models/
+tools/room/tex/
+tools/room/hdri/
+__pycache__/

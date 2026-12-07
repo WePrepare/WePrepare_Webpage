@@ -1,0 +1,11 @@
+{
+  "name": "weprepare-webpage",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node serve.mjs",
+    "look": "node tools/look.mjs http://localhost:4180/ shots"
+  }
+}
