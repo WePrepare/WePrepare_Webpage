@@ -1,7 +1,7 @@
 // Real captures of the app, light and dark, at five to six times screen resolution, so they are 4K and sharp.
 //   node tools/app_captures.mjs <output folder>
 // Needs the app running (Platform_Shell on 5173, with M04, M06, M13 and M22) and the sample student's sessions.
-// Then: python tools/stills.py tools/room/masters <output folder>
+// Then: python tools/stills.py tools/masters/room <output folder>
 import { spawn } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";

@@ -119,6 +119,19 @@ for (let i = 0; i < 3; i++) reach = new Set([...reach].flatMap((p) => [p, ...(li
 for (const { page } of open) if (!reach.has(page.path)) problems.push(`${page.path}: more than three clicks from home`);
 if (process.env.SITE_URL && /localhost|127\.0\.0\.1/.test(site.signIn)) problems.push("SITE_URL is set for a real build, but APP_SIGNIN_URL still points at this computer");
 
+// Netlify and Cloudflare Pages read this file. Another host needs the same settings in its own way.
+// Pictures keep their names when they are remade, so a browser may reuse one for a week and checks again after that.
+writeFileSync(join(dist, "_headers"), `/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+  X-Frame-Options: SAMEORIGIN
+/assets/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+`);
+
 // Swap the new build in. The dev server may be reading the old one, so each step retries,
 // and the old copy is moved aside first and cleared afterwards.
 const nap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);

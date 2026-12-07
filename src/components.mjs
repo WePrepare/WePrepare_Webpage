@@ -114,6 +114,12 @@ export const figureValue = (key) => {
   return `<a href="/how-we-measure/#${key}">${figures[key].value}</a>`;
 };
 
+/** For the head of a page that opens with a picture: start fetching it, in the visitor's theme, before the styles have arrived. */
+export const fetchFirst = (name) => {
+  const { widths } = pictureSet("room", name);
+  return `<script>(function(){var t=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"),l=document.createElement("link");l.rel="preload";l.as="image";l.fetchPriority="high";l.imageSrcset=${JSON.stringify(widths)}.map(function(w){return"/assets/room/${name}-"+t+"-"+w+".webp "+w+"w"}).join(", ");l.imageSizes="100vw";document.head.appendChild(l)})()</script>`;
+};
+
 /** The room, morning and night. */
 export const still = (name, alt = "", attrs = "", sizes = "100vw") => picture("room", name, { alt, attrs, sizes });
 

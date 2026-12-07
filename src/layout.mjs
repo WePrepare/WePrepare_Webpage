@@ -1,5 +1,5 @@
 import { site, enquiryEmails } from "../site.config.mjs";
-import { wordmark, tryButton, longDate, esc } from "./components.mjs";
+import { wordmark, tryButton, longDate, esc, fetchFirst } from "./components.mjs";
 
 const NAV = [
   ["/students/", "For students"],
@@ -46,11 +46,10 @@ ${page.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonica
 <meta property="og:locale" content="${site.locale.replace("-", "_")}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
-<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>${page.firstPicture ? "\n" + fetchFirst(page.firstPicture) : ""}
 <link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/assets/img/icon-180.png">
 <link rel="preload" href="/assets/fonts/albert-sans.woff2" as="font" type="font/woff2" crossorigin>
-${(page.preload ?? []).map((h) => `<link rel="preload" href="${h}" as="image" fetchpriority="high">`).join("\n")}
 <link rel="stylesheet" href="/assets/site.css?v=${version}">
 <script src="/assets/vendor/lenis-1.3.30.min.js" defer></script>
 ${(page.scripts ?? []).map((f) => `<script src="${f}?v=${version}" defer></script>

@@ -13,7 +13,7 @@ For a real build, give both addresses. The build stops if the sign-in address st
 SITE_URL=https://your-domain APP_SIGNIN_URL=https://your-app/signin npm run build
 ```
 
-Then put `dist/` on any static host. Tell the host to serve `404.html` for missing pages.
+Then put `dist/` on any static host. Tell the host to serve `404.html` for missing pages. `dist/_headers` sets caching and security headers on Netlify and Cloudflare Pages; on another host, set the same ones by hand.
 
 ## Where things are
 
@@ -37,7 +37,21 @@ The build also makes the sitemap, robots.txt, llms.txt, link previews, captions 
 
 A college's name, a price, the word "free", a guarantee, filler words, the name spelled any way but WePrepare, a figure with no source, a comparison cell with no evidence, a broken link, a picture with no size or description, a room picture under 5K (8K for the opening view), an app screen under 4K, a page more than three clicks from home.
 
-To check how smoothly it scrolls: `node tools/smooth.mjs light`, with the dev server running. To photograph a page in both themes, on desktop and phone: `node tools/look.mjs http://localhost:4180/students/ shots`.
+## Checking it
+
+With the dev server running:
+
+| | |
+|---|---|
+| `node tools/vitals.mjs` | How fast and steady the main pages are on a phone over 4G and on a laptop. Fails if one misses Google's limits. |
+| `node tools/smooth.mjs light` | Scrolls the home page with a mouse wheel and times every frame. Also `dark`. |
+| `node tools/look.mjs http://localhost:4180/students/ shots` | Photographs a page in both themes, on desktop and phone. |
+
+On 8 December 2026: the main content of every page tested appeared within 1.5 seconds on a phone over 4G, nothing on the page moved while loading, and every frame of the walk took 17.9 ms or less (16.7 ms is 60 frames a second).
+
+## The full-size pictures
+
+The renders and app captures (about 280 MB) are too big for git. They are in `tools/masters/` on the computer that made them; keep a copy. `python tools/stills.py tools/masters/room tools/masters/app` makes every web size from them again in a few minutes. Rendering the room from nothing takes about three hours.
 
 ## Before it goes public
 

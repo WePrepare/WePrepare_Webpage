@@ -10,6 +10,7 @@ export default {
   hero: true,
   bare: true,
   scripts: ["/assets/walk.js"],
+  firstPicture: "door",
   body: (ctx) => `
 <section class="walk" data-walk data-shots='${walkShots()}'>
   <div class="walk-pin">

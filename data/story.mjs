@@ -45,7 +45,7 @@ export const clips = {
     ],
   },
   discussion: {
-    file: "discussion", dark: true, width: 980, height: 664, seconds: 16,
+    file: "discussion", dark: true, width: 968, height: 652, seconds: 16,
     title: "An AI participant argues back in a group discussion",
     lines: [
       [0.3, 2.61, "Bhavana", "Varun, could you start by sharing your view?"],
