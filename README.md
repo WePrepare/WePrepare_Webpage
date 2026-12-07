@@ -55,7 +55,13 @@ On 8 December 2026: the main content of every page tested appeared within 1.5 se
 
 ## The full-size pictures
 
-The renders and app captures (about 280 MB) are too big for git. They are in `tools/masters/` on the computer that made them; keep a copy. `python tools/stills.py tools/masters/room tools/masters/app` makes every web size from them again in a few minutes. Rendering the room from nothing takes about three hours.
+The renders and app captures (about 280 MB) are too big for the repository: Render would download them for every update. They are attached to the release [Full-size pictures, 8 December 2026](https://github.com/WePrepare/WePrepare_Webpage/releases/tag/pictures-2026-12-08), in four zip files. To work on them, unpack all four into `tools/masters/`:
+
+```bash
+gh release download pictures-2026-12-08 --dir tools/masters
+```
+
+`python tools/stills.py tools/masters/room tools/masters/app` then makes every web size again in a few minutes. Rendering the room from nothing takes about three hours. After a new render, make a new release with the new files.
 
 ## Before it goes public
 
