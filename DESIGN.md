@@ -58,12 +58,31 @@ These matter more than any picture.
 
 The green lives in the room's walls. The page doesn't need to repeat it.
 
+## Pictures
+
+Every picture is ultra HD at the source, and each screen downloads only the size it needs.
+
+| Picture | Source | Smallest allowed |
+|---|---|---|
+| The room from the door (the opening view, which zooms) | Blender render, 7680 × 4320 | 7680 wide |
+| The room from your chair, the paper, the panel's side | Blender renders, 5120 × 2880 | 5120 wide |
+| App screens | Real captures at 5–6× screen resolution | 3840 wide |
+
+`tools/stills.py` writes each in widths from 960 up to its own size, never above it, and lists them in `src/assets/pictures.json`. The build refuses a picture under its minimum, a srcset that names a missing file, and light and dark versions of different sizes. WebP quality is 86–90: checked at 100% against the masters, lower settings smoothed away the plaster and wood grain.
+
+The four clips are the exception: real screen recordings at 1440 × 900. Making them 4K means recording new sessions; enlarging them would only blur them.
+
 ## Motion
 
-The walk is the one authored moment. 61 frames a theme, drawn on a canvas and eased towards the scroll position. Below it, things arrive once with a short rise, and nothing that is already on screen is ever hidden.
+Calm and exact; nothing bounces. Only transforms, opacity and canvas drawing move, so the graphics card does the work.
 
-With reduced motion, or no script, the walk is the still room with the headline, then the sheet as a plain page with every line on it.
+- **Scrolling** is smoothed with Lenis on wheels and trackpads. Touch keeps its own.
+- **The walk** draws the visible part of the full-resolution still on a canvas each frame, so the zoom stays sharp all the way in. The stills are decoded off the main thread before they are needed. From the door the camera zooms in 2.2 times, dissolves to the view from the chair (rendered with the lens that matches that exact zoom, so the dissolve doesn't show), then pans down to the paper, wood meeting wood.
+- **Lines** arrive and leave on their own clock (opacity, rise, a little blur), so a fast scroll never leaves one half-drawn.
+- **Switching theme** first fetches and decodes the other theme's pictures on screen, then cross-fades.
+- **Questions** open to their height smoothly where the browser supports it.
+- **Reduced motion** shows the still room and every line of the sheet as a plain page.
 
 ## The room
 
-`tools/room_assets.py` fetches the furniture, floor and wall (Poly Haven, public domain). `tools/room_scene.py` builds and renders it in Blender. `tools/walk.py` turns the frames into web pictures. The names on the cards are three of the app's interviewers.
+`tools/room_assets.py` and `tools/room_assets_2k.py` fetch the furniture, floor, wall and sky (Poly Haven, public domain). `tools/room_scene.py` builds and renders the four shots in Blender. `tools/stills.py` turns them into web pictures. The names on the cards are three of the app's interviewers.

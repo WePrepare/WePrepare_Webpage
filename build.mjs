@@ -12,6 +12,7 @@ import { layout } from "./src/layout.mjs";
 const root = dirname(fileURLToPath(import.meta.url));
 const live = join(root, "dist");
 const dist = join(root, `.build-${process.pid}`);   // assembled here, then swapped in, so two builds can't collide
+process.on("exit", () => { try { rmSync(dist, { recursive: true, force: true }); } catch { /* nothing left */ } });   // a failed build leaves nothing behind
 const problems = [], warnings = [];
 const today = new Date().toISOString().slice(0, 10);
 const text = (html) => html.replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
@@ -22,6 +23,13 @@ for (const [k, f] of Object.entries(figures)) {
   for (const need of ["value", "label", "method", "limit", "source", "date"]) if (!f[need]) problems.push(`figure ${k} has no ${need}`);
   if ((Date.now() - Date.parse(f.date)) / 864e5 > 120) warnings.push(`figure ${k} was measured on ${f.date}: measure it again`);
 }
+
+// ---- messaging: a pillar cannot ship without proof ----
+for (const p of site.pillars) {
+  for (const need of ["label", "title", "line", "href"]) if (!p[need]) problems.push(`pillar ${p.label ?? "?"} has no ${need}`);
+  if (!(p.proof?.quote?.trim() && p.proof?.who) && !figures[p.proof?.figure]) problems.push(`pillar ${p.label} has no proof (a quote with who said it, or a figure)`);
+}
+for (const f of site.founders) if (!f.bio) warnings.push(`${f.name} has no one-line bio yet, so pages are signed by the team`);
 
 // ---- pages ----
 const pages = (await Promise.all(readdirSync(join(root, "src/pages")).filter((f) => f.endsWith(".mjs")).map((f) => import(pathToFileURL(join(root, "src/pages", f)))))).flatMap((m) => m.default);
@@ -70,8 +78,9 @@ const open = built.filter((b) => !b.page.noindex);
 writeFileSync(join(dist, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${open.map((b) => `<url><loc>${site.url}${b.page.path}</loc><lastmod>${dates[b.page.path].modified}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 // Everyone may read the public pages, search and AI assistants included. Whether to refuse
 // crawlers that only collect training data is an open decision (see README).
-writeFileSync(join(dist, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
-writeFileSync(join(dist, "llms.txt"), `# ${site.name}\n\n> ${site.description}\n\nWePrepare is not a hiring or screening tool for employers, not an exam test series, and not an assistant for use during a real interview. It is new: no college has used it yet. The panel speaks English only.\n\n## Pages\n\n${open.map((b) => `- [${text(b.page.ogTitle ?? b.page.title)}](${site.url}${b.page.path}): ${b.page.description}`).join("\n")}\n`);
+const SEARCH = ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Perplexity-User", "Claude-SearchBot", "Claude-User", "DuckDuckBot", "Applebot"];
+writeFileSync(join(dist, "robots.txt"), `# Every public page may be read. These are named so the choice is on record:\n# search engines and AI assistants that fetch pages to answer people's questions.\n${SEARCH.map((b) => `User-agent: ${b}\nAllow: /\n`).join("\n")}\n# Everyone else, including crawlers that collect AI training data, until the team decides otherwise.\nUser-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
+writeFileSync(join(dist, "llms.txt"), `# ${site.name}\n\n> ${site.description}\n\n${site.positioning}\n\nWePrepare is not a hiring or screening tool for employers, not an exam test series, and not an assistant for use during a real interview. It is new: no college has used it yet. The panel speaks English only.\n\n## Pages\n\n${open.map((b) => `- [${text(b.page.ogTitle ?? b.page.title)}](${site.url}${b.page.path}): ${b.page.description}`).join("\n")}\n`);
 
 // ---- the site's own rules ----
 const BANNED = [[/amrita/i, "a college's name"], [/final[- ]year project/i, "“final-year project”"], [/mnemos/i, "the old name"], [/₹|\brupees?\b|\bINR\b/i, "a price"], [/\bfree\b(?! up)/i, "“free”: student pricing isn't decided"], [/\bseamless|\bunlock|\bempower|\belevate|\brevolution|\bcutting-edge|\bleverage/i, "a filler word"], [/\bguaranteed?\b(?! one)/i, "a guarantee"], [/we ?prepare/i, null]];
@@ -90,6 +99,7 @@ for (const { page, html, ld, faqs } of built) {
   for (const m of words.matchAll(/\bwe ?prepare\b/gi)) if (m[0] !== "WePrepare") bad(`the name is written “${m[0]}”`);
   for (const m of html.matchAll(/<img [^>]*>/g)) if (!/ width="/.test(m[0]) || !/ height="/.test(m[0]) || !/ alt="/.test(m[0])) bad(`image without size or alt: ${m[0].slice(0, 80)}`);
   for (const m of html.matchAll(/(?:src|poster)="(\/[^"?]+)/g)) if (!existsSync(join(dist, m[1]))) bad(`missing file ${m[1]}`);
+  for (const m of html.matchAll(/srcset="([^"]+)"/g)) for (const part of m[1].split(",")) { const f = part.trim().split(/\s+/)[0]; if (!existsSync(join(dist, f))) bad(`missing size ${f}`); }
   const out = new Set();
   for (const m of html.matchAll(/href="(\/[^"?]*)/g)) {
     const [p, anchor] = m[1].split("#");
@@ -109,14 +119,15 @@ for (let i = 0; i < 3; i++) reach = new Set([...reach].flatMap((p) => [p, ...(li
 for (const { page } of open) if (!reach.has(page.path)) problems.push(`${page.path}: more than three clicks from home`);
 if (process.env.SITE_URL && /localhost|127\.0\.0\.1/.test(site.signIn)) problems.push("SITE_URL is set for a real build, but APP_SIGNIN_URL still points at this computer");
 
-rmSync(live, { recursive: true, force: true, maxRetries: 8, retryDelay: 150 });
-for (let i = 0; ; i++) {
-  try { renameSync(dist, live); break; } catch (e) {
-    if (i > 20) { rmSync(dist, { recursive: true, force: true }); throw e; }
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 120);
-    if (existsSync(live)) rmSync(live, { recursive: true, force: true, maxRetries: 8, retryDelay: 150 });
-  }
-}
+// Swap the new build in. The dev server may be reading the old one, so each step retries,
+// and the old copy is moved aside first and cleared afterwards.
+const nap = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+const retry = (what, fn) => { for (let i = 0; ; i++) { try { return fn(); } catch (e) { if (i > 40) throw new Error(`${what}: ${e.message}`); nap(100); } } };
+const aside = `${live}.old-${process.pid}`;
+if (existsSync(live)) retry("moving the old build aside", () => renameSync(live, aside));
+retry("putting the new build in place", () => renameSync(dist, live));
+try { rmSync(aside, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch { /* cleared on the next build */ }
+for (const f of readdirSync(root)) if (f.startsWith("dist.old-") && f !== `dist.old-${process.pid}`) try { rmSync(join(root, f), { recursive: true, force: true }); } catch { /* still in use */ }
 
 for (const w of warnings) console.warn("warning:", w);
 if (problems.length) { console.error(`\n${problems.length} problem(s):\n` + [...new Set(problems)].map((p) => "  " + p).join("\n")); process.exitCode = 1; }

@@ -4,12 +4,27 @@ export default {
   path: "/colleges/",
   title: "Mock interview practice for a whole placement batch",
   ogTitle: "Run more mock panels than you have panellists",
+  section: "For colleges",
   description: "For placement officers: what WePrepare gives a batch, what you can and can't see today, what setup takes, and how a pilot would run.",
   crumbs: [["/", "Home"], ["/colleges/", "For colleges"]],
   body: (ctx) => `<div class="page-head"><div class="wrap"><h1>Run more mock panels than you have panellists</h1>
-<p class="lead">A drive is coming. The whole batch wants a mock interview, and the few people who can run one have classes to teach. So a handful of students get a real mock, and the rest get a talk about confidence.</p>
+<p class="lead">A mass recruiter’s drive is three weeks away. The whole batch wants a mock interview, and the few people who can run one have classes to teach. So a handful of students get a real mock, and the rest get a talk about confidence.</p>
 <p class="pair"><a class="btn btn-main" href="/contact/">Write to the founders</a> ${link("/brief/", "Get one page to forward")}</p></div></div>
-<div class="outer head-pic">${still("panel", 1760, 990, "The view from the panel’s side of the table: one empty wooden chair, and the door behind it.", 'fetchpriority="high"')}</div>
+<div class="outer head-pic">${still("panel", "The view from the panel’s side of the table: one empty wooden chair, and the door behind it.", 'fetchpriority="high"', "(max-width: 84rem) 100vw, 84rem")}</div>
+<div class="wrap glance-wrap"><h2>At a glance</h2>${table(["", "Today"], [
+  ["Who it’s for", "Students preparing for campus placements, run for a batch by the placement cell"],
+  ["Rounds", "Technical and HR interviews, group discussion, coding, aptitude, and course vivas once your courses are loaded"],
+  ["How students sign in", "An email address and a one-time code. No college single sign-on yet"],
+  ["Student list", "Each student signs in. No roster upload yet"],
+  ["What the placement officer (TPO) sees", "Two weekly totals, and reports students choose to share"],
+  ["Language", "English"],
+  ["Devices", "Laptop or desktop with a current Chrome or Edge, and a microphone for spoken practice"],
+  ["Where data is stored", "On the server WePrepare runs on"],
+  ["Who processes answers", "Groq and NVIDIA run the AI models; Groq turns recorded speech into text"],
+  ["Connections", "None yet: no ERP or learning-system link, no staff export"],
+  ["Support in a pilot", "The founders directly, at hours agreed in writing"],
+  ["Price", "Agreed with each college. None published"],
+], { cls: "glance", caption: "Checked against the app on 7 December 2026" })}</div>
 <div class="wrap qas">
 ${qa(ctx, "What does WePrepare give a batch?", "An interview panel each student can practise with on their own time, with notes that quote their answers. It also covers group discussions, vivas, coding and aptitude.",
   `<p>Your own panellists can then spend their hours on students who have already practised. ${link("/rounds/", "See what each round covers")}</p>`)}
@@ -33,7 +48,7 @@ ${qa(ctx, "How would a pilot run?", "Six weeks, one group of students, and a dec
     ["Students practise.", "We agree how many sessions each is expected to do."],
     ["Teachers check.", "They compare a sample of the notes with their own judgement."],
     ["Decide.", "Extend it, widen it, or stop. “Not enough students used it” is a valid result."],
-  ]) + `<p>A six-week pilot can’t show a change in placement results, so we don’t measure it by them.</p>`)}
+  ]) + `<p>A six-week pilot can’t show a change in placement results, so we don’t measure it by them. ${link("/colleges/pilot/", "How a pilot works, in full")}</p>`)}
 ${qa(ctx, "Can we use it to shortlist students?", "No. It is for practice. Interview scores are hidden until they’ve been checked against human raters, and they shouldn’t decide who sits a drive.",
   "<p>Students who think practice is being marked stop practising. That would remove the reason to have it.</p>")}
 ${qa(ctx, "Where does student data go?", "It is stored on the server WePrepare runs on. To run the panel, answers and recorded speech are sent to outside AI services.",

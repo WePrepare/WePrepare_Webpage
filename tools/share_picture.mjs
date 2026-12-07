@@ -21,7 +21,7 @@ const js = (expression) => cdp("Runtime.evaluate", { expression, awaitPromise: t
 const shoot = async (w, h, file) => { const r = await cdp("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width: w, height: h, scale: 1 } }); writeFileSync(join(out, file), Buffer.from(r.data, "base64")); console.log(file); };
 await cdp("Page.enable");
 await cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "light" }] });
-await cdp("Emulation.setDeviceMetricsOverride", { width: 1200, height: 630, deviceScaleFactor: 1, mobile: false });
+await cdp("Emulation.setDeviceMetricsOverride", { width: 1200, height: 630, deviceScaleFactor: 2, mobile: false });
 await cdp("Page.navigate", { url: "http://localhost:4180/" });
 await wait(3500);
 await js(`(()=>{const s=document.createElement("style");s.textContent=".nav,.lamp,.top .btn,.menu,.walk-cue{display:none!important}.line-h1{top:150px!important;font-size:96px!important}.walk-what{font-size:24px!important;bottom:44px!important}.brand .name{font-size:26px!important}.mark{width:38px!important;height:36px!important}.top{height:110px!important;margin-bottom:-110px!important}";document.head.append(s);scrollTo(0,0)})()`);

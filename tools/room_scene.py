@@ -1,12 +1,14 @@
-# The interview room, in Blender. Run tools/room_assets.py once first.
-#   blender -b --factory-startup -P tools/room_scene.py -- <light|dark> <t,t,...> <width> <height> <samples> <output prefix>
-# t is how far into the walk: 0 at the door, 0.7 in the chair, 1 over the sheet of paper, -1 from the panel's side.
-# The site uses t = -1 and i/30 for i = 0 to 30, in both lights; then: python tools/walk.py <folder>
+# The interview room, in Blender. Run tools/room_assets.py once first, then for each light:
+#   blender -b --factory-startup -P tools/room_scene.py -- light "door:7680:4320:24,seat:5120:2880:28,paper:5120:2880:28,panel:5120:2880:28" <output folder>/
+#   blender -b --factory-startup -P tools/room_scene.py -- dark  "door:7680:4320:24,seat:5120:2880:28,paper:5120:2880:28,panel:5120:2880:28" <output folder>/
+# then: python tools/stills.py <output folder> <app captures folder>
+# The seat shot's lens (21.4 mm) is chosen so that it matches the door shot zoomed 2.2 times, which hides the dissolve.
 import bpy, sys, math, os
 from mathutils import Vector
-a=sys.argv[sys.argv.index("--")+1:]; THEME,TS,W,H,SPP,OUT=a[0],[float(x) for x in a[1].split(",")],int(a[2]),int(a[3]),int(a[4]),a[5]
+a=sys.argv[sys.argv.index("--")+1:]; THEME,JOBS,OUT=a[0],[j.split(":") for j in a[1].split(",")],a[2]; W,H=int(JOBS[0][1]),int(JOBS[0][2])
 B=os.path.join(os.path.dirname(os.path.abspath(__file__)),"room","").replace("\\","/")
 for o in list(bpy.data.objects): bpy.data.objects.remove(o)
+TEX=B+("tex4k/" if os.path.isdir(B+"tex4k") else "tex/"); M4=B+"models4k/"
 S=bpy.context.scene; C=S.collection
 def mat(name,col=(.8,.8,.8),rough=.5,metal=0,tex=None,scale=1,tint=None,bump=.3,trans=0,emit=None,strength=0,ior=1.45,coat=0):
     m=bpy.data.materials.new(name); m.use_nodes=True; n,l=m.node_tree.nodes,m.node_tree.links; p=n["Principled BSDF"]
@@ -17,14 +19,14 @@ def mat(name,col=(.8,.8,.8),rough=.5,metal=0,tex=None,scale=1,tint=None,bump=.3,
     if tex:
         co=n.new("ShaderNodeTexCoord"); mp=n.new("ShaderNodeMapping"); mp.inputs["Scale"].default_value=(scale,)*3; l.new(co.outputs["Object"],mp.inputs[0])
         def im(f,cs):
-            t=n.new("ShaderNodeTexImage"); t.image=bpy.data.images.load(B+"tex/"+tex+"/"+f+".jpg",check_existing=True); t.image.colorspace_settings.name=cs; t.projection="BOX"; t.projection_blend=.15; l.new(mp.outputs[0],t.inputs[0]); return t
+            t=n.new("ShaderNodeTexImage"); t.image=bpy.data.images.load(TEX+tex+"/"+f+".jpg",check_existing=True); t.image.colorspace_settings.name=cs; t.projection="BOX"; t.projection_blend=.15; l.new(mp.outputs[0],t.inputs[0]); return t
         d=im("Diffuse","sRGB"); out=d.outputs[0]
         if tint:
             mx=n.new("ShaderNodeMix"); mx.data_type="RGBA"; mx.blend_type="MULTIPLY"; mx.inputs["Factor"].default_value=1; l.new(out,mx.inputs[6]); mx.inputs[7].default_value=(*tint,1); out=mx.outputs[2]
         l.new(out,p.inputs["Base Color"])
-        if os.path.exists(B+"tex/"+tex+"/Rough.jpg"):
+        if os.path.exists(TEX+tex+"/Rough.jpg"):
             r=im("Rough","Non-Color"); mr=n.new("ShaderNodeMapRange"); mr.inputs[3].default_value=max(0,rough-.25); mr.inputs[4].default_value=min(1,rough+.25); l.new(r.outputs[0],mr.inputs[0]); l.new(mr.outputs[0],p.inputs["Roughness"])
-        if os.path.exists(B+"tex/"+tex+"/Displacement.jpg"):
+        if os.path.exists(TEX+tex+"/Displacement.jpg"):
             h=im("Displacement","Non-Color"); b=n.new("ShaderNodeBump"); b.inputs["Strength"].default_value=bump; b.inputs["Distance"].default_value=.01; l.new(h.outputs[0],b.inputs["Height"]); l.new(b.outputs[0],p.inputs["Normal"])
     return m
 def box(name,x0,x1,y0,y1,z0,z1,m,bevel=0):
@@ -33,11 +35,11 @@ def box(name,x0,x1,y0,y1,z0,z1,m,bevel=0):
     if bevel: b=o.modifiers.new("b","BEVEL"); b.width=bevel; b.segments=3
     return o
 def load(mod,name=None):
-    with bpy.data.libraries.load(B+f"models/{mod}/{mod}.blend",link=False) as (s,d): d.objects=[x for x in s.objects if name is None or x==name]
+    with bpy.data.libraries.load((M4 if os.path.exists(M4+mod) else B+"models/")+f"{mod}/{mod}.blend",link=False) as (s,d): d.objects=[x for x in s.objects if name is None or x==name]
     os_=[o for o in d.objects if o and o.type=="MESH"]
     for im in bpy.data.images:
         if im.filepath.startswith("//"):
-            p=B+f"models/{mod}/"+im.filepath[2:].replace("\\","/")
+            p=(M4 if os.path.exists(M4+mod) else B+"models/")+f"{mod}/"+im.filepath[2:].replace("\\","/")
             if os.path.exists(p): im.filepath=p
     return os_
 def put(o,loc,rot=0,scale=(1,1,1)):
@@ -125,10 +127,21 @@ def ease(u): return u*u*(3-2*u)
 def at(t):
     for (t0,p0,q0,f0),(t1,p1,q1,f1) in zip(K,K[1:]):
         if t<=t1: u=ease((t-t0)/(t1-t0)); return Vector(p0).lerp(Vector(p1),u),Vector(q0).lerp(Vector(q1),u),f0+(f1-f0)*u
-R=S.render; R.engine="CYCLES"; R.resolution_x,R.resolution_y=W,H; R.resolution_percentage=100; cy=S.cycles; cy.samples=SPP; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.06; cy.use_denoising=True; cy.max_bounces=14; cy.diffuse_bounces=4; cy.transmission_bounces=14; cy.transparent_max_bounces=14; cy.sample_clamp_indirect=6; cy.caustics_reflective=False; cy.caustics_refractive=False; R.use_persistent_data=True
+R=S.render; R.engine="CYCLES"; R.resolution_x,R.resolution_y=W,H; R.resolution_percentage=100; cy=S.cycles; cy.samples=16; cy.use_adaptive_sampling=True; cy.adaptive_threshold=.06; cy.use_denoising=True; cy.max_bounces=14; cy.diffuse_bounces=4; cy.transmission_bounces=14; cy.transparent_max_bounces=14; cy.sample_clamp_indirect=6; cy.caustics_reflective=False; cy.caustics_refractive=False; R.use_persistent_data=True
 S.view_settings.view_transform="AgX"; S.view_settings.look="AgX - Base Contrast"; S.view_settings.exposure=.55 if not night else .75
 R.image_settings.file_format="JPEG"; R.image_settings.quality=95
 import time
-for i,t in enumerate(TS):
-    p,q,f=at(t) if t>=0 else (Vector((.95,3.1,1.62)),Vector((-.35,-2.2,.78)),30); cam.location=p; up="Y"; cam.rotation_euler=(q-p).to_track_quat("-Z","Y").to_euler(); cd.lens=f; cd.dof.use_dof=True; cd.dof.focus_distance=max(.4,(Vector((0,.2,.85) if t>=0 else (0,-1.3,.8))-p).length if t<.8 else (q-p).length); cd.dof.aperture_fstop=3.2 if t<.8 else 5
-    R.filepath=OUT if len(TS)==1 else f"{OUT}{0 if t<0 else round(t*30)+1:03d}.jpg"; s0=time.time(); bpy.ops.render.render(write_still=True); print("@@",THEME,t,round(time.time()-s0,1),"s",flush=True)
+SHOTS={  # camera, target, lens, focus point, f-stop
+ "door":((0,-5.95,1.48),(0,.45,1.05),30,(0,.2,.85),5.6),
+ "seat":((0,-1.10,1.27),(0,1.0,.90),21.4,(0,.6,.85),4),
+ "paper":((0,-.305,1.175),(0,-.29,.755),35,(0,-.29,.755),5),
+ "panel":((.95,3.1,1.62),(-.35,-2.2,.78),30,(0,-1.3,.8),3.2),
+}
+cy.use_auto_tile=True; cy.tile_size=2048
+R.image_settings.file_format="PNG"; R.image_settings.color_depth="8"; R.image_settings.compression=30
+for name,w,h,spp in JOBS:
+    (p,q,f,fp,fs)=SHOTS[name]; p,q=Vector(p),Vector(q); cam.location=p; cam.rotation_euler=(q-p).to_track_quat("-Z","Y").to_euler(); cd.lens=f
+    cd.dof.use_dof=True; cd.dof.focus_distance=(Vector(fp)-p).length; cd.dof.aperture_fstop=fs
+    S.view_settings.exposure=(.55 if not night else .75)+(.6 if (name=="paper" and not night) else 0)
+    R.resolution_x,R.resolution_y=int(w),int(h); cy.samples=int(spp); R.filepath=f"{OUT}{name}_{THEME}.png"
+    s0=time.time(); bpy.ops.render.render(write_still=True); print("@@",THEME,name,w,h,spp,round(time.time()-s0,1),"s",flush=True)

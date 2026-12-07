@@ -6,3 +6,7 @@ tools/room/models/
 tools/room/tex/
 tools/room/hdri/
 __pycache__/
+dist.old-*/
+tools/room/models4k/
+tools/room/tex4k/
+tools/room/masters/

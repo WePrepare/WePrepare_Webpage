@@ -92,9 +92,9 @@ a:hover { text-decoration-color: currentColor; }
 .fig { text-decoration-style: dotted; white-space: nowrap; }
 
 /* ---- header ---- */
-.top { position: sticky; top: 0; z-index: 50; height: 4.75rem; margin-bottom: -4.75rem; color: var(--ink); background: color-mix(in srgb, var(--ground) 84%, transparent); backdrop-filter: blur(16px) saturate(1.3); border-bottom: 1px solid var(--line); transition: background-color .35s var(--out), color .35s var(--out), border-color .35s var(--out); }
-.top.over { color: var(--on-dark); background: transparent; backdrop-filter: none; border-color: transparent; }
-.top.over.glass { background: rgb(13 19 17 / .6); backdrop-filter: blur(18px) saturate(1.2); }
+.top { position: sticky; top: 0; z-index: 50; height: 4.75rem; margin-bottom: -4.75rem; color: var(--ink); background: var(--ground); border-bottom: 1px solid var(--line); transition: background-color .35s var(--out), color .35s var(--out), border-color .35s var(--out); }
+.top.over { color: var(--on-dark); background: transparent; border-color: transparent; }
+.top.over.glass { background: rgb(13 19 17 / .74); }   /* never backdrop-filter: its first use drops frames in the middle of the walk */
 .no-hero .top { margin-bottom: 0; }
 .top .outer { display: flex; align-items: center; height: 100%; gap: .4rem; }
 .brand { display: inline-flex; align-items: center; gap: .6rem; text-decoration: none; margin-right: auto; min-height: 2.75rem; }
@@ -130,9 +130,10 @@ a:hover { text-decoration-color: currentColor; }
 .walk { background: var(--night); color: var(--on-dark); }
 .walk-pin { position: relative; min-height: 100svh; overflow: clip; }
 .walk-room, .walk-room .pic, .walk-room canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.walk-room img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; }
-.walk-room canvas { opacity: 0; transition: opacity .5s; }
+.walk-room img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 52.4%; }
+.walk-room canvas { opacity: 0; transition: opacity .4s; }
 .walk-room canvas.ready { opacity: 1; }
+.walk-room:has(canvas.done) .pic { visibility: hidden; }   /* once the canvas has taken over, the still underneath stops costing memory */
 .walk-room::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(8 13 11 / .58), transparent 26%), radial-gradient(85% 90% at 12% 34%, rgb(8 14 12 / .55), transparent 68%); transition: opacity .5s; }
 .on-sheet .walk-room::after { opacity: 0; }
 .walk-pin::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 9rem; background: linear-gradient(rgb(8 13 11 / .5), transparent); pointer-events: none; transition: opacity .4s; }
@@ -156,9 +157,14 @@ a:hover { text-decoration-color: currentColor; }
 .ring path { fill: none; stroke: #b5392c; stroke-width: 2.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 
 /* pinned and scrubbed only when the script is running */
-.walk.live { height: 520svh; }
+.walk.live { height: 460svh; }
 .live .walk-pin { position: sticky; top: 0; height: 100svh; }
-.live .sheet { position: absolute; background: light-dark(rgb(252 250 245 / .6), transparent); }
+.live .sheet { position: absolute; opacity: 0; visibility: hidden; transition: opacity .6s var(--out), visibility 0s .6s; }
+.live .sheet.is-on { opacity: 1; visibility: visible; transition: opacity .9s var(--out) .1s, visibility 0s; }
+/* Lines arrive and leave on their own clock, so a fast or slow scroll never leaves one half-drawn. */
+.live :is(.line, .walk-what, .walk-cue) { opacity: 0; translate: 0 26px; visibility: hidden; will-change: opacity, translate; transition: opacity .7s var(--out), translate .9s var(--out), visibility 0s .9s; }
+.live :is(.line, .walk-what, .walk-cue).is-on { opacity: 1; translate: 0 0; visibility: visible; transition: opacity 1s var(--out), translate 1.2s var(--out), visibility 0s; }
+.walk.settling *, .walk.settling *::before, .walk.settling *::after { transition: none !important; }
 .live .sheet-a, .live .sheet-c { opacity: 0; translate: 0 14px; transition: opacity .6s var(--out), translate .8s var(--out); }
 .live .sheet-a.on, .live .sheet-c.on { opacity: 1; translate: 0 0; }
 .live mark { background-size: 0% 78%; transition: background-size 1.1s .25s cubic-bezier(.35, 0, .25, 1); }
@@ -216,7 +222,14 @@ a:hover { text-decoration-color: currentColor; }
 .slab-words { display: grid; gap: 1.1rem; justify-items: start; }
 .slab-words p, .slab figcaption { color: var(--on-dark-2); }
 .slab-words p { font-size: .9375rem; }
+.clip-frame { position: relative; }
 .clip video { width: 100%; border-radius: 14px; background: #060a09; }
+.play { position: absolute; inset: 0; display: grid; place-items: center; width: 100%; padding: 0; background: none; border: 0; border-radius: 14px; color: #fff; cursor: pointer; }
+.play[hidden] { display: none; }
+.play span { display: grid; place-items: center; width: clamp(4rem, 7vw, 5.75rem); aspect-ratio: 1; border-radius: 50%; background: #101715; box-shadow: 0 0 0 .5rem rgb(16 23 21 / .16); transition: scale .45s var(--out), box-shadow .45s var(--out); }
+.play svg { width: 36%; fill: currentColor; translate: 4% 0; }
+.play:hover span { scale: 1.06; box-shadow: 0 0 0 .8rem rgb(16 23 21 / .14); }
+.clip .is-dark + .play span { background: #f3f1ea; color: #101715; box-shadow: 0 0 0 .5rem rgb(243 241 234 / .12); }
 .clip figcaption, .screen figcaption, .cap { font-size: .8125rem; line-height: 1.55; color: var(--ink-2); margin-top: .85rem; }
 .slab .clip figcaption { color: var(--on-dark-2); }
 .screen img { width: 100%; border-radius: 14px; border: 1px solid var(--line); }
@@ -371,12 +384,78 @@ form .btn { justify-self: start; }
 .foot-end { grid-column: 1 / -1; border-top: 1px solid var(--dark-line); padding-top: 1.5rem; margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .5rem 1.75rem; }
 .foot-end span { margin-right: auto; }
 
+/* ---- Lenis, the smooth scroller ---- */
+html.lenis, html.lenis body { height: auto; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow: clip; }
+.lenis [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+.lamp[aria-busy] { cursor: progress; opacity: .6; }
+
+/* ---- the category line above every heading ---- */
+.eyebrow { font-size: .875rem; color: var(--accent); margin-bottom: 1.4rem; letter-spacing: .005em; }
+.eyebrow a { text-decoration-color: transparent; }
+.eyebrow a:hover { text-decoration-color: currentColor; }
+.walk .eyebrow, .view .eyebrow { color: #a8dcbf; }
+
+/* ---- the old way: one line, then three cells ---- */
+.old .inner { display: grid; grid-template-columns: minmax(0, 5.2fr) minmax(0, 5.8fr); column-gap: clamp(2.5rem, 7vw, 6.5rem); align-items: start; }
+.old h2 { font-size: clamp(2rem, 3.6vw, 3.1rem); line-height: 1.1; max-width: 12em; }
+.old-lead { font-size: 1.125rem; line-height: 1.6; color: var(--ink-2); margin-top: .45rem; }
+.cells3 { margin-top: 2.25rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--sheet); }
+.cells3 li { display: grid; align-content: start; gap: .6rem; padding: 1.4rem 1.25rem 1.5rem; border-left: 1px solid var(--line); }
+.cells3 li:first-child { border-left: 0; }
+.cells3 b { font-weight: 400; font-size: 1.0625rem; line-height: 1.3; letter-spacing: -.01em; }
+.cells3 span { font-size: .9375rem; color: var(--ink-2); line-height: 1.55; }
+
+/* ---- three pillars, each with its proof, in one divided box ---- */
+.pillars-sec .head { margin-bottom: 3.25rem; }
+.pillars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, .82fr); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; background: var(--sheet); }
+.pillars > li { display: flex; flex-direction: column; gap: .8rem; padding: 2rem 1.6rem 1.75rem; border-left: 1px solid var(--line); }
+.pillars > li:first-child { border-left: 0; }
+.pillar-label { font-size: .875rem; color: var(--accent); }
+.pillars h3 { font-size: 1.3125rem; line-height: 1.28; }
+.pillar-line { font-size: .9375rem; color: var(--ink-2); }
+.pillar-proof { margin: .6rem 0 0; padding-top: 1.1rem; border-top: 1px solid var(--line); font-size: .875rem; color: var(--ink-2); flex: 1; }
+.pillar-proof p { font-family: var(--voice); font-size: 1.0625rem; line-height: 1.5; color: var(--ink); }
+.pillar-proof cite { display: block; font-style: normal; font-size: .8125rem; margin-top: .55rem; }
+.pillar-proof .more { font-size: .8125rem; display: block; margin-top: .4rem; }
+.pillar-n { display: block; font-size: 2.6rem; font-weight: 300; letter-spacing: -.04em; line-height: 1.05; color: var(--ink); margin-bottom: .35rem; }
+.pillars > li > .more { margin-top: .4rem; }
+.pillars .pillar-end { background: var(--night); color: var(--on-dark); border-color: var(--night); justify-content: flex-end; }
+.pillar-end .pillar-label { color: #a8dcbf; }
+.pillar-end-line { font-size: 1.25rem; font-weight: 300; line-height: 1.35; letter-spacing: -.012em; }
+
+/* ---- questions ---- */
+.toc { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 2rem; }
+.toc a { font-size: .875rem; text-decoration: none; padding: .5rem 1rem; border: 1px solid var(--line); border-radius: 99px; transition: border-color .2s var(--out), background-color .2s var(--out); }
+.toc a:hover { border-color: var(--ink); }
+.qgroup { display: grid; grid-template-columns: minmax(0, 3.7fr) minmax(0, 7.3fr); column-gap: clamp(2.5rem, 7vw, 6.5rem); padding-block: clamp(2.5rem, 4.6vw, 4rem); border-top: 1px solid var(--line); align-items: start; }
+.qgroup h2 { font-size: 1.625rem; position: sticky; top: 7rem; }
+.qas-after { padding-top: clamp(1rem, 3vw, 2rem); }
+.chapter-words .next { font-size: .9375rem; }
+
+/* ---- the facts table for colleges ---- */
+.glance-wrap { padding-bottom: clamp(2rem, 4vw, 3.5rem); }
+.glance-wrap h2 { font-size: 1.625rem; margin-bottom: 1.5rem; }
+.glance tbody th { width: 30%; font-weight: 400; color: var(--ink-2); }
+.glance td { color: var(--ink); }
+.kind { font-size: .8125rem; color: var(--accent); }
+.brief-proof { display: block; font-size: .875rem; color: var(--ink-2); margin-top: .2rem; }
+
 /* ---- narrower ---- */
 @media (max-width: 64rem) {
   .nav { display: none; }
   .menu { display: block; }
 }
 @media (max-width: 56rem) {
+  .old .inner, .qgroup { grid-template-columns: minmax(0, 1fr); }
+  .qgroup h2 { position: static; margin-bottom: 1rem; }
+  .pillars { grid-template-columns: minmax(0, 1fr); }
+  .pillars > li { border-left: 0; border-top: 1px solid var(--line); }
+  .pillars > li:first-child { border-top: 0; }
+  .cells3 { grid-template-columns: minmax(0, 1fr); }
+  .cells3 li { border-left: 0; border-top: 1px solid var(--line); }
+  .cells3 li:first-child { border-top: 0; }
   .split, .qa, .slab, .chapter .wrap, .figs, .contact, .measures div, .round-rows a { grid-template-columns: minmax(0, 1fr); }
   .split { row-gap: 2.5rem; }
   .split-head { position: static; }
@@ -413,8 +492,14 @@ form .btn { justify-self: start; }
   @view-transition { navigation: auto; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; }
   .switching::view-transition-old(root), .switching::view-transition-new(root) { animation-duration: 900ms; animation-timing-function: ease-in-out; }
-  .arrive { opacity: 0; translate: 0 18px; filter: blur(6px); transition: opacity .9s var(--out), translate 1.1s var(--out), filter .9s var(--out); }
-  .arrive.in { opacity: 1; translate: 0 0; filter: none; }
+  .arrive { opacity: 0; translate: 0 24px; transition: opacity 1s var(--out), translate 1.2s var(--out); }
+  .arrive.in { opacity: 1; translate: 0 0; }
+  /* questions open and close smoothly where the browser can animate to auto height */
+  @supports (interpolate-size: allow-keywords) {
+    :root { interpolate-size: allow-keywords; }
+    .fold::details-content { block-size: 0; overflow-y: clip; transition: block-size .5s var(--out), content-visibility .5s allow-discrete; }
+    .fold[open]::details-content { block-size: auto; }
+  }
   .row.arrive:nth-child(2) { transition-delay: 70ms; } .row.arrive:nth-child(3) { transition-delay: 140ms; }
   .walk-cue::after { animation: cue 2.4s infinite var(--move); }
 }

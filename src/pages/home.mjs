@@ -1,9 +1,8 @@
 import { site } from "../../site.config.mjs";
 import { story, plan, recorded } from "../../data/story.mjs";
-import { tryButton, link, said, figure, fold, clip, longDate, screen, still, figureValue } from "../components.mjs";
+import { tryButton, link, said, figure, fold, clip, longDate, still, figureValue, pillars, walkShots } from "../components.mjs";
 import { rounds } from "./rounds.mjs";
 
-const FRAMES = 61;
 
 export default {
   path: "/",
@@ -12,26 +11,41 @@ export default {
   hero: true,
   bare: true,
   body: (ctx) => `
-<section class="walk" data-walk data-frames="${FRAMES}">
+<section class="walk" data-walk data-shots='${walkShots()}'>
   <div class="walk-pin">
-    <div class="walk-room" aria-hidden="true">${still("still-door", 1760, 990, "", 'fetchpriority="high"')}<canvas data-room></canvas></div>
-    <h1 class="line line-h1" data-at="-1 .13">Meet the<br>panel before<br>the panel.</h1>
-    <p class="line line-a" data-at=".16 .33">You know<br>the answer.</p>
-    <p class="line line-b" data-at=".37 .54">Then someone<br>asks why.</p>
-    <div class="sheet" data-at=".64 2">
+    <div class="walk-room" aria-hidden="true">${still("door", "", 'fetchpriority="high"')}<canvas data-room></canvas></div>
+    <h1 class="line line-h1" data-at="-1 .09">Meet the<br>panel before<br>the panel.</h1>
+    <p class="line line-a" data-at=".14 .30">You know<br>the answer.</p>
+    <p class="line line-b" data-at=".40 .55">Then someone<br>asks why.</p>
+    <div class="sheet" data-at=".70 2">
       <p class="sheet-who">Rohit asks</p>
       <p class="sheet-q">${story.question}</p>
-      <div class="sheet-a" data-beat=".74"><p class="sheet-who">Varun answers</p><p class="sheet-said">${story.saidLead} <mark>the second one just <span class="ring">overwrites<svg viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"><path d="M18 52C12 20 92 6 160 7c76 1 130 17 128 41-2 25-72 37-146 36C66 83 6 70 20 41 28 25 70 12 118 9"/></svg></span> the first one.</mark></p></div>
-      <div class="sheet-c" data-beat=".86"><p class="sheet-who">Rohit doesn’t let it go</p><p class="sheet-said">“${story.challenge}”</p></div>
+      <div class="sheet-a" data-beat=".78"><p class="sheet-who">Varun answers</p><p class="sheet-said">${story.saidLead} <mark>the second one just <span class="ring">overwrites<svg viewBox="0 0 300 90" preserveAspectRatio="none" aria-hidden="true"><path d="M18 52C12 20 92 6 160 7c76 1 130 17 128 41-2 25-72 37-146 36C66 83 6 70 20 41 28 25 70 12 118 9"/></svg></span> the first one.</mark></p></div>
+      <div class="sheet-c" data-beat=".88"><p class="sheet-who">Rohit doesn’t let it go</p><p class="sheet-said">“${story.challenge}”</p></div>
     </div>
-    <p class="walk-what" data-at="-1 .1">Interview practice for<br>campus placements</p>
-    <p class="walk-cue" data-at="-1 .05" aria-hidden="true">Scroll to walk in</p>
+    <p class="walk-what" data-at="-1 .05">Interview practice for<br>campus placements</p>
+    <p class="walk-cue" data-at="-1 .04" aria-hidden="true">Scroll to walk in</p>
   </div>
 </section>
 
 <section class="strip-cta"><div class="outer">
   <div><h2>${site.category}</h2><p>Up to three AI interviewers follow up on what you actually said. Then the notes quote you.</p></div>
   <p class="pills">${tryButton()}<a class="btn btn-line" href="/colleges/">For colleges</a></p>
+</div></section>
+
+<section class="sec old"><div class="inner">
+  <div class="old-head"><p class="eyebrow">The old way</p><h2>${site.oldWay}</h2></div>
+  <div class="old-body"><p class="old-lead">${site.whyNow}</p>
+  <ul class="cells3">
+    <li><b>Mock rounds with seniors and faculty</b><span>The closest thing to the day. But evenings are few, and many students get one turn, or none.</span></li>
+    <li><b>Question lists and chatbots</b><span>They ask, and they answer. They don’t come back at the sentence you got wrong.</span></li>
+    <li><b>Practising alone</b><span>You can’t hear the sentence that gives you away, or be asked why.</span></li>
+  </ul></div>
+</div></section>
+
+<section class="sec sec-2 pillars-sec"><div class="inner">
+  <div class="head"><p class="eyebrow">The WePrepare way</p><h2>A panel that follows up, whenever you need one</h2><p>Each session is planned around what you’re preparing for. Every round adds to one record of what you’ve shown, so the next session starts where this one stopped.</p></div>
+  ${pillars()}
 </div></section>
 
 <section class="sec" id="one-sentence"><div class="inner split">
@@ -59,7 +73,7 @@ export default {
   <ul class="rows rows-link">${rounds.map((r) => `<li><a class="row" href="/rounds/${r.slug}/"><h3>${r.name}</h3><p>${r.line}</p></a></li>`).join("")}</ul>
 </div></section>
 
-<section class="view"><div class="view-pic" aria-hidden="true">${still("panel", 1760, 990, "")}</div><div class="outer view-words">
+<section class="view"><div class="view-pic" aria-hidden="true">${still("panel")}</div><div class="outer view-words">
   <h2>The whole batch wants a mock interview.</h2>
   <div><h2>Few people can run one.</h2><p>We’re choosing our first partner colleges now.</p><a class="btn btn-light" href="/colleges/">Read the college page</a></div>
 </div></section>
@@ -82,13 +96,16 @@ export default {
 </div></section>
 
 <section class="sec"><div class="inner split">
-  <div class="split-head"><h2>Before you sign in</h2></div>
+  <div class="split-head"><h2>The answers, plainly</h2><p>What students and placement officers ask first.</p>${link("/questions/", "See all questions")}</div>
   <div class="folds">
     ${fold(ctx, "Do I need my college to sign up first?", "No. You can sign in on your own with any email address you can open. If your college runs WePrepare, use your college email.")}
+    ${fold(ctx, "Which rounds can I practise?", "Technical and HR interviews, group discussions, coding and aptitude. Course vivas work when your college’s courses have been loaded.", `<p>${link("/rounds/", "What each round tests, and which to practise first")}</p>`)}
     ${fold(ctx, "Do I have to speak?", "No. You can type every answer. Speaking is better practice, because saying an answer is what a real panel asks of you.")}
     ${fold(ctx, "Will I get a score?", "Not for an interview. The notes tell you what held, what was missing and how to fix it. Scores stay hidden until we have checked them against human raters. The coding round does show a mark, because tests either pass or fail.")}
     ${fold(ctx, "What happens to my voice?", "Your recorded answer is sent to a speech service to be turned into text, and we don’t keep the recording unless you ask us to.", `<p>The text goes to the AI models that run the panel. ${link("/your-data/", "See where everything goes")}</p>`)}
     ${fold(ctx, "What does it cost?", "We don’t publish a price yet. Nothing on this site or in the app asks for payment details today. Colleges agree terms with us directly.")}
+    ${fold(ctx, "What can a placement officer see?", "Today, two weekly totals, and any report a student chooses to share. There is no batch report yet.", `<p>${link("/colleges/", "What a college gets, and what it doesn’t yet")}</p>`)}
+    ${fold(ctx, "Is using this cheating?", "No. It is practice, done before the interview. WePrepare has nothing that listens to a real interview and feeds you answers, and we won’t build it.")}
   </div>
 </div></section>
 

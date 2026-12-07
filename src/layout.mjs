@@ -6,15 +6,21 @@ const NAV = [
   ["/colleges/", "For colleges"],
   ["/rounds/", "Rounds"],
   ["/demo/", "See it work"],
+  ["/questions/", "Questions"],
 ];
 
 const FOOT = [
-  ["Practise", [["/students/", "For students"], ["/rounds/", "All rounds"], ["/demo/", "See it work"]]],
-  ["For colleges", [["/colleges/", "Running it for a batch"], ["/brief/", "One page to forward"], ["/compare/", "Ways to practise, compared"], ["/contact/", "Write to us"]]],
-  ["Check us", [["/your-data/", "Where your data goes"], ["/how-we-measure/", "How we measure"], ["/about/", "Who we are"]]],
+  ["Practise", [["/students/", "For students"], ["/rounds/", "All rounds"], ["/how-it-works/", "How the panel works"], ["/how-answers-are-judged/", "How answers are judged"], ["/demo/", "See it work"]]],
+  ["For colleges", [["/colleges/", "Running it for a batch"], ["/colleges/pilot/", "How a pilot works"], ["/brief/", "One page to forward"], ["/compare/", "Ways to practise, compared"], ["/contact/", "Write to us"]]],
+  ["Check us", [["/questions/", "Questions, answered"], ["/your-data/", "Where your data goes"], ["/how-we-measure/", "How we measure"], ["/about/", "Who we are"]]],
 ];
 
 export function layout(page, body, { version, jsonld, dates, bare = false }) {
+  // Every page opens by naming the category, then where you are in the site.
+  if (!page.hero && page.section) {
+    const parent = page.parent ? `<a href="${page.parent[0]}">${page.parent[1]}</a> · ` : "";
+    body = body.replace("<h1", `<p class="eyebrow">${site.category} · ${parent}${page.section}</p><h1`);
+  }
   const title = page.path === "/" ? `${site.name}: ${site.category.toLowerCase()}` : `${page.title} | ${site.name}`;
   const canonical = site.url + page.path;
   const here = (href) => (page.path === href || (href !== "/" && page.path.startsWith(href)) ? ' aria-current="page"' : "");
@@ -45,6 +51,7 @@ ${page.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonica
 <link rel="preload" href="/assets/fonts/albert-sans.woff2" as="font" type="font/woff2" crossorigin>
 ${(page.preload ?? []).map((h) => `<link rel="preload" href="${h}" as="image" fetchpriority="high">`).join("\n")}
 <link rel="stylesheet" href="/assets/site.css?v=${version}">
+<script src="/assets/vendor/lenis-1.3.30.min.js" defer></script>
 <script src="/assets/site.js?v=${version}" defer></script>
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head>

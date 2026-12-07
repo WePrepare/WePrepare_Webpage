@@ -5,11 +5,12 @@ export default {
   path: "/students/",
   title: "Interview practice for students facing campus placements",
   ogTitle: "Your first panel shouldn’t be on the day it counts",
+  section: "For students",
   description: "Practise with an AI interview panel before your placement drive. What a session is like, what the notes say, what you need, and who sees your answers.",
   crumbs: [["/", "Home"], ["/students/", "For students"]],
   body: (ctx) => `<div class="page-head"><div class="wrap"><h1>Your first panel shouldn’t be on the day it counts</h1>
 <p class="lead">You’ve read the notes and solved the problems. Then three people look at you, one asks why, and the answer you knew comes out in pieces. That part needs practice too.</p>${tryButton()}</div></div>
-<div class="outer head-pic">${still("still-seat", 1760, 990, "The view from the student’s chair: three empty leather chairs across a table, with a name card in front of the middle one.", 'fetchpriority="high"')}</div>
+<div class="outer head-pic">${still("seat", "The view from the student’s chair: three empty leather chairs across a table, with a name card in front of the middle one.", 'fetchpriority="high"', "(max-width: 84rem) 100vw, 84rem")}</div>
 <div class="wrap qas">
 ${qa(ctx, "What happens in a session?", "You pick what to practise, see a plan, and talk to up to three AI interviewers for 15, 30 or 45 minutes. Then you get notes on every answer.",
   steps([
@@ -19,7 +20,6 @@ ${qa(ctx, "What happens in a session?", "You pick what to practise, see a plan, 
     ["Read the notes,", "or let an AI mentor talk you through them."],
     ["Come back.", "A later session asks again about something you missed, and tells you so."],
   ]))}
-<section class="band">${screen("room", "The interview room, one minute in. Every interviewer is labelled AI on screen.")}</section>
 ${qa(ctx, "What do the notes say?", "For each question: what you got right, what was missing or wrong, the words you used, and how to fix it. There is no score.",
   `<p>In one session the sample student said ${said(story.noteQuote)}. This is the note he got back.</p>`)}
 <section class="band band-note">${screen("note", "Part of a real set of notes. The last quote shows the speech service mishearing him, which happens.")}</section>

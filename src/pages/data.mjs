@@ -3,6 +3,7 @@ import { qa, table, list, link } from "../components.mjs";
 export default {
   path: "/your-data/",
   title: "Where your data goes when you practise",
+  section: "Your data",
   description: "What WePrepare stores, which outside services receive your voice and answers, who can see them, and what our delete button doesn't cover yet.",
   crumbs: [["/", "Home"], ["/your-data/", "Your data"]],
   body: (ctx) => `<div class="page-head"><div class="wrap"><h1>Where your data goes</h1>
@@ -23,6 +24,6 @@ ${qa(ctx, "Can I delete it?", "Partly, today. The delete button in Settings remo
 ${qa(ctx, "Can I practise without my voice going anywhere?", "Yes. Type your answers. The text still goes to the AI services that run the panel, but no recording is made.", "")}
 ${qa(ctx, "Do those services train on my answers?", "We haven’t finished checking each provider’s terms, so we won’t tell you they don’t. The answer will be on this page before the first college starts.", "")}
 ${qa(ctx, "What does this website collect?", "Nothing about you. It has no tracking, no cookies and no account. It remembers your light or dark setting, in your own browser.",
-  list(["“Try an interview” takes you to the app, where the table above applies.", "The contact form opens your own email program. The site doesn’t receive it."]))}
+  list(["“Try an interview” takes you to the app, where the table above applies.", "The contact form opens your own email program. The message includes the first page you opened here and the site that sent you, where you can see and delete them before sending. The site itself receives nothing."]))}
 </div>`,
 };

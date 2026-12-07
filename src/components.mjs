@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { site } from "../site.config.mjs";
 import { figures } from "../data/figures.mjs";
 import { clips } from "../data/story.mjs";
@@ -37,6 +38,15 @@ export function qa(ctx, question, answer, detail = "") {
   return `<section class="qa" id="${slug(question)}"><h2>${question}</h2><div class="a"><p class="short">${answer}</p>${detail}</div></section>`;
 }
 
+/** The three pillars, each with its proof. The build has already refused a pillar without one. */
+export function pillars() {
+  const proof = (p) => p.figure
+    ? `<p class="pillar-proof"><span class="pillar-n">${figures[p.figure].value}</span> ${figures[p.figure].label}. ${link(`/how-we-measure/#${p.figure}`, "How we counted")}</p>`
+    : `<blockquote class="pillar-proof"><p>“${p.quote}”</p><cite>${p.who}</cite></blockquote>`;
+  return `<ul class="pillars">${site.pillars.map((p) => `<li><p class="pillar-label">${p.label}</p><h3>${p.title}</h3><p class="pillar-line">${p.line}</p>${proof(p.proof)}<a class="more" href="${p.href}">How it works</a></li>`).join("")}
+<li class="pillar-end"><p class="pillar-label">See it work</p><p class="pillar-end-line">Four short recordings of real sessions.</p><a class="more" href="/demo/">Watch them</a></li></ul>`;
+}
+
 /** The same content as a fold-out, for a page where the questions come last. */
 export function fold(ctx, question, answer, detail = "") {
   ctx.faqs.push({ question, answer });
@@ -65,35 +75,66 @@ export function clip(ctx, key, { transcript = true, eager = false } = {}) {
     else out.push({ who, text });
     return out;
   }, []);
-  return `<figure class="clip"><video${c.dark ? ' class="is-dark"' : ""} controls playsinline preload="${eager ? "metadata" : "none"}" width="${c.width}" height="${c.height}" poster="/assets/img/poster-${c.file}.webp" aria-label="${esc(c.title)}">
-<source src="/assets/video/${c.file}.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="/assets/video/${c.file}.vtt"></video>
+  return `<figure class="clip"><div class="clip-frame"><video${c.dark ? ' class="is-dark"' : ""} controls playsinline preload="${eager ? "metadata" : "none"}" width="${c.width}" height="${c.height}" poster="/assets/img/poster-${c.file}.webp" aria-label="${esc(c.title)}">
+<source src="/assets/video/${c.file}.mp4" type="video/mp4"><track kind="captions" srclang="en" label="English" src="/assets/video/${c.file}.vtt"></video><button class="play" type="button" hidden aria-label="Play: ${esc(c.title)}, ${c.seconds} seconds, with sound"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4.9v14.2c0 .5.5.8.9.5l11-7.1c.4-.2.4-.8 0-1l-11-7.1c-.4-.3-.9 0-.9.5Z"/></svg></span></button></div>
 <figcaption>${c.title}. ${c.seconds} seconds, with sound. Varun is a sample student, and every face and voice is AI-generated.</figcaption>
 ${transcript ? `<details class="transcript"><summary>Read what is said</summary><dl>${lines.map((l) => `<div><dt>${l.who}</dt><dd>${l.who === "Varun" ? said(l.text) : `“${l.text}”`}</dd></div>`).join("")}</dl></details>` : ""}</figure>`;
 }
 
-/** A still in both themes. CSS shows one; the hidden one is lazy, so it is never downloaded. */
-const pair = (light, dark, w, h, alt, attrs = "") =>
-  [["light", light], ["dark", dark]].map(([t, src]) => `<img class="on-${t}" src="${src}" width="${w}" height="${h}" alt="${esc(alt)}" loading="lazy" decoding="async" ${attrs}>`).join("");
+/* Pictures. tools/stills.py writes each one in several widths and lists them in assets/pictures.json;
+   these helpers write both themes with every width, and the browser fetches the one its screen needs.
+   The build refuses a room picture under 5K (8K for the opening view) and an app screen under 4K. */
+const pictures = JSON.parse(readFileSync(new URL("./assets/pictures.json", import.meta.url), "utf8"));
+const NEED = { room: (name) => (name === "door" ? 7680 : 5120), app: () => 3840 };
+export function pictureSet(dir, name) {
+  const l = pictures[`${dir}/${name}-light`], d = pictures[`${dir}/${name}-dark`];
+  if (!l || !d) throw new Error(`no ${dir} picture “${name}” in both themes: run tools/stills.py`);
+  let widths = l.widths;
+  if (l.widths.join() !== d.widths.join()) {
+    if (!process.env.DRAFT_PICTURES) throw new Error(`${dir}/${name}: the light and dark sizes differ`);
+    widths = l.widths.filter((w) => d.widths.includes(w));
+  }
+  const need = NEED[dir](name), has = widths.at(-1);
+  if (has < need) {
+    const msg = `${dir}/${name} is ${has}px wide; the site needs ${need}px`;
+    if (process.env.DRAFT_PICTURES) console.warn(`draft only: ${msg}`); else throw new Error(msg);
+  }
+  return { widths, size: l.size };
+}
+function picture(dir, name, { alt = "", sizes = "100vw", attrs = "", cls = "pic" } = {}) {
+  const { widths, size } = pictureSet(dir, name);
+  const def = widths.find((w) => w >= 1920) ?? widths.at(-1);
+  const one = (t) => `<img class="on-${t}" src="/assets/${dir}/${name}-${t}-${def}.webp" srcset="${widths.map((w) => `/assets/${dir}/${name}-${t}-${w}.webp ${w}w`).join(", ")}" sizes="${sizes}" width="${size[0]}" height="${size[1]}" alt="${esc(alt)}" loading="lazy" decoding="async" ${attrs}>`;
+  return `<span class="${cls}">${one("light")}${one("dark")}</span>`;
+}
 
-const SCREENS = {
-  room: [2140, 1110, "The interview room. Dr. Narayan, Professor Murthy and Farah are on screen beside the student's own tile, with the conversation written out on the right."],
-  note: [1472, 710, "Notes on one question. Under what was missing or incorrect: claimed that the second key overwrites the first. You said, the second one just overwrites the first one. Then the fix."],
-  graph: [1310, 940, "Part of a knowledge graph for a backend developer goal. Hashing and time complexity are marked as in progress; arrays and linked lists are not started."],
-};
-
-/** A picture of the room, in the morning and at night. */
-export const still = (name, w, h, alt = "", attrs = "") => `<span class="pic">${pair(`/assets/walk/${name}-light.webp`, `/assets/walk/${name}-dark.webp`, w, h, alt, attrs)}</span>`;
-
-/** A figure's value as plain text, for where it is the headline. It links to its method nearby. */
+/** A figure's value as plain text, for where it is the headline. It links to its method. */
 export const figureValue = (key) => {
   if (!figures[key]) throw new Error(`unknown figure: ${key}`);
   return `<a href="/how-we-measure/#${key}">${figures[key].value}</a>`;
 };
 
+/** The room, morning and night. */
+export const still = (name, alt = "", attrs = "", sizes = "100vw") => picture("room", name, { alt, attrs, sizes });
+
+/** What the walk needs to know: each shot's widths and size, and the point it zooms towards. */
+export const walkShots = () => JSON.stringify(Object.fromEntries([["door", [0.5, 0.524]], ["seat", [0.5, 0.5]], ["paper", [0.5, 0.5]]].map(([n, o]) => {
+  const set = { ...pictureSet("room", n), o };
+  if (n === "paper") {
+    const [l, d] = [pictures["room/paper-light"].sheet, pictures["room/paper-dark"].sheet];
+    if (!l || !d) throw new Error("the paper shot has no measured sheet: run tools/stills.py");
+    set.sheet = l.map((v, i) => Math.round(((v + d[i]) / 2) * 1e4) / 1e4);
+  }
+  return [n, set];
+})));
+
+const SCREENS = {
+  note: "Notes on one question. Under what was missing or incorrect: claimed that the second key overwrites the first. You said, the second one just overwrites the first one. Then the fix.",
+  graph: "Part of a knowledge graph for a backend developer goal. Hashing and time complexity are marked as in progress; arrays and linked lists are not started.",
+};
+
 /** A real capture of the app, taken in its light and its dark theme. */
 export function screen(name, caption = "") {
-  const s = SCREENS[name];
-  if (!s) throw new Error(`unknown screen: ${name}`);
-  const [w, h, alt] = s;
-  return `<figure class="screen screen-${name}">${pair(`/assets/img/${name}-light.webp`, `/assets/img/${name}-dark.webp`, w, h, alt)}${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`;
+  if (!SCREENS[name]) throw new Error(`unknown screen: ${name}`);
+  return `<figure class="screen screen-${name}">${picture("app", name, { alt: SCREENS[name], sizes: "(max-width: 56rem) 92vw, 58rem" })}${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`;
 }

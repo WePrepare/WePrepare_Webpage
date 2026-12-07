@@ -38,7 +38,7 @@ export const rounds = [
         "<p>Record it on your phone if nobody is around. You will hear the sentence that gives you away faster than you’ll spot it on paper.</p>"),
       qa(ctx, "What can’t it do?",
         "It can’t tell you whether a company would hire you, and it covers computing subjects far better than other branches.",
-        list(["It knows what you said, as text. It doesn’t judge your face, accent or clothes.", "Speech recognition sometimes mishears a term. The transcript is on screen, so you can correct yourself.", "It sounds like a panel. It doesn’t know how one particular company’s interviewers behave."])),
+        list(["It knows what you said, as text. It doesn’t judge your face, accent or clothes.", "Speech recognition sometimes mishears a term. The transcript is on screen, so you’ll see when it happens.", "It sounds like a panel. It doesn’t know how one particular company’s interviewers behave."])),
     ],
   },
   {
@@ -193,12 +193,14 @@ const roundPage = (r) => ({
   path: `/rounds/${r.slug}/`,
   title: r.title,
   ogTitle: r.name,
+  section: r.name,
+  parent: ["/rounds/", "Rounds"],
   description: r.description,
   crumbs: crumbs(r),
   body: (ctx) => {
     if (!r.sections) throw new Error(`round has no sections: ${r.slug}`);
     const others = rounds.filter((o) => o !== r);
-    return `<div class="page-head"><div class="wrap"><p class="crumb"><a href="/rounds/">Rounds</a></p><h1>${r.name}</h1><p class="lead">${r.lead}</p></div></div>
+    return `<div class="page-head"><div class="wrap"><h1>${r.name}</h1><p class="lead">${r.lead}</p></div></div>
 <div class="wrap qas">${r.sections(ctx).join("")}</div>
 <section class="onward"><div class="wrap"><h2>Try it</h2><div><p>Start short. You can stop at any point and still get notes on what you answered.</p>${tryButton()}<p class="others">Other rounds: ${others.map((o) => `<a href="/rounds/${o.slug}/">${o.name}</a>`).join(", ")}.</p></div></div></section>`;
   },
@@ -208,6 +210,7 @@ const hub = {
   path: "/rounds/",
   title: "Every round of a campus placement drive, and how to practise it",
   ogTitle: "Every round of a campus placement drive",
+  section: "Rounds",
   description: "Technical and HR interviews, group discussions, vivas, coding and aptitude: what each round of a campus placement drive tests and how to practise it.",
   crumbs: [["/", "Home"], ["/rounds/", "Rounds"]],
   body: (ctx) => `<div class="page-head"><div class="wrap"><h1>Six rounds, and which one to practise first</h1><p class="lead">Few drives use all six. Find out which rounds yours has, then start with the one you’ve done least.</p></div></div>
@@ -222,7 +225,7 @@ ${qa(ctx, "Which round should I practise first?", "The one you have never done a
     ["You solve problems in silence", `<a href="/rounds/coding-round/">Coding round</a>`],
     ["A lab exam is near", `<a href="/rounds/course-viva/">Course viva</a>, if your college’s courses are loaded`],
   ]))}
-${qa(ctx, "Do the rounds know about each other?", "Yes, through your skill graph. What an interview shows about a topic is saved with its evidence, and a later session can come back to a topic that was weak.", `<p>The graph holds ${figure("concepts")} concepts. Each one shows the answer it was judged on, so you can disagree with it.</p><p>You can also set a goal from ${figure("roles")} career roles. It becomes a list of what to learn, in order, and interviews aimed at the gaps.</p>`)}
+${qa(ctx, "Do the rounds know about each other?", "Yes, through your skill graph. What an interview shows about a topic is saved with its evidence, and a later session can come back to a topic that was weak.", `<p>The graph holds ${figure("concepts")} concepts. Each one shows the answer it was judged on, so you can check it.</p><p>You can also set a goal from ${figure("roles")} career roles. It becomes a list of what to learn, in order, and interviews aimed at the gaps.</p>`)}
 <section class="band">${screen("graph", "Part of the sample student’s graph after a few sessions. Hashing is in progress.")}</section>
 </div>
 <section class="onward"><div class="wrap"><h2>Try one</h2><div><p>Fifteen minutes is enough to find one thing to fix.</p>${tryButton()}</div></div></section>`,

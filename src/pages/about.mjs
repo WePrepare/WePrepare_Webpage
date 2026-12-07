@@ -4,6 +4,7 @@ import { qa, link, list } from "../components.mjs";
 export default {
   path: "/about/",
   title: "Who builds WePrepare, and why",
+  section: "Who we are",
   description: "WePrepare is built by three co-founders. Why we made a practice interview panel, what WePrepare is and isn't, and how far along it is.",
   crumbs: [["/", "Home"], ["/about/", "Who we are"]],
   schema: "AboutPage",
@@ -11,7 +12,7 @@ export default {
 <p class="lead">You can read about a panel interview for years. The first time you hear a follow-up question about your own answer is usually the day it matters. We are building the practice for that.</p></div></div>
 <div class="wrap people"><h2>Three co-founders</h2><ul>${site.founders.map((f) => `<li><b>${f.name}</b><span>${f.title}</span>${f.email ? `<a href="mailto:${f.email}">${f.email}</a>` : ""}</li>`).join("")}</ul></div>
 <div class="wrap qas">
-${qa(ctx, "What is WePrepare?", site.description, "<p>It covers technical and HR interviews, group discussions, course vivas, coding and aptitude, and keeps one record across them.</p>")}
+${qa(ctx, "What is WePrepare?", site.description, `<p>${site.positioning}</p><p>It covers technical and HR interviews, group discussions, course vivas, coding and aptitude, and keeps one record across them.</p>`)}
 ${qa(ctx, "What is it not?", "It isn’t a hiring or screening tool for employers, a test series for exams, or an assistant that helps during a real interview.",
   "<p>The last one matters to us. A tool that whispers answers in a real interview would make practice pointless, and we won’t build it.</p>")}
 ${qa(ctx, "How far along is it?", "The app is built and runs. It has been used by our team, and we’re choosing the first partner colleges now.",

@@ -5,6 +5,7 @@ const HEARD = ["An AI assistant such as ChatGPT", "A search engine", "Another co
 export default {
   path: "/contact/",
   title: "Write to the founders of WePrepare",
+  section: "Write to us",
   description: "Ask about a college pilot, report a mistake, or ask for your data to be removed. Your message goes to the founders of WePrepare by email.",
   crumbs: [["/", "Home"], ["/contact/", "Write to us"]],
   schema: "ContactPage",
@@ -18,6 +19,6 @@ export default {
 <label>Your message<textarea name="Message" rows="6" required></textarea></label>
 <label>How did you first hear about us? <span>(optional)</span><select name="Heard from" data-shuffle><option value="">Choose one</option>${HEARD.map((h) => `<option>${h}</option>`).join("")}<option data-last>Somewhere else</option></select></label>
 <button class="btn btn-main" type="submit">Open it in my email</button>
-<p class="form-note">This opens your own email program with the message filled in. You press send there. This site doesn’t keep a copy.</p>
+<p class="form-note">This opens your own email program with the message filled in. You press send there, and this site keeps no copy. The message also says which page you first opened here and which site sent you, so we know what brought you. You can delete those lines before sending.</p>
 </form></div>`,
 };

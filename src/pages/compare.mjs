@@ -8,6 +8,7 @@ const checked = compareRows.flatMap((r) => r.cells.map((x) => x.date)).sort()[0]
 export default {
   path: "/compare/",
   title: "Ways to practise for placement interviews, compared",
+  section: "Ways to practise",
   description: "Friends, human mock panels, AI mock tools and WePrepare compared: what each is best for and what each leaves out, including where we lose.",
   crumbs: [["/", "Home"], ["/compare/", "Compare"]],
   body: (ctx) => `<div class="page-head"><div class="wrap"><h1>Four ways to practise, and what each leaves out</h1>

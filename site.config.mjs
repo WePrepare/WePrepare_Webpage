@@ -1,5 +1,8 @@
 // The one place for what the site calls itself and where it points.
-// Every title, link preview, schema, footer and llms.txt reads from here.
+// Every title, link preview, schema, footer and llms.txt reads from here,
+// and so does the messaging: positioning, the old way, and the three pillars.
+
+import { story } from "./data/story.mjs";
 
 export const site = {
   name: "WePrepare",
@@ -17,10 +20,44 @@ export const site = {
 
   tryLabel: "Try an interview",
 
+  // The positioning sentence (who, what they struggle with, unlike what). Decided before the copy.
+  positioning:
+    "WePrepare is interview practice for students preparing for campus placements who know their subjects but have never faced a panel’s follow-up questions, unlike question lists and chatbots, which ask but never push back.",
+
+  // The old way, in one line, and why it breaks now. The home page says these, then the pillars.
+  oldWay: "For many students, the first panel they face is the real one.",
+  whyNow: "A placement cell can’t run a mock panel for every student before every drive, and the tools students use on their own ask questions. They don’t question answers.",
+
+  // Level 2: three pillars. Each is an outcome, and none ships without proof (the build checks).
+  pillars: [
+    {
+      label: "The panel",
+      title: "Practise against follow-up questions, not a question list",
+      line: "Up to three interviewers listen, come back at the sentence that was weak, and hand over when the subject changes.",
+      proof: { quote: story.challenge, who: "Rohit, an AI interviewer, to a sample student" },
+      href: "/how-it-works/",
+    },
+    {
+      label: "The notes",
+      title: "Know exactly which sentence to fix",
+      line: "Every note quotes the words it is about, says what was missing, and gives the fix.",
+      proof: { figure: "quotes" },
+      href: "/how-answers-are-judged/",
+    },
+    {
+      label: "The memory",
+      title: "Weak spots come back until they hold",
+      line: "What one session gets wrong, a later one asks again. Every round feeds one record of what you’ve shown.",
+      proof: { quote: story.again, who: "The same interviewer, in a later session" },
+      href: "/how-it-works/#what-happens-to-a-question-i-got-wrong",
+    },
+  ],
+
   founders: [
-    { name: "Ansh Bajpai", title: "Co-founder", email: "anshbajpai2005@gmail.com" },
-    { name: "Abhinav Nair", title: "Co-founder", email: "abhinavnair2nt5@gmail.com" },
-    { name: "GS Adithya Krishna", title: "Co-founder" },
+    // `bio` is one line each, used as the author credential on every page they write. Still to be written by them.
+    { name: "Ansh Bajpai", title: "Co-founder", email: "anshbajpai2005@gmail.com", bio: "" },
+    { name: "Abhinav Nair", title: "Co-founder", email: "abhinavnair2nt5@gmail.com", bio: "" },
+    { name: "GS Adithya Krishna", title: "Co-founder", bio: "" },
   ],
   profiles: ["https://github.com/WePrepare"],
   locale: "en-IN",
