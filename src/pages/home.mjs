@@ -1,7 +1,10 @@
 import { site } from "../../site.config.mjs";
 import { story, plan, recorded } from "../../data/story.mjs";
-import { tryButton, link, said, figure, fold, clip, longDate, still, figureValue, pillars, walkShots } from "../components.mjs";
-import { rounds } from "./rounds.mjs";
+import { tryButton, link, said, figure, fold, clip, longDate, still, figureValue, walkShots, shot } from "../components.mjs";
+import { features, groups, inGroup } from "../../data/features.mjs";
+
+const words = (f, level = 3) => `<div class="f-words"${f.group === "before" ? ` data-tone="${f.tone}"` : ""}><p class="f-name">${f.name}</p><h${level}>${f.promise}</h${level}><p class="f-line">${f.line}</p>${f.proof ? `<p class="f-proof">${f.proof}</p>` : ""}${link(f.href, `More about ${f.about}`)}</div>`;
+const chapter = (g, text) => `<div class="chap-head"><p class="eyebrow">${groups[g].label}</p><h2>${groups[g].title}</h2><p>${text}</p></div>`;
 
 export default {
   path: "/",
@@ -34,23 +37,33 @@ export default {
   <p class="pills">${tryButton()}<a class="btn btn-line" href="/colleges/">For colleges</a></p>
 </div></section>
 
-<section class="sec old"><div class="inner">
-  <div class="old-head"><p class="eyebrow">The old way</p><h2>${site.oldWay}</h2></div>
-  <div class="old-body"><p class="old-lead">${site.whyNow}</p>
+<section class="sec wait" data-tone="powder"><div class="inner"><div class="wait-head"><p class="eyebrow">The old way</p><h2>${site.oldWay}</h2></div></div>
+  <div class="wait-pic">${shot("waiting", "(max-width: 84rem) 100vw, 84rem")}</div>
+  <div class="inner"><p class="old-lead">${site.whyNow}</p>
   <ul class="cells3">
     <li><b>Mock rounds with seniors and faculty</b><span>The closest thing to the day. But evenings are few, and many students get one turn, or none.</span></li>
     <li><b>Question lists and chatbots</b><span>They ask, and they answer. They don’t come back at the sentence you got wrong.</span></li>
     <li><b>Practising alone</b><span>You can’t hear the sentence that gives you away, or be asked why.</span></li>
   </ul></div>
+</section>
+
+<section class="chap" data-tone="${inGroup("before")[0].tone}"><div class="outer">
+  ${chapter("before", "A practice interview is worth more when it is about your own goal, your own resume and your own code. Start from any of these.")}
+  <div class="stack" style="--n:${inGroup("before").length}">${inGroup("before").map((f, i) => `<article class="st" style="--i:${i + 1}">${words(f)}<div class="st-pic" data-tint="${f.tone}">${shot(f, "(max-width: 56rem) 92vw, 60vw")}</div></article>`).join("")}</div>
 </div></section>
 
-<section class="sec sec-2 pillars-sec"><div class="inner">
-  <div class="head"><p class="eyebrow">The WePrepare way</p><h2>A panel that follows up, whenever you need one</h2><p>Each session is planned around what you’re preparing for. Every round adds to one record of what you’ve shown, so the next session starts where this one stopped.</p></div>
-  ${pillars()}
+<section class="chap rounds-chap"><div class="outer">
+  ${chapter("rounds", "Six rounds, the way a placement drive runs them. You speak or type, and somebody answers.")}
+  <ul class="wall">${inGroup("rounds").map((f) => `<li data-tone="${f.tone}"><a href="${f.href}">${shot(f, "(max-width: 56rem) 92vw, 50vw")}<h3>${f.name}</h3><p>${f.line}</p></a></li>`).join("")}</ul>
+</div></section>
+
+<section class="sec" data-tone="blue"><div class="inner">
+  <div class="head"><h2>Thirty minutes,<br>planned before you sit down</h2><p>You see who asks about what, and you can remove a part. This plan was made for a student aiming to be a backend developer. You can also choose 15 or 45 minutes.</p></div>
+  <ol class="cells">${plan.parts.map((p) => `<li style="--m:${p.minutes}"><span class="cell-n">${p.minutes} min</span><b>${p.part}</b><span>${p.who}</span></li>`).join("")}</ol>
 </div></section>
 
 <section class="sec" id="one-sentence"><div class="inner split">
-  <div class="split-head"><h2>He said it wrong. Here is what happened next.</h2>
+  <div class="split-head"><p class="eyebrow">${groups.after.label}</p><h2>He said it wrong. Here is what happened next.</h2>
     <p>Varun is a sample student; our team wrote and voiced his answers. Everything the panel and the notes say is what WePrepare said, recorded on ${longDate(recorded)}.</p>${link("/demo/", "Watch it happen")}</div>
   <div class="rows">
     <div class="row"><p class="row-label">The notes</p><div><h3>They quote him, with the fix</h3><p>You said ${said(story.noteQuote)}</p><p>${story.noteFix}</p></div></div>
@@ -64,15 +77,10 @@ export default {
   ${clip(ctx, "challenge")}
 </div></div></section>
 
-<section class="sec"><div class="inner">
-  <div class="head"><h2>Thirty minutes,<br>planned before you sit down</h2><p>You see who asks about what, and you can remove a part. This plan was made for a student aiming to be a backend developer. You can also choose 15 or 45 minutes.</p></div>
-  <ol class="cells">${plan.parts.map((p) => `<li style="--m:${p.minutes}"><span class="cell-n">${p.minutes} min</span><b>${p.part}</b><span>${p.who}</span></li>`).join("")}</ol>
-</div></section>
-
-<section class="sec sec-2"><div class="inner split">
-  <div class="split-head"><h2>Every round of a placement drive</h2><p>Each one adds to a single record of what you have shown: ${figure("concepts")} concepts, with the answer behind each.</p>${link("/rounds/", "Which to practise first")}</div>
-  <ul class="rows rows-link">${rounds.map((r) => `<li><a class="row" href="/rounds/${r.slug}/"><h3>${r.name}</h3><p>${r.line}</p></a></li>`).join("")}</ul>
-</div></section>
+<section class="after" aria-label="${groups.after.label}">
+${inGroup("after").filter((f) => f.id !== "notes").map((f) => `<article class="aft" data-tone="${f.tone}"><div class="aft-pic">${shot(f, "(max-width: 56rem) 100vw, 62vw")}</div>${words(f)}</article>`).join("\n")}
+<p class="outer all-link">${link("/features/", `All ${features.length} features, with what each one doesn’t do`)}</p>
+</section>
 
 <section class="view"><div class="view-pic" aria-hidden="true">${still("panel")}</div><div class="outer view-words">
   <h2>The whole batch wants a mock interview.</h2>

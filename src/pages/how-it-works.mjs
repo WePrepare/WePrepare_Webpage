@@ -1,4 +1,4 @@
-import { qa, steps, table, list, link, said, figure, tryButton } from "../components.mjs";
+import { qa, steps, table, list, link, said, figure, tryButton, pillars } from "../components.mjs";
 import { story } from "../../data/story.mjs";
 
 export default {
@@ -10,6 +10,7 @@ export default {
   crumbs: [["/", "Home"], ["/how-it-works/", "How the panel works"]],
   body: (ctx) => `<div class="page-head"><div class="wrap"><h1>How the panel works</h1>
 <p class="lead">You’ve answered a question. What the interviewer does next decides whether that was practice or just a quiz. This page is about that part.</p></div></div>
+<div class="wrap pillars-wrap"><h2>What you get from it</h2>${pillars()}</div>
 <div class="wrap qas">
 ${qa(ctx, "How is a session planned?", "Before the first question, WePrepare splits your time into parts, gives each part to one interviewer, and shows you the plan. You can remove a part before you start.",
   steps([

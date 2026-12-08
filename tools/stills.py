@@ -1,20 +1,24 @@
 """Every picture on the site, in the sizes a screen might ask for, and the shapes the walk is drawn on.
 
-    python tools/stills.py <rendered room folder> <app captures folder> [names]       (needs numpy, scipy and Pillow)
+    python tools/stills.py tools/masters [names]       (needs numpy, scipy and Pillow)
 
 With names, such as "hall turn" or "note", only those are made again.
 
-The room: what tools/room_scene.py writes.
+Three folders inside it:
+
+room: what tools/room_scene.py writes.
     <shot>_<light|dark>.png          a still: 8K for the door, 5K for the rest
     door-patch_<theme>.png           the part of the door still that your chair covers, without the chair
     <shot>-mine_<theme>.png          your chair alone, on a transparent ground
     <name>_geo.npy and .json         how far away everything is, and where the camera stood
-The app: real captures at five to six times screen resolution (tools/app_captures.mjs), <name>_<theme>.png.
+app: real captures at five to six times screen resolution (tools/app_captures.mjs), <name>_<theme>.png.
+feature: the still lifes from tools/feature_scenes.py, 4K, <name>_<theme>.png.
 
 Pictures are written as WebP at the standard widths up to their own width, never above it: nothing is enlarged.
 The browser then fetches the one size its screen needs. src/assets/pictures.json lists what exists.
 """
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -55,6 +59,7 @@ def grain(im, strength=1.6):
 
 
 def write(im, out_dir, stem, minimum, ui=False):
+    minimum = 0 if os.environ.get("DRAFT_PICTURES") else minimum      # small previews while a page is being designed; the build refuses them
     soft = not ui and (stem.endswith("-dark") or stem.startswith("paper-"))
     if im.width < minimum:
         raise SystemExit(f"{stem} is {im.width}px wide; the site needs at least {minimum}px. Render or capture it again.")
@@ -89,11 +94,11 @@ def write_patch(still, patch, stem, crop, theme):
     manifest[f"room/{stem}-{theme}"] = {"size": list(patch.size), "crop": crop}
 
 
-room, app = Path(sys.argv[1]), Path(sys.argv[2])
-room_out, app_out = ROOT / "room", ROOT / "app"
-room_out.mkdir(parents=True, exist_ok=True)
-app_out.mkdir(parents=True, exist_ok=True)
-only = set(sys.argv[3:])
+room, app, feature = (Path(sys.argv[1]) / d for d in ("room", "app", "feature"))
+room_out, app_out, feature_out = ROOT / "room", ROOT / "app", ROOT / "feature"
+for d in (room_out, app_out, feature_out):
+    d.mkdir(parents=True, exist_ok=True)
+only = set(sys.argv[2:])
 MANIFEST = ROOT / "pictures.json"                                     # never written by hand
 manifest = json.loads(MANIFEST.read_text()) if only else {}
 for f in sorted(room.glob("*_light.png")) + sorted(room.glob("*_dark.png")):
@@ -116,5 +121,16 @@ for f in sorted(room.glob("*_geo.npy")):
 for f in sorted(app.glob("*_light.png")) + sorted(app.glob("*_dark.png")):
     if not only or f.stem.rsplit("_", 1)[0] in only:
         write(Image.open(f).convert("RGB"), app_out, f.stem.replace("_", "-"), 3840, ui=True)
+for f in sorted(feature.glob("*_light.png")) + sorted(feature.glob("*_dark.png")):
+    name, theme = f.stem.rsplit("_", 1)
+    if not only or name in only:
+        im = Image.open(f).convert("RGB")
+        im = grade(im) if theme == "light" else im
+        write(im, feature_out, f"{name}-{theme}", 3840)
+        if theme == "light":                                              # and the picture a shared link shows: WhatsApp wants a small JPEG
+            h = round(im.width * 630 / 1200)
+            top = round((im.height - h) * 0.45)
+            (ROOT / "og").mkdir(exist_ok=True)
+            im.crop((0, top, im.width, top + h)).resize((1200, 630), Image.LANCZOS).save(ROOT / "og" / f"{name}.jpg", quality=84, optimize=True, progressive=True)
 MANIFEST.write_text(json.dumps(dict(sorted(manifest.items())), indent=1) + "\n", newline="\n")
 print(f"{len(manifest)} pictures and shapes listed in {MANIFEST.name}")

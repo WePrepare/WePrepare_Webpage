@@ -4,13 +4,13 @@ import { wordmark, tryButton, longDate, esc, fetchFirst } from "./components.mjs
 const NAV = [
   ["/students/", "For students"],
   ["/colleges/", "For colleges"],
-  ["/rounds/", "Rounds"],
+  ["/features/", "Features"],
   ["/demo/", "See it work"],
   ["/questions/", "Questions"],
 ];
 
 const FOOT = [
-  ["Practise", [["/students/", "For students"], ["/rounds/", "All rounds"], ["/how-it-works/", "How the panel works"], ["/how-answers-are-judged/", "How answers are judged"], ["/demo/", "See it work"]]],
+  ["Practise", [["/students/", "For students"], ["/features/", "Every feature"], ["/rounds/", "All rounds"], ["/how-it-works/", "How the panel works"], ["/how-answers-are-judged/", "How answers are judged"], ["/demo/", "See it work"]]],
   ["For colleges", [["/colleges/", "Running it for a batch"], ["/colleges/pilot/", "How a pilot works"], ["/brief/", "One page to forward"], ["/compare/", "Ways to practise, compared"], ["/contact/", "Write to us"]]],
   ["Check us", [["/questions/", "Questions, answered"], ["/your-data/", "Where your data goes"], ["/how-we-measure/", "How we measure"], ["/about/", "Who we are"]]],
 ];
@@ -24,6 +24,7 @@ export function layout(page, body, { version, jsonld, dates, bare = false }) {
   const title = page.path === "/" ? `${site.name}: ${site.category.toLowerCase()}` : `${page.title} | ${site.name}`;
   const canonical = site.url + page.path;
   const here = (href) => (page.path === href || (href !== "/" && page.path.startsWith(href)) ? ' aria-current="page"' : "");
+  const own = page.pictures?.length === 1 && typeof page.pictures[0].pic === "string" ? page.pictures[0] : null;      // a page about one thing is shared with its picture
   const author = page.author ? site.founders.find((f) => f.name === page.author) : null;
   return `<!doctype html>
 <html lang="${site.locale}">
@@ -38,11 +39,11 @@ ${page.noindex || site.hidden ? '<meta name="robots" content="noindex">' : `<lin
 <meta property="og:title" content="${esc(page.ogTitle ?? page.title)}">
 <meta property="og:description" content="${esc(page.description)}">
 <meta property="og:url" content="${canonical}">
-<meta property="og:image" content="${site.url}/assets/img/og.jpg">
+<meta property="og:image" content="${site.url}/assets/${own ? `og/${own.pic}` : "img/og"}.jpg">
 <meta property="og:image:type" content="image/jpeg">
-<meta property="og:image:width" content="2400">
-<meta property="og:image:height" content="1260">
-<meta property="og:image:alt" content="An empty chair facing a long table and three leather chairs, with the words: ${site.headline}">
+<meta property="og:image:width" content="${own ? 1200 : 2400}">
+<meta property="og:image:height" content="${own ? 630 : 1260}">
+<meta property="og:image:alt" content="${own ? esc(own.alt) : `An empty chair facing a long table and three leather chairs, with the words: ${site.headline}`}">
 <meta property="og:locale" content="${site.locale.replace("-", "_")}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="color-scheme" content="light dark">
@@ -56,7 +57,7 @@ ${(page.scripts ?? []).map((f) => `<script src="${f}?v=${version}" defer></scrip
 `).join("")}<script src="/assets/site.js?v=${version}" defer></script>
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head>
-<body class="${page.hero ? "has-hero" : "no-hero"} p-${page.path === "/" ? "home" : page.path.split("/")[1] || "x"}">
+<body${page.tone ? ` data-tone="${page.tone}"` : ""} class="${page.hero ? "has-hero" : "no-hero"} p-${page.path === "/" ? "home" : page.path.split("/")[1] || "x"}">
 <a class="skip" href="#main">Skip to the page</a>
 <header class="top" data-top><div class="outer">
 <a class="brand" href="/"${page.path === "/" ? ' aria-current="page"' : ""} aria-label="${site.name}, home">${wordmark}</a>

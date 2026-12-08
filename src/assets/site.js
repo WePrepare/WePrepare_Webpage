@@ -44,12 +44,13 @@ if (lamp) {
 }
 
 // ---- the header is clear over the room, paper everywhere else ----
-const top_ = $("[data-top]"), walk = $("[data-walk]");
+const top_ = $("[data-top]"), walk = $("[data-walk]"), colour = $(".page-head.toned");
 let over = null;
 const header = () => {
   const room = walk && (walk.classList.contains("live") ? walk : $(".walk-room", walk));      // without the walk, only the picture is dark
   const o = !!room && room.getBoundingClientRect().bottom > 90;
   if (o !== over) { over = o; top_.classList.toggle("over", o); }
+  if (colour) top_.classList.toggle("past", colour.getBoundingClientRect().bottom < 60);      // a page that opens on a colour: the header leaves it with you
 };
 addEventListener("scroll", header, { passive: true });
 header();
@@ -59,10 +60,33 @@ if (walk && window.startWalk && !calm.matches && !navigator.connection?.saveData
   walkReady = startWalk(walk, { isDark, onSheet: (on) => top_.classList.toggle("glass", on) }) ?? walkReady;
 }
 
+// ---- the page changes colour with what is in the middle of the screen ----
+const toned = $$("main [data-tone]");
+if (toned.length && "IntersectionObserver" in window) {
+  const inMiddle = new Set();
+  let now = "paper";
+  const turn = (t) => {
+    if (t === now) return;
+    now = t;
+    top_.dataset.tone = t;
+    const sheet = document.createElement("div"), before = $$(".tone-bg");
+    sheet.className = "tone-bg";
+    sheet.dataset.tone = t;
+    document.body.prepend(...before, sheet);
+    const done = () => before.forEach((b) => b.remove());                    // the old colour stays underneath until the new one covers it
+    if (calm.matches) done(); else sheet.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: "cubic-bezier(.33, 0, .2, 1)" }).finished.then(done, () => {});
+  };
+  const watch = new IntersectionObserver((es) => {
+    es.forEach((e) => (e.isIntersecting ? inMiddle.add(e.target) : inMiddle.delete(e.target)));
+    turn([...inMiddle].at(-1)?.dataset.tone ?? "paper");
+  }, { rootMargin: "-52% 0px -47% 0px" });
+  toned.forEach((el) => watch.observe(el));
+}
+
 // ---- things arrive once, quietly ----
 if (!calm.matches && "IntersectionObserver" in window) {
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
-  $$(".split-head, .row, .head, .cells, .cells3, .old-head, .old-lead, .pillars > li, .slab, .view-words > *, .fig-big, .fig-side > div, .close h2, .close .outer > div, .head-pic, .qgroup, .qa").forEach((el) => {
+  $$(".split-head, .row, .head, .cells, .cells3, .old-head, .old-lead, .pillars > li, .slab, .view-words > *, .fig-big, .fig-side > div, .close h2, .close .outer > div, .head-pic, .qgroup, .qa, .chap-head, .wait-head, .wall li, .aft .f-words, .fcard, .tied a").forEach((el) => {
     if (el.getBoundingClientRect().top < innerHeight) return;   // never hide what is already on screen
     el.classList.add("arrive");
     io.observe(el);
@@ -80,6 +104,18 @@ videos.forEach((v) => {
   v.controls = false;
   button.hidden = false;
   button.addEventListener("click", () => { v.controls = true; button.hidden = true; v.play().catch(() => {}); v.focus({ preventScroll: true }); });
+});
+
+// ---- a picture you click becomes the top of the page it opens, where the browser can do that between pages ----
+addEventListener("click", (e) => {
+  const a = e.target.closest?.("a[href^='/']");
+  if (!a || e.defaultPrevented || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const pic = $(".shot", a) ?? $(".shot", a.closest(".fcard, .st, .aft") ?? a), head = $(".head-shot .shot");
+  if (!pic || pic === head) return;
+  if (head) head.style.viewTransitionName = "none";
+  $$("[data-flies]").forEach((p) => { p.style.viewTransitionName = ""; delete p.dataset.flies; });
+  pic.dataset.flies = "";
+  pic.style.viewTransitionName = "shot";
 });
 
 // ---- menu, print, enquiry ----

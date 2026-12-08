@@ -1,4 +1,4 @@
-import { qa, steps, list, table, link, still } from "../components.mjs";
+import { qa, steps, list, table, link, shot } from "../components.mjs";
 
 export default {
   path: "/colleges/",
@@ -7,10 +7,11 @@ export default {
   section: "For colleges",
   description: "For placement officers: what WePrepare gives a batch, what you can and can't see today, what setup takes, and how a pilot would run.",
   crumbs: [["/", "Home"], ["/colleges/", "For colleges"]],
-  body: (ctx) => `<div class="page-head"><div class="wrap"><h1>Run more mock panels than you have panellists</h1>
+  tone: "powder",
+  body: (ctx) => `<div class="page-head toned"><div class="wrap"><h1>Run more mock panels than you have panellists</h1>
 <p class="lead">A mass recruiter’s drive is three weeks away. The whole batch wants a mock interview, and the few people who can run one have classes to teach. So a handful of students get a real mock, and the rest get a talk about confidence.</p>
 <p class="pair"><a class="btn btn-main" href="/contact/">Write to the founders</a> ${link("/brief/", "Get one page to forward")}</p></div></div>
-<div class="outer head-pic">${still("panel", "The view from the panel’s side of the table: one empty wooden chair, and the door behind it.", 'fetchpriority="high"', "(max-width: 84rem) 100vw, 84rem")}</div>
+<div class="outer head-shot">${shot("waiting", "(max-width: 84rem) 100vw, 84rem", 'fetchpriority="high"').replaceAll('loading="lazy" ', "")}</div>
 <div class="wrap glance-wrap"><h2>At a glance</h2>${table(["", "Today"], [
   ["Who it’s for", "Students preparing for campus placements, run for a batch by the placement cell"],
   ["Rounds", "Technical and HR interviews, group discussion, coding, aptitude, and course vivas once your courses are loaded"],
@@ -27,7 +28,7 @@ export default {
 ], { cls: "glance", caption: "Checked against the app on 7 December 2026" })}</div>
 <div class="wrap qas">
 ${qa(ctx, "What does WePrepare give a batch?", "An interview panel each student can practise with on their own time, with notes that quote their answers. It also covers group discussions, vivas, coding and aptitude.",
-  `<p>Your own panellists can then spend their hours on students who have already practised. ${link("/rounds/", "See what each round covers")}</p>`)}
+  `<p>Your own panellists can then spend their hours on students who have already practised. ${link("/features/", "See every feature, with a table you can forward")}</p>`)}
 ${qa(ctx, "What can a placement officer see?", "Today, two weekly totals, and any report a student chooses to share. There is no batch report yet.",
   table(["You can see today", "You can’t see today"], [
     ["How many students practised this week", "Which topics are weak across the batch"],

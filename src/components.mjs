@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { site } from "../site.config.mjs";
 import { figures } from "../data/figures.mjs";
 import { clips } from "../data/story.mjs";
+import { features, scenes } from "../data/features.mjs";
 
 export const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 export const slug = (s) => s.toLowerCase().replace(/&[a-z]+;/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -83,9 +84,9 @@ ${transcript ? `<details class="transcript"><summary>Read what is said</summary>
 
 /* Pictures. tools/stills.py writes each one in several widths and lists them in assets/pictures.json;
    these helpers write both themes with every width, and the browser fetches the one its screen needs.
-   The build refuses a room picture under 5K (8K for the opening view) and an app screen under 4K. */
+   The build refuses a room picture under 5K (8K for the opening view), and a feature picture or an app screen under 4K. */
 const pictures = JSON.parse(readFileSync(new URL("./assets/pictures.json", import.meta.url), "utf8"));
-const NEED = { room: (name) => (name === "door" ? 7680 : 5120), app: () => 3840 };
+const NEED = { room: (name) => (name === "door" ? 7680 : 5120), app: () => 3840, feature: () => 3840 };
 export function pictureSet(dir, name) {
   const l = pictures[`${dir}/${name}-light`], d = pictures[`${dir}/${name}-dark`];
   if (!l || !d) throw new Error(`no ${dir} picture “${name}” in both themes: run tools/stills.py`);
@@ -161,3 +162,14 @@ export function screen(name, caption = "") {
   if (!SCREENS[name]) throw new Error(`unknown screen: ${name}`);
   return `<figure class="screen screen-${name}">${picture("app", name, { alt: SCREENS[name], sizes: "(max-width: 56rem) 92vw, 58rem" })}${caption ? `<figcaption>${caption}</figcaption>` : ""}</figure>`;
 }
+
+/** The picture of a feature, or one of the extra scenes. Its description comes from data/features.mjs. */
+export function shot(f, sizes, attrs = "") {
+  const pic = typeof f === "string" ? f : f.pic, alt = typeof f === "string" ? scenes[f] : f.alt;
+  if (!alt) throw new Error(`no description for the picture “${f.id ?? f}”`);
+  return picture(pic.dir ?? "feature", pic.name ?? pic, { alt, sizes, attrs, cls: "pic shot" });
+}
+
+/** Every feature with what it does, what you get and what it doesn't do, as a real table. */
+export const featureTable = (list = features) => table(["Feature", "What it does", "What you get", "What it doesn’t do"],
+  list.map((f) => [`<a href="${f.href}">${f.name}</a>`, f.does, f.gets, f.not]), { cls: "ftable", caption: "Checked against the app on 8 December 2026" });

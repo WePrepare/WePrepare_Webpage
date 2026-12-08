@@ -1,4 +1,6 @@
-import { qa, steps, list, table, link, clip, figure, tryButton, screen } from "../components.mjs";
+import { qa, steps, list, table, link, clip, figure, tryButton, screen, shot, featureTable } from "../components.mjs";
+import { feature, inGroup } from "../../data/features.mjs";
+import { tied } from "./features.mjs";
 import { story } from "../../data/story.mjs";
 
 // One entry per round. `sections` is the page; a round with no sections can't be published.
@@ -197,11 +199,16 @@ const roundPage = (r) => ({
   parent: ["/rounds/", "Rounds"],
   description: r.description,
   crumbs: crumbs(r),
+  tone: feature(r.slug).tone,
+  pictures: [feature(r.slug)],
   body: (ctx) => {
     if (!r.sections) throw new Error(`round has no sections: ${r.slug}`);
     const others = rounds.filter((o) => o !== r);
-    return `<div class="page-head"><div class="wrap"><h1>${r.name}</h1><p class="lead">${r.lead}</p></div></div>
+    const f = feature(r.slug);
+    return `<div class="page-head toned"><div class="wrap"><h1>${r.name}</h1><p class="lead">${r.lead}</p></div></div>
+<div class="outer head-shot">${shot(f, "(max-width: 84rem) 100vw, 84rem", 'fetchpriority="high"').replaceAll('loading="lazy" ', "")}</div>
 <div class="wrap qas">${r.sections(ctx).join("")}</div>
+${tied(f)}
 <section class="onward"><div class="wrap"><h2>Try it</h2><div><p>Start short. You can stop at any point and still get notes on what you answered.</p>${tryButton()}<p class="others">Other rounds: ${others.map((o) => `<a href="/rounds/${o.slug}/">${o.name}</a>`).join(", ")}.</p></div></div></section>`;
   },
 });
@@ -214,7 +221,7 @@ const hub = {
   description: "Technical and HR interviews, group discussions, vivas, coding and aptitude: what each round of a campus placement drive tests and how to practise it.",
   crumbs: [["/", "Home"], ["/rounds/", "Rounds"]],
   body: (ctx) => `<div class="page-head"><div class="wrap"><h1>Six rounds, and which one to practise first</h1><p class="lead">Few drives use all six. Find out which rounds yours has, then start with the one you’ve done least.</p></div></div>
-<div class="wrap"><ul class="round-rows">${rounds.map((r) => `<li><a href="/rounds/${r.slug}/"><h2>${r.name}</h2><p>${r.line}</p></a></li>`).join("")}</ul></div>
+<div class="outer wall-wrap"><ul class="wall">${rounds.map((r) => `<li data-tone="${feature(r.slug).tone}"><a href="/rounds/${r.slug}/">${shot(feature(r.slug), "(max-width: 56rem) 92vw, 50vw")}<h2>${r.name}</h2><p>${r.line}</p></a></li>`).join("")}</ul></div>
 <div class="wrap qas">
 ${qa(ctx, "Which round should I practise first?", "The one you have never done aloud. For many students that is the panel interview or the group discussion, because both need other people.",
   table(["If this is you", "Start with"], [
@@ -225,6 +232,7 @@ ${qa(ctx, "Which round should I practise first?", "The one you have never done a
     ["You solve problems in silence", `<a href="/rounds/coding-round/">Coding round</a>`],
     ["A lab exam is near", `<a href="/rounds/course-viva/">Course viva</a>, if your college’s courses are loaded`],
   ]))}
+${qa(ctx, "How do the six rounds compare?", "They test different things and end in different kinds of feedback. This table is every round on one screen.", featureTable(inGroup("rounds")))}
 ${qa(ctx, "Do the rounds know about each other?", "Yes, through your skill graph. What an interview shows about a topic is saved with its evidence, and a later session can come back to a topic that was weak.", `<p>The graph holds ${figure("concepts")} concepts. Each one shows the answer it was judged on, so you can check it.</p><p>You can also set a goal from ${figure("roles")} career roles. It becomes a list of what to learn, in order, and interviews aimed at the gaps.</p>`)}
 <section class="band">${screen("graph", "Part of the sample student’s graph after a few sessions. Hashing is in progress.")}</section>
 </div>

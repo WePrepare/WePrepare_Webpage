@@ -7,6 +7,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { site } from "./site.config.mjs";
 import { figures } from "./data/figures.mjs";
 import { clips, recorded } from "./data/story.mjs";
+import { features } from "./data/features.mjs";
 import { layout } from "./src/layout.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -16,6 +17,12 @@ process.on("exit", () => { try { rmSync(dist, { recursive: true, force: true });
 const problems = [], warnings = [];
 const today = new Date().toISOString().slice(0, 10);
 const text = (html) => html.replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
+// A page as plain Markdown: headings, paragraphs, lists and tables, without menus, pictures or scripts.
+const asText = (html) => html.slice(html.indexOf("<main"), html.indexOf("</main>")).replace(/<(script|style|svg|nav|video|button)[\s\S]*?<\/\1>/g, "").replace(/<img [^>]*>/g, "").replace(/(<\/(?:dl|p|div|h3)>)<a class="more"[\s\S]*?<\/a>/g, "$1")
+  .replace(/<caption>([\s\S]*?)<\/caption>/g, "").replace(/<tr>([\s\S]*?)<\/tr>/g, (_, r) => `\n| ${[...r.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((m) => text(m[1])).join(" | ")} |`)
+  .replace(/<\/thead>/g, (m, at, all) => "\n|" + " --- |".repeat((all.slice(all.lastIndexOf("<thead", at), at).match(/\|/g) ?? []).length - 1 || 1))
+  .replace(/<h([1-4])[^>]*>([\s\S]*?)<\/h\1>/g, (_, n, t) => `\n\n${"#".repeat(+n)} ${text(t.replace(/<br>/g, " "))}\n\n`).replace(/<li[^>]*>/g, "\n- ").replace(/<dt[^>]*>([\s\S]*?)<\/dt>/g, (_, t) => `\n- **${text(t)}**: `).replace(/<(p|dd|blockquote|figcaption|cite|div|section|table|summary)[ >]/g, "\n$&").replace(/<br>/g, " ")
+  .replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&nbsp;/g, " ").replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/(\*\*:) ?\n+/g, "$1 ").replace(/\n- \n+/g, "\n- ").replace(/\n{3,}/g, "\n\n").trim();
 const hash = (s) => createHash("sha256").update(s).digest("hex").slice(0, 12);
 
 // ---- figures ----
@@ -49,6 +56,8 @@ for (const c of Object.values(clips))
 
 const org = { "@type": "Organization", "@id": site.url + "/#org", name: site.name, url: site.url + "/", description: site.description, logo: site.url + "/assets/img/icon-180.png", sameAs: site.profiles, founder: site.founders.map((f) => ({ "@type": "Person", name: f.name, jobTitle: f.title })) };
 const built = [];
+// The address of a feature's picture, morning light, at a size search engines like.
+const imageUrl = (f) => `${site.url}/assets/${f.pic.dir ?? "feature"}/${f.pic.name ?? f.pic}-light-${process.env.DRAFT_PICTURES && !f.pic.dir ? "900" : "1920"}.webp`;
 for (const page of pages) {
   const ctx = { faqs: [], clips: [] };
   const body = page.body(ctx);
@@ -60,9 +69,10 @@ for (const page of pages) {
   const ld = [];
   if (!page.noindex) {
     if (page.path === "/") ld.push({ "@context": "https://schema.org", "@graph": [org, { "@type": "WebSite", name: site.name, url: site.url + "/", publisher: { "@id": org["@id"] } }] });
-    else ld.push({ "@context": "https://schema.org", "@type": page.schema ?? "Article", headline: page.ogTitle ?? page.title, description: page.description, url, datePublished: d.published, dateModified: d.modified, image: site.url + "/assets/img/og.jpg", author: page.author ? { "@type": "Person", name: page.author } : org, publisher: org });
+    else ld.push({ "@context": "https://schema.org", "@type": page.schema ?? "Article", headline: page.ogTitle ?? page.title, description: page.description, url, datePublished: d.published, dateModified: d.modified, image: page.pictures?.length ? page.pictures.slice(0, 3).map((f) => imageUrl(f)) : site.url + "/assets/img/og.jpg", author: page.author ? { "@type": "Person", name: page.author } : org, publisher: org });
     if (ctx.faqs.length) ld.push({ "@context": "https://schema.org", "@type": "FAQPage", mainEntity: ctx.faqs.map((f) => ({ "@type": "Question", name: text(f.question), acceptedAnswer: { "@type": "Answer", text: text(f.answer) } })) });
     if (page.crumbs) ld.push({ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: page.crumbs.map(([p, n], i) => ({ "@type": "ListItem", position: i + 1, name: n, item: site.url + p })) });
+    if (page.list) ld.push({ "@context": "https://schema.org", "@type": "ItemList", name: page.ogTitle ?? page.title, numberOfItems: page.list.length, itemListElement: page.list.map((f, i) => ({ "@type": "ListItem", position: i + 1, name: f.name, description: f.line, url: site.url + f.href, image: imageUrl(f) })) });
     for (const c of ctx.clips) ld.push({ "@context": "https://schema.org", "@type": "VideoObject", name: c.title, description: `${c.title}. A recording of ${site.name} with a sample student.`, uploadDate: recorded, duration: `PT${c.seconds}S`, thumbnailUrl: `${site.url}/assets/img/poster-${c.file}.webp`, contentUrl: `${site.url}/assets/video/${c.file}.mp4`, transcript: c.lines.map((l) => `${l[2]}: ${l[3]}`).join(" ") });
   }
   const html = layout(page, body, { version, jsonld: ld, dates: d, bare: page.bare });
@@ -75,7 +85,7 @@ writeFileSync(datesFile, JSON.stringify(dates, null, 1) + "\n");
 
 // ---- files for crawlers ----
 const open = built.filter((b) => !b.page.noindex);
-writeFileSync(join(dist, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${open.map((b) => `<url><loc>${site.url}${b.page.path}</loc><lastmod>${dates[b.page.path].modified}</lastmod></url>`).join("\n")}\n</urlset>\n`);
+writeFileSync(join(dist, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${open.map((b) => `<url><loc>${site.url}${b.page.path}</loc><lastmod>${dates[b.page.path].modified}</lastmod>${(b.page.pictures ?? []).map((f) => `<image:image><image:loc>${imageUrl(f)}</image:loc></image:image>`).join("")}</url>`).join("\n")}\n</urlset>\n`);
 // Everyone may read the public pages: search engines, AI assistants, and the crawlers that collect text for
 // training models (the team's decision, 8 December 2026). "*" already says so. Each is also named, because some
 // hosts and tools look for the name. tools/crawlers.mjs checks that the live site really lets them in.
@@ -88,7 +98,8 @@ writeFileSync(join(dist, "robots.txt"), site.hidden
   ? "# This copy is only for people with the link. Crawlers may read it, which is how link previews work, but every page asks not to be listed.\nUser-agent: *\nAllow: /\n"
   : `# Every page here is public and may be read, quoted with a link, and listed.\n\n${Object.entries(CRAWLERS).map(([what, names]) => `# ${what}\n${names.map((n) => `User-agent: ${n}`).join("\n")}\nAllow: /`).join("\n\n")}\n\n# Everyone else\nUser-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
 writeFileSync(join(dist, `${site.indexNowKey}.txt`), site.indexNowKey);
-writeFileSync(join(dist, "llms.txt"), `# ${site.name}\n\n> ${site.description}\n\n${site.positioning}\n\nWePrepare is not a hiring or screening tool for employers, not an exam test series, and not an assistant for use during a real interview. It is new: no college has used it yet. The panel speaks English only.\n\n## Pages\n\n${open.map((b) => `- [${text(b.page.ogTitle ?? b.page.title)}](${site.url}${b.page.path}): ${b.page.description}`).join("\n")}\n`);
+writeFileSync(join(dist, "llms.txt"), `# ${site.name}\n\n> ${site.description}\n\n${site.positioning}\n\nWePrepare is not a hiring or screening tool for employers, not an exam test series, and not an assistant for use during a real interview. It is new: no college has used it yet. The panel speaks English only.\n\n## What it does\n\n${features.map((f) => `- [${f.name}](${site.url}${f.href}): ${text(f.line)} Limit: ${text(f.not)}.`).join("\n")}\n\n## Pages\n\n${open.map((b) => `- [${text(b.page.title)}](${site.url}${b.page.path}): ${b.page.description}`).join("\n")}\n\n## Everything in one file\n\n- [The text of every page](${site.url}/llms-full.txt)\n`);
+writeFileSync(join(dist, "llms-full.txt"), `# ${site.name}: the text of every page\n\n${site.positioning}\n\n${open.map((b) => `---\n\nAddress: ${site.url}${b.page.path}\n\n${asText(b.html)}`).join("\n\n")}\n`);
 
 // ---- the site's own rules ----
 const BANNED = [[/amrita/i, "a college's name"], [/final[- ]year project/i, "“final-year project”"], [/mnemos/i, "the old name"], [/₹|\brupees?\b|\bINR\b/i, "a price"], [/\bfree\b(?! up)/i, "“free”: student pricing isn't decided"], [/\bseamless|\bunlock|\bempower|\belevate|\brevolution|\bcutting-edge|\bleverage/i, "a filler word"], [/\bguaranteed?\b(?! one)/i, "a guarantee"], [/we ?prepare/i, null]];
