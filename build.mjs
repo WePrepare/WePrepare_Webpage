@@ -18,10 +18,10 @@ const problems = [], warnings = [];
 const today = new Date().toISOString().slice(0, 10);
 const text = (html) => html.replace(/<(script|style)[\s\S]*?<\/\1>/g, " ").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/\s+/g, " ").trim();
 // A page as plain Markdown: headings, paragraphs, lists and tables, without menus, pictures or scripts.
-const asText = (html) => html.slice(html.indexOf("<main"), html.indexOf("</main>")).replace(/<(script|style|svg|nav|video|button)[\s\S]*?<\/\1>/g, "").replace(/<img [^>]*>/g, "").replace(/(<\/(?:dl|p|div|h3)>)<a class="more"[\s\S]*?<\/a>/g, "$1")
+const asText = (html) => html.slice(html.indexOf("<main"), html.indexOf("</main>")).replace(/<(script|style|svg|nav|video|button)[\s\S]*?<\/\1>/g, "").replace(/<img [^>]*>/g, "").replace(/<p class="walk-cue[\s\S]*?<\/p>/g, "").replace(/(<\/(?:dl|p|div|h3)>)<a class="more"[\s\S]*?<\/a>/g, "$1")
   .replace(/<caption>([\s\S]*?)<\/caption>/g, "").replace(/<tr>([\s\S]*?)<\/tr>/g, (_, r) => `\n| ${[...r.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((m) => text(m[1])).join(" | ")} |`)
   .replace(/<\/thead>/g, (m, at, all) => "\n|" + " --- |".repeat((all.slice(all.lastIndexOf("<thead", at), at).match(/\|/g) ?? []).length - 1 || 1))
-  .replace(/<h([1-4])[^>]*>([\s\S]*?)<\/h\1>/g, (_, n, t) => `\n\n${"#".repeat(+n)} ${text(t.replace(/<br>/g, " "))}\n\n`).replace(/<li[^>]*>/g, "\n- ").replace(/<dt[^>]*>([\s\S]*?)<\/dt>/g, (_, t) => `\n- **${text(t)}**: `).replace(/<(p|dd|blockquote|figcaption|cite|div|section|table|summary)[ >]/g, "\n$&").replace(/<br>/g, " ")
+  .replace(/<h([1-4])[^>]*>([\s\S]*?)<\/h\1>/g, (_, n, t) => `\n\n${"#".repeat(+n)} ${text(t.replace(/<br>/g, " "))}\n\n`).replace(/<li[^>]*>(?=\s*<(a|h\d)[ >])/g, "\n").replace(/<li[^>]*>/g, "\n- ").replace(/<\/b>\s*<span>/g, ": ").replace(/(<\/(?:span|b|a|p|div)>)(?=<(?:span|b|a)[ >])/g, "$1 ").replace(/<dt[^>]*>([\s\S]*?)<\/dt>/g, (_, t) => `\n- **${text(t)}**: `).replace(/<(p|dd|blockquote|figcaption|cite|div|section|table|summary)[ >]/g, "\n$&").replace(/<br>/g, " ")
   .replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&nbsp;/g, " ").replace(/[ \t]+/g, " ").replace(/ ?\n ?/g, "\n").replace(/(\*\*:) ?\n+/g, "$1 ").replace(/\n- \n+/g, "\n- ").replace(/\n{3,}/g, "\n\n").trim();
 const hash = (s) => createHash("sha256").update(s).digest("hex").slice(0, 12);
 
