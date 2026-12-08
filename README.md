@@ -9,7 +9,9 @@ npm run build    # writes dist/
 
 ## Putting it online
 
-**To show people, on Render:** sign in at render.com, choose New, then Blueprint, connect GitHub and pick this repository. Render reads `render.yaml` and gives an address like `weprepare.onrender.com`. Every push to main updates it. This is a preview: "Try an interview" goes to a page that says the app isn't online yet, and search engines are asked not to list any page. Anyone with the address can open it.
+**On Render, today:** https://weprepare.onrender.com. Render reads `render.yaml`, and every push to main goes online by itself in about a minute. The app isn't online, so "Try an interview" goes to a page that says so. To set it up again elsewhere: render.com, New, Blueprint, connect GitHub, pick this repository.
+
+Search engines and AI assistants may read and list every page (the team's decision, 8 December 2026). `robots.txt` names them. To hide a copy, set `HIDE_FROM_SEARCH=1` under Environment.
 
 **For real:** give both addresses. The build stops if the sign-in address points at your own computer.
 
@@ -49,6 +51,8 @@ With the dev server running:
 |---|---|
 | `node tools/vitals.mjs` | How fast and steady the main pages are on a phone over 4G and on a laptop. Fails if one misses Google's limits. |
 | `node tools/smooth.mjs light` | Scrolls the home page with a mouse wheel and times every frame. Also `dark`. |
+| `node tools/crawlers.mjs` | Reads the live site as Google, Bing, ChatGPT, Claude, Perplexity and others do, and says who can't. |
+| `node tools/tell_search.mjs` | Tells Bing and the engines that share with it which pages are new or changed. Google needs the sitemap submitted once, in Search Console. |
 | `node tools/look.mjs http://localhost:4180/students/ shots` | Photographs a page in both themes, on desktop and phone. |
 
 On 8 December 2026: the main content of every page tested appeared within 1.5 seconds on a phone over 4G, nothing on the page moved while loading, and 21 of 22 runs of the walk on a laptop with built-in graphics had no frame over 18 ms (16.7 ms is 60 frames a second). The walk was also checked in Firefox and in Safari's engine.
@@ -76,7 +80,7 @@ gh release download pictures-2026-12-08 --dir tools/masters
 - [ ] The domain, and where the site is hosted.
 - [ ] What to say about price. The site says none is published yet.
 - [ ] A team email address in place of personal ones.
-- [ ] Whether to refuse crawlers that only collect AI training data. All are allowed today.
+- [ ] When the site gets its own domain, send the old address there, and submit the new sitemap.
 - [ ] Who rechecks the comparison, and whether pages carry a founder's name as author.
 
 **Content still to come from the team**

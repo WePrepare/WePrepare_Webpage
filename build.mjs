@@ -76,11 +76,18 @@ writeFileSync(datesFile, JSON.stringify(dates, null, 1) + "\n");
 // ---- files for crawlers ----
 const open = built.filter((b) => !b.page.noindex);
 writeFileSync(join(dist, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${open.map((b) => `<url><loc>${site.url}${b.page.path}</loc><lastmod>${dates[b.page.path].modified}</lastmod></url>`).join("\n")}\n</urlset>\n`);
-// Everyone may read the public pages, search and AI assistants included. Whether to refuse
-// crawlers that only collect training data is an open decision (see README).
-const SEARCH = ["Googlebot", "Bingbot", "OAI-SearchBot", "ChatGPT-User", "PerplexityBot", "Perplexity-User", "Claude-SearchBot", "Claude-User", "DuckDuckBot", "Applebot"];
-if (site.preview) writeFileSync(join(dist, "robots.txt"), "# This is a preview. Crawlers may read it, which is how link previews work,\n# but every page asks not to be listed.\nUser-agent: *\nAllow: /\n");
-else writeFileSync(join(dist, "robots.txt"), `# Every public page may be read. These are named so the choice is on record:\n# search engines and AI assistants that fetch pages to answer people's questions.\n${SEARCH.map((b) => `User-agent: ${b}\nAllow: /\n`).join("\n")}\n# Everyone else, including crawlers that collect AI training data, until the team decides otherwise.\nUser-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
+// Everyone may read the public pages: search engines, AI assistants, and the crawlers that collect text for
+// training models (the team's decision, 8 December 2026). "*" already says so. Each is also named, because some
+// hosts and tools look for the name. tools/crawlers.mjs checks that the live site really lets them in.
+const CRAWLERS = {
+  "Search engines": ["Googlebot", "Bingbot", "DuckDuckBot", "Applebot", "YandexBot"],
+  "AI assistants, when they search or open a page to answer someone": ["OAI-SearchBot", "ChatGPT-User", "Claude-SearchBot", "Claude-User", "PerplexityBot", "Perplexity-User", "DuckAssistBot", "MistralAI-User"],
+  "AI companies, for their models": ["GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended", "meta-externalagent", "Amazonbot", "CCBot"],
+};
+writeFileSync(join(dist, "robots.txt"), site.hidden
+  ? "# This copy is only for people with the link. Crawlers may read it, which is how link previews work, but every page asks not to be listed.\nUser-agent: *\nAllow: /\n"
+  : `# Every page here is public and may be read, quoted with a link, and listed.\n\n${Object.entries(CRAWLERS).map(([what, names]) => `# ${what}\n${names.map((n) => `User-agent: ${n}`).join("\n")}\nAllow: /`).join("\n\n")}\n\n# Everyone else\nUser-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
+writeFileSync(join(dist, `${site.indexNowKey}.txt`), site.indexNowKey);
 writeFileSync(join(dist, "llms.txt"), `# ${site.name}\n\n> ${site.description}\n\n${site.positioning}\n\nWePrepare is not a hiring or screening tool for employers, not an exam test series, and not an assistant for use during a real interview. It is new: no college has used it yet. The panel speaks English only.\n\n## Pages\n\n${open.map((b) => `- [${text(b.page.ogTitle ?? b.page.title)}](${site.url}${b.page.path}): ${b.page.description}`).join("\n")}\n`);
 
 // ---- the site's own rules ----
@@ -146,4 +153,5 @@ for (const f of readdirSync(root)) if (f.startsWith("dist.old-") && f !== `dist.
 for (const w of warnings) console.warn("warning:", w);
 if (problems.length) { console.error(`\n${problems.length} problem(s):\n` + [...new Set(problems)].map((p) => "  " + p).join("\n")); process.exitCode = 1; }
 else console.log(`Built ${built.length} pages. “${site.tryLabel}” goes to ${site.signIn}`);
-if (site.preview) console.log(`This is a preview for ${site.url}: hidden from search engines. Set APP_SIGNIN_URL to make it the real site.`);
+if (!site.appOnline) console.log(`For ${site.url}. The app isn't online, so “${site.tryLabel}” goes to a page that says so. Set APP_SIGNIN_URL when it is.`);
+if (site.hidden) console.log("Hidden from search engines, because HIDE_FROM_SEARCH is set.");

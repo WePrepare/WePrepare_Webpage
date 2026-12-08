@@ -1,8 +1,10 @@
 # Render hosts the site from this file: Dashboard, New, Blueprint, then choose this repository.
 # Every push to main puts the new version online.
 #
-# It is a preview until APP_SIGNIN_URL is set to the app's public sign-in page (Environment, in the dashboard).
-# With a domain of its own, also set SITE_URL to it.
+# In the dashboard, under Environment:
+#   APP_SIGNIN_URL     the app's public sign-in page, once there is one. Until then "Try an interview" goes to /try/.
+#   SITE_URL           the site's own domain, once it has one.
+#   HIDE_FROM_SEARCH   1, to ask search engines and AI assistants not to list the site.
 services:
   - type: web
     name: weprepare

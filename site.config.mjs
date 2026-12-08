@@ -18,10 +18,16 @@ export const site = {
   url: (address ?? "http://localhost:4180").replace(/\/$/, ""),
 
   // Where "Try an interview" goes: the app's sign-in page. Set APP_SIGNIN_URL once the app is online.
-  // A hosted copy without it is a preview: the button goes to /try/, which says the app isn't online yet,
-  // and every page asks search engines not to list it.
+  // Until then a hosted copy sends the button to /try/, which says the app isn't online yet.
   signIn: process.env.APP_SIGNIN_URL ?? (address ? "/try/" : "http://localhost:5173/signin"),
-  preview: !!address && !process.env.APP_SIGNIN_URL,
+  appOnline: !address || !!process.env.APP_SIGNIN_URL,
+
+  // Search engines and AI assistants may read and list every page (the team's decision, 8 December 2026).
+  // HIDE_FROM_SEARCH=1 is for a copy that only people with the link should find.
+  hidden: process.env.HIDE_FROM_SEARCH === "1",
+
+  // Proves to Bing, and the engines that share with it, that a "this page changed" message is ours (tools/tell_search.mjs).
+  indexNowKey: "5f0c7a9b1d3e4c62a8b47e90d1f2c3a6",
 
   tryLabel: "Try an interview",
 
