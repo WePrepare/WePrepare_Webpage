@@ -1,6 +1,6 @@
 # WePrepare Webpage
 
-The public site, separate from the app. 22 static pages, light and dark, no packages to install. "Try an interview" goes to the app's sign-in page.
+The public site, separate from the app. 31 static pages, light and dark, no packages to install. "Try an interview" goes to the app's sign-in page.
 
 ```bash
 npm run dev      # http://localhost:4180, rebuilds when a file changes (Node 22+)
@@ -27,21 +27,23 @@ On Render, set the same two under Environment instead. On another static host, u
 |---|---|
 | The name, headline, one description, sign-in address, founders | `site.config.mjs` |
 | A page's words | its file in `src/pages/` |
+| A feature: its name, promise, limit, colour and picture | `data/features.mjs`. The home page, `/features/`, the tables and llms.txt all read it. A feature's own page is in `src/pages/features.mjs` |
 | A number | `data/figures.mjs` (needs a source, method, limit and date) |
 | The comparison | `data/compare.mjs` (each cell needs evidence, a date and an owner) |
 | The recorded exchange, clips and captions | `data/story.mjs` |
 | Colours, type, spacing | `src/assets/site.css`; the reasons are in `DESIGN.md` |
+| A feature's picture | `tools/feature_prints.py` for what is written in it, `tools/feature_scenes.py` in Blender for the rest, then `tools/stills.py`. Run `tools/feature_assets.py` once first |
 | The room, morning and night | `tools/room_scene.py` in Blender, then `tools/stills.py` |
 | The walk into it: the path, the timing | `WALK` in `src/components.mjs`; how it is drawn is in `src/assets/walk.js` |
 | App screens, light and dark | `tools/app_captures.mjs` with the app running, then `tools/stills.py` |
 | The messaging: positioning, the old way, the three pillars | `site.config.mjs` |
 | The link-preview picture | `node tools/share_picture.mjs`, with the dev server running |
 
-The build also makes the sitemap, robots.txt, llms.txt, link previews, captions and structured data. "Last changed" dates move only when a page's words change (`data/dates.json`).
+The build also makes the sitemap (with pictures), robots.txt, llms.txt, llms-full.txt (the words of every page in one file, for AI assistants), link previews, captions and structured data. "Last changed" dates move only when a page's words change (`data/dates.json`).
 
 ## What the build refuses
 
-A college's name, a price, the word "free", a guarantee, filler words, the name spelled any way but WePrepare, a figure with no source, a comparison cell with no evidence, a broken link, a picture with no size or description, a room picture under 5K (8K for the opening view), an app screen under 4K, a page more than three clicks from home.
+A college's name, a price, the word "free", a guarantee, filler words, the name spelled any way but WePrepare, a figure with no source, a comparison cell with no evidence, a broken link, a picture with no size or description, a room picture under 5K (8K for the opening view), a feature picture or an app screen under 4K, a page more than three clicks from home.
 
 ## Checking it
 
@@ -59,13 +61,14 @@ On 8 December 2026: the main content of every page tested appeared within 1.5 se
 
 ## The full-size pictures
 
-The renders and app captures (about 280 MB) are too big for the repository: Render would download them for every update. They are attached to the release [Full-size pictures, 8 December 2026](https://github.com/WePrepare/WePrepare_Webpage/releases/tag/pictures-2026-12-08), in four zip files. To work on them, unpack all four into `tools/masters/`:
+The renders and app captures are too big for the repository: Render would download them for every update. They are attached to two releases. [Full-size pictures, 8 December 2026](https://github.com/WePrepare/WePrepare_Webpage/releases/tag/pictures-2026-12-08) has the room and the app screens (four zip files, 280 MB). [Feature pictures, 8 December 2026](https://github.com/WePrepare/WePrepare_Webpage/releases/tag/feature-pictures-2026-12-08) has the still lifes. To work on them, unpack everything into `tools/masters/`, which then has the folders `room`, `app` and `feature`:
 
 ```bash
 gh release download pictures-2026-12-08 --dir tools/masters
+gh release download feature-pictures-2026-12-08 --dir tools/masters
 ```
 
-`python tools/stills.py tools/masters/room tools/masters/app` then makes every web size again in a few minutes. Rendering the room from nothing takes about three hours. After a new render, make a new release with the new files.
+`python tools/stills.py tools/masters` then makes every web size again in a few minutes, or add names (`goal resume`) to do only those. Rendering the room from nothing takes about three hours, and the feature pictures about an hour and a half. After a new render, make a new release with the new files.
 
 ## Before it goes public
 

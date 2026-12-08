@@ -555,7 +555,7 @@ body[data-tone] .page-head { background: var(--tone); margin-bottom: clamp(1rem,
 .page-head.toned { padding-bottom: clamp(11rem, 24vw, 22rem); }
 .toned + .head-shot { margin-top: calc(clamp(-18rem, -20vw, -8rem) - clamp(1rem, 3vw, 2.5rem)); }
 .head-shot { margin-bottom: clamp(2.5rem, 5vw, 4.5rem); }
-.head-shot .shot { aspect-ratio: 2 / 1; width: 100%; border-radius: 28px; }
+.head-shot .shot { aspect-ratio: 16 / 9; max-height: 90svh; width: 100%; border-radius: 28px; }
 body[data-tone] { --ink-2: light-dark(#5a625d, #9da8a2); --line: light-dark(#d8d6cb, #26302d); --accent: light-dark(#1f5c49, #a3d3b8); }
 body[data-tone] .top:not([data-tone], .past) { background: var(--tone); }
 .tied { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 2.2vw, 2.25rem); }
