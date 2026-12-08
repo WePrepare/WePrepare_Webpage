@@ -160,7 +160,7 @@ def goal(night):
 def resume(night):
     """The line on your resume they will ask about, under a glass."""
     flat(cloth("rough_linen","#a5492b",.5)); put(load("clipboard"),(0,0,0),7); sheet("resume",.205,.29,(.002,-.014,.0065),7,lift=.005,seed=3); put(load(ST,"pen_red"),(.150,.030,.001),-66)
-    g=put(load("magnifying_glass_01"),(0,0,0),0,.56,(-90,0)); lens((-.042,.0035),g,.56,-30,"resume",.205,.29,(.002,-.014),7,1.32)
+    g=put(load("magnifying_glass_01"),(0,0,0),0,.62,(-90,0)); lens((-.0375,-.0093),g,.62,-34,"resume",.205,.29,(.002,-.014),7,1.22)
     light(night,(0,0,0),1,(.85,.5,.9),win=(.42,.42,2,2),dist=.9); camera((.0,-.25,.35),(.004,.002,0),50,7,expo=-.1 if not night else 0.1,back=1.16)
 def lens(at,g,sc,rot,img,w,h,c,turn,k):
     """A magnifying glass over a printed sheet: the print under the glass is drawn k times larger, which is all a lens held close does."""
@@ -243,13 +243,13 @@ def memory(night):
 def report(night):
     """The fortnight report: three printed pages, as the app made them."""
     flat(cloth("rough_linen","#7f936f",.5))
-    for k,(p,x,y,r) in enumerate((("report_p3",.178,.010,13),("report_p2",.086,.004,4.5),("report_p1",-.052,-.018,-5))): sheet(p,.21,.297,(x,y,.0006+k*.003),r,lift=.009,seed=k+2)
+    for k,(p,x,y,r) in enumerate((("report_p3",.178,.010,13),("report_p2",.086,.004,4.5),("report_p1",-.052,-.018,-5))): sheet(p,.21,.297,(x,y,.0006+k*.007),r,lift=.003+k*.003,seed=k+2)
     put(load("tea_set_01","saucer_circular_03"),(-.232,.098,0),0,.95); put(load("tea_set_01","cup_small_02"),(-.232,.098,.008),35,.95); tea((-.232,.098,.053),.037); put(load(ST,"pen_fancy"),(-.198,-.065,0),80)
     light(night,(0,0,0),1.05,(.85,.5,.95),shade="leaves",dist=.6); camera((0,-.31,.50),(-.0,.006,0),48,8,expo=-.2 if not night else 0.0,back=1.17)
 def waiting(night):
     """Everyone waits for the one person who can interview them."""
     wall=paint("#7d9fb0"); floor=mat("floor","#54646a",.35); box(-6,6,1.2,1.3,0,4,wall); box(-6,6,-9,1.3,-.1,0,floor); tr=mat("trim","#e6e2d4",.5); dr=mat("door","#2d4b45",.4); br=mat("brass",(.62,.42,.18),.3,1); box(-6,1.30,1.17,1.2,0,.13,tr,.004); box(2.46,6,1.17,1.2,0,.13,tr,.004)
-    box(1.42,2.34,1.15,1.2,0,2.10,dr,.005); box(1.30,1.42,1.13,1.2,0,2.22,tr,.006); box(2.34,2.46,1.13,1.2,0,2.22,tr,.006); box(1.30,2.46,1.13,1.2,2.10,2.22,tr,.006); box(1.50,1.53,1.08,1.15,1.00,1.03,br,.005); box(1.50,1.66,1.08,1.10,1.00,1.025,br,.005)
+    box(1.42,2.34,1.15,1.2,0,2.10,dr,.005); box(1.30,1.42,1.13,1.2,0,2.10,tr,.006); box(2.34,2.46,1.13,1.2,0,2.10,tr,.006); box(1.30,2.46,1.13,1.2,2.10,2.22,tr,.006); box(1.50,1.53,1.08,1.15,1.00,1.03,br,.005); box(1.50,1.66,1.08,1.10,1.00,1.025,br,.005)
     for q0,q1 in((.22,.88),(1.08,1.92)):
         for p0,p1,z0,z1 in((1.56,2.20,q0,q0+.03),(1.56,2.20,q1-.03,q1),(1.56,1.59,q0+.03,q1-.03),(2.17,2.20,q0+.03,q1-.03)): box(p0,p1,1.138,1.15,z0,z1,dr,.003)
     sheet("notice",.62,.438,(1.88,1.134,1.50),0,lift=.0,n=8,tilt=(math.radians(90),0,0),thick=.0006)
