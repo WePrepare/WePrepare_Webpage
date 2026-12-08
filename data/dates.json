@@ -11,8 +11,8 @@
  },
  "/colleges/": {
   "published": "2026-12-07",
-  "modified": "2026-12-07",
-  "hash": "22563103c1aa"
+  "modified": "2026-12-08",
+  "hash": "b4b345b6973b"
  },
  "/compare/": {
   "published": "2026-12-07",
@@ -36,8 +36,8 @@
  },
  "/": {
   "published": "2026-12-07",
-  "modified": "2026-12-07",
-  "hash": "5bb5710e13c2"
+  "modified": "2026-12-08",
+  "hash": "8f86ce4f0061"
  },
  "/how-we-measure/": {
   "published": "2026-12-07",
@@ -51,48 +51,48 @@
  },
  "/rounds/": {
   "published": "2026-12-07",
-  "modified": "2026-12-07",
-  "hash": "5c4d75e9f96c"
+  "modified": "2026-12-08",
+  "hash": "57fa6e04dbee"
  },
  "/rounds/technical-interview/": {
   "published": "2026-12-07",
-  "modified": "2026-12-07",
-  "hash": "ba55dd283e01"
+  "modified": "2026-12-08",
+  "hash": "bc6149184b3b"
  },
  "/rounds/hr-interview/": {
   "published": "2026-12-07",
-  "modified": "2026-12-07",
-  "hash": "652e53c78a49"
+  "modified": "2026-12-08",
+  "hash": "b2bf954e9ddb"
  },
  "/rounds/group-discussion/": {
   "published": "2026-12-07",
-  "modified": "2026-12-07",
-  "hash": "1cfab1214724"
+  "modified": "2026-12-08",
+  "hash": "4d4725e71d97"
  },
  "/rounds/course-viva/": {
   "published": "2026-12-07",
-  "modified": "2026-12-07",
-  "hash": "6cd3d31d6524"
+  "modified": "2026-12-08",
+  "hash": "f217f270aa43"
  },
  "/rounds/coding-round/": {
   "published": "2026-12-07",
-  "modified": "2026-12-07",
-  "hash": "a7d77408eb1b"
+  "modified": "2026-12-08",
+  "hash": "f4fffdf11ea5"
  },
  "/rounds/aptitude-test/": {
   "published": "2026-12-07",
-  "modified": "2026-12-07",
-  "hash": "bb138fdcf493"
+  "modified": "2026-12-08",
+  "hash": "cdb095edad2e"
  },
  "/students/": {
   "published": "2026-12-07",
-  "modified": "2026-12-07",
-  "hash": "a5df7c70f438"
+  "modified": "2026-12-08",
+  "hash": "691998c66809"
  },
  "/how-it-works/": {
   "published": "2026-12-07",
-  "modified": "2026-12-07",
-  "hash": "27b8531dbb32"
+  "modified": "2026-12-08",
+  "hash": "dad49fc4bac4"
  },
  "/how-answers-are-judged/": {
   "published": "2026-12-07",
@@ -101,12 +101,57 @@
  },
  "/questions/": {
   "published": "2026-12-07",
-  "modified": "2026-12-07",
-  "hash": "f1fd195a4e14"
+  "modified": "2026-12-08",
+  "hash": "43b520d1c222"
  },
  "/colleges/pilot/": {
   "published": "2026-12-07",
   "modified": "2026-12-07",
   "hash": "b758f4d00031"
+ },
+ "/features/": {
+  "published": "2026-12-08",
+  "modified": "2026-12-08",
+  "hash": "03850873c061"
+ },
+ "/features/roadmap/": {
+  "published": "2026-12-08",
+  "modified": "2026-12-08",
+  "hash": "5ae299f583bf"
+ },
+ "/features/resume/": {
+  "published": "2026-12-08",
+  "modified": "2026-12-08",
+  "hash": "0dd3e2651248"
+ },
+ "/features/job-description/": {
+  "published": "2026-12-08",
+  "modified": "2026-12-08",
+  "hash": "ac4f59ee766e"
+ },
+ "/features/github-projects/": {
+  "published": "2026-12-08",
+  "modified": "2026-12-08",
+  "hash": "4ffdb90efbe0"
+ },
+ "/features/communication-coach/": {
+  "published": "2026-12-08",
+  "modified": "2026-12-08",
+  "hash": "0b7b4f1dcebb"
+ },
+ "/features/mentor/": {
+  "published": "2026-12-08",
+  "modified": "2026-12-08",
+  "hash": "02395e4720a4"
+ },
+ "/features/skill-graph/": {
+  "published": "2026-12-08",
+  "modified": "2026-12-08",
+  "hash": "945654508bfd"
+ },
+ "/features/reports/": {
+  "published": "2026-12-08",
+  "modified": "2026-12-08",
+  "hash": "8e0393d181b1"
  }
 }

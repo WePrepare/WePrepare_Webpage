@@ -51,6 +51,396 @@
    1864
   ]
  },
+ "feature/aptitude-dark": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/aptitude-light": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/coach-dark": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/coach-light": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/code-dark": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/code-light": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/coding-dark": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/coding-light": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/discussion-dark": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/discussion-light": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/goal-dark": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/goal-light": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/memory-dark": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/memory-light": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/mentor-dark": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/mentor-light": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/notes-dark": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/notes-light": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/posting-dark": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/posting-light": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/report-dark": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/report-light": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/resume-dark": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/resume-light": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/stories-dark": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/stories-light": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/viva-dark": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/viva-light": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/waiting-dark": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
+ "feature/waiting-light": {
+  "widths": [
+   960,
+   1280,
+   1920,
+   2560,
+   3840
+  ],
+  "size": [
+   3840,
+   2560
+  ]
+ },
  "room/chair-dark": {
   "widths": [
    960,

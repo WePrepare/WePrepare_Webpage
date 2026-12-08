@@ -60,7 +60,7 @@ def grain(im, strength=1.6):
 
 def write(im, out_dir, stem, minimum, ui=False):
     minimum = 0 if os.environ.get("DRAFT_PICTURES") else minimum      # small previews while a page is being designed; the build refuses them
-    soft = not ui and (stem.endswith("-dark") or stem.startswith("paper-"))
+    soft = not ui and (stem.endswith("-dark") or stem.startswith("paper-") or out_dir.name == "feature")      # painted walls, night, paper
     if im.width < minimum:
         raise SystemExit(f"{stem} is {im.width}px wide; the site needs at least {minimum}px. Render or capture it again.")
     sizes = [w for w in WIDTHS if w < im.width * 0.92] + [im.width]   # no near-duplicate just under the full size

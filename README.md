@@ -57,7 +57,7 @@ With the dev server running:
 | `node tools/tell_search.mjs` | Tells Bing and the engines that share with it which pages are new or changed. Google needs the sitemap submitted once, in Search Console. |
 | `node tools/look.mjs http://localhost:4180/students/ shots` | Photographs a page in both themes, on desktop and phone. |
 
-On 8 December 2026: the main content of every page tested appeared within 1.5 seconds on a phone over 4G, nothing on the page moved while loading, and 21 of 22 runs of the walk on a laptop with built-in graphics had no frame over 18 ms (16.7 ms is 60 frames a second). The walk was also checked in Firefox and in Safari's engine.
+On 8 December 2026: the main content of every page tested appeared within 1.5 seconds on a phone over 4G, nothing on the page moved while loading, and 21 of 22 runs of the walk on a laptop with built-in graphics had no frame over 18 ms (16.7 ms is 60 frames a second). In six runs over the rest of the home page, with its sliding pictures and colours, three had no late frame and three had one, out of about 1,200 each. The home page was also checked in Firefox, in Safari's engine, with reduced motion and without JavaScript, and every page on a phone and a tablet.
 
 ## The full-size pictures
 

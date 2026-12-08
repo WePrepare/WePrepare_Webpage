@@ -72,7 +72,7 @@ Every picture is ultra HD at the source, and each screen downloads only the size
 | Fifteen feature pictures and the waiting chairs, morning and night | Blender renders, 3840 × 2560 | 3840 wide |
 | App screens | Real captures at 5–6× screen resolution | 3840 wide |
 
-`tools/stills.py` writes each in widths from 960 up to its own size, never above it, and lists them in `src/assets/pictures.json`. The build refuses a picture under its minimum, a srcset that names a missing file, and light and dark versions of different sizes. In the walk, no desktop screen gets a still under 4K; phones get 2560. WebP quality is 86–92: checked at 100% against the masters, lower settings smoothed away the plaster and wood grain. The night pictures and the sheet of paper get a trace of film grain first, because compression turns their soft gradients into steps.
+`tools/stills.py` writes each in widths from 960 up to its own size, never above it, and lists them in `src/assets/pictures.json`. The build refuses a picture under its minimum, a srcset that names a missing file, and light and dark versions of different sizes. In the walk, no desktop screen gets a still under 4K; phones get 2560. WebP quality is 86–92: checked at 100% against the masters, lower settings smoothed away the plaster and wood grain. The night pictures, the sheet of paper and all the feature pictures get a trace of film grain first, because compression turns their soft gradients into steps.
 
 The morning stills are graded once: paper and name cards, which the renderer leaves grey, become a warm near-white. Nothing else in the picture changes.
 
