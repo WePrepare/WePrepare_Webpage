@@ -29,7 +29,8 @@ These matter more than any picture.
 - **Lists are hairline rows, or one box divided into cells.** Never a grid of separate cards.
 - **Very large against very small.** Light 112px against 15px. Nothing in between is loud.
 - **Air.** 140px above and below a section.
-- **Grounds change softly:** paper, a slightly darker paper, an inset dark slab for anything that plays, a full picture once.
+- **The page takes the colour of what you are looking at.** Each feature has a tone, and the whole page turns to it while that feature is in the middle of the screen. Between chapters it goes back to paper, so the colour stays an event.
+- **Three ways to lay out pictures, never two the same in a row:** pictures that slide over one another beside their words (before an interview), a wall of six (the rounds), and pictures that run off the edge of the screen, left then right (afterwards).
 
 ## Type
 
@@ -56,7 +57,9 @@ These matter more than any picture.
 | `--accent` | `#1f5c49` | `#a3d3b8` | Small labels and hover, nothing large |
 | `--said` | `#cdeed5` | `#1d4a39` | Behind a student's own words, and nowhere else |
 
-The green lives in the room's walls. The page doesn't need to repeat it.
+The green lives in the room's walls.
+
+**Tones.** Sixteen colours, each with a pale morning and a deep night version, are listed at “the page changes colour” in `site.css`. A feature names one in `data/features.mjs`, and it is a lighter or darker version of the ground in that feature's picture. Every page also opens on one. The text colours on tones are darker than on paper: the lowest contrast in either theme is 5.7 to 1.
 
 ## Pictures
 
@@ -66,6 +69,7 @@ Every picture is ultra HD at the source, and each screen downloads only the size
 |---|---|---|
 | The room from the door, the opening view | Blender render, 7680 × 4320 | 7680 wide |
 | Five more viewpoints on the walk, and the panel's side | Blender renders, 5120 × 2880 | 5120 wide |
+| Fifteen feature pictures and the waiting chairs, morning and night | Blender renders, 3840 × 2560 | 3840 wide |
 | App screens | Real captures at 5–6× screen resolution | 3840 wide |
 
 `tools/stills.py` writes each in widths from 960 up to its own size, never above it, and lists them in `src/assets/pictures.json`. The build refuses a picture under its minimum, a srcset that names a missing file, and light and dark versions of different sizes. In the walk, no desktop screen gets a still under 4K; phones get 2560. WebP quality is 86–92: checked at 100% against the masters, lower settings smoothed away the plaster and wood grain. The night pictures and the sheet of paper get a trace of film grain first, because compression turns their soft gradients into steps.
@@ -74,6 +78,15 @@ The morning stills are graded once: paper and name cards, which the renderer lea
 
 The four clips are the exception: real screen recordings at 1440 × 900. Making them 4K means recording new sessions; enlarging them would only blur them.
 
+### The feature pictures
+
+One still life for each thing WePrepare does: one idea, one group of objects, one colour, and words you can read in it. “How did you measure this?” beside a resume line says more than an icon of a resume. Only one is abstract, the pegs for the communication coach, and it has labels.
+
+- **What is written in them is true or plainly an example.** The resume line, the map's stops, the notes and the report come from the sample student's account in the app. The code and the job advert were written for the picture. No company or college is named.
+- **Morning sun comes through a window and night is a lamp,** as in the room, so they belong to the same place.
+- **They are made of real things:** a brass compass, a school chair, an old laptop. All are public domain, from Poly Haven.
+- `tools/feature_assets.py` fetches them, `tools/feature_prints.py` makes everything printed or written, `tools/feature_scenes.py` builds and renders. Each renders in about six minutes.
+
 ## Motion
 
 Calm and exact; nothing bounces. Only transforms, opacity and canvas drawing move, so the graphics card does the work.
@@ -81,6 +94,9 @@ Calm and exact; nothing bounces. Only transforms, opacity and canvas drawing mov
 - **Scrolling** is smoothed with Lenis on wheels and trackpads. Touch keeps its own.
 - **The walk is a real camera move, not a zoom.** Six stills were taken on the way from the door to the paper. Each is laid over the shape of the room as that viewpoint sees it, and one camera travels along the path, so near things pass faster than far ones. Between two viewpoints both are drawn, and each is used where it knows best. Your chair is a separate picture, taken from four points because you pass so close to it, with the room complete behind it. It is drawn with WebGL 2 in `src/assets/walk.js`, where the method is explained.
 - **Why not a video:** the first walk was 61 frames at 1440 × 810, soft on a good screen and stepped when you scrolled slowly. Enough 4K frames would be about 20 MB for each theme. The stills and shapes are 3 to 4 MB for a theme on a laptop and about half that on a phone, stay sharp, and have every position in between. The first screen needs only the first still.
+- **The page's colour** changes by laying a full-screen sheet of the new colour over the old one and fading it in. Animating the body's background instead would repaint every word on the screen.
+- **The sliding pictures** are only `position: sticky`. Where the browser can tie an animation to the scroll, the picture underneath also steps back a little, and others drift inside their frames. These are transforms, run without the page's script.
+- **A picture you click** grows into the top of the page it opens, in browsers that can do that between pages.
 - **Lines** arrive and leave on their own clock (opacity and a short rise), so a fast scroll never leaves one half-drawn.
 - **Clips** show our own play button. The browser's control bar covers the picture, and takes over once the clip plays.
 - **Switching theme** first fetches and decodes the other theme's pictures on screen, then cross-fades.

@@ -1,15 +1,19 @@
-import { qa, steps, table, list, link, said, figure, tryButton } from "../components.mjs";
+import { qa, steps, table, list, link, said, figure, tryButton, shot } from "../components.mjs";
+import { feature } from "../../data/features.mjs";
 import { story } from "../../data/story.mjs";
 
 export default {
   path: "/how-answers-are-judged/",
+  tone: "forest",
+  pictures: [feature("notes")],
   title: "How WePrepare judges your interview answers",
   ogTitle: "How your answers are judged",
   description: "What a WePrepare note judges, who does the judging, why every point quotes your words, why there is no interview score yet, and what it can't judge.",
   section: "How answers are judged",
   crumbs: [["/", "Home"], ["/how-answers-are-judged/", "How answers are judged"]],
-  body: (ctx) => `<div class="page-head"><div class="wrap"><h1>How your answers are judged</h1>
+  body: (ctx) => `<div class="page-head toned"><div class="wrap"><h1>How your answers are judged</h1>
 <p class="lead">“Be more confident” isn’t something you can practise. A note is only useful if it points at a sentence you said and tells you what to say instead.</p></div></div>
+<div class="outer head-shot">${shot(feature("notes"), "(max-width: 84rem) 100vw, 84rem", 'fetchpriority="high"').replaceAll('loading="lazy" ', "")}</div>
 <div class="wrap qas">
 ${qa(ctx, "What is an answer judged on?", "Three things: whether it is correct, how deep it goes, and how clearly it is said. Each is checked against a short list of what a strong answer to that question covers.",
   table(["Checked", "What it means"], [

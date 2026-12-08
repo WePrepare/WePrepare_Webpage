@@ -8,6 +8,7 @@ const chapter = (ctx, n, question, answer, key, more, next) => {
 
 export default {
   path: "/demo/",
+  tone: "plum",
   title: "See WePrepare work: four short recordings",
   ogTitle: "Four moments from real sessions",
   section: "See it work",

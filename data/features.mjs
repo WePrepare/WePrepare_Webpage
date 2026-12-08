@@ -88,11 +88,12 @@ export const features = [
 
   // ---------------------------------------------------------------- afterwards
   {
-    id: "notes", about: "the notes", group: "after", name: "Notes", href: "/how-answers-are-judged/", pic: { dir: "app", name: "note" }, tone: "green",
+    id: "notes", about: "the notes", group: "after", name: "Notes", href: "/how-answers-are-judged/", pic: "notes", tone: "forest",
     promise: "The sentence to fix, in your own words",
     line: "For every question: what held, what was missing, the words you used, and the fix.",
+    proof: "Every quote is checked against what you said, character for character.",
     does: "Writes notes on every answer, quoting you", gets: "What held, what was missing, your words, and the fix", not: "It gives an interview no score",
-    alt: "Notes on one question. Under what was missing or incorrect: claimed that the second key overwrites the first. You said, the second one just overwrites the first one. Then the fix.",
+    alt: "A page of notes on green linen, with a highlighter on it. Under “You said”, the student’s own sentence is marked in green: “the second one just overwrites the first one”. Below it is the fix.",
   },
   {
     id: "communication-coach", about: "the coach", group: "after", name: "Communication coach", href: "/features/communication-coach/", pic: "coach", tone: "coral",

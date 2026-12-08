@@ -106,7 +106,7 @@ def flat(m,s=6): return mesh("ground",[(-s,-s,0),(s,-s,0),(s,s,0),(-s,s,0)],[(0,
 def rod(x,y,r,h,m,z=0,seg=40):
     """An upright peg with a rounded top."""
     n=8; prof=[(r,0),(r,max(0,h-r))]+[(r*math.cos(t),max(0,h-r)+r*math.sin(t)) for t in [i/n*math.pi/2 for i in range(1,n+1)]]; v=[(x+q*math.cos(2*math.pi*k/seg),y+q*math.sin(2*math.pi*k/seg),z+w) for q,w in prof for k in range(seg)]
-    return mesh("rod",v,[(i*seg+k,i*seg+(k+1)%seg,(i+1)*seg+(k+1)%seg,(i+1)*seg+k) for i in range(len(prof)-1) for k in range(seg)],m,None,True)
+    return mesh("rod",v,[(i*seg+k,i*seg+(k+1)%seg,(i+1)*seg+(k+1)%seg,(i+1)*seg+k) for i in range(len(prof)-1) for k in range(seg)]+[tuple(reversed(range(seg)))],m,None,True)
 def wire(pts,r,m,sag=0):
     cu=bpy.data.curves.new("wire","CURVE"); cu.dimensions="3D"; cu.bevel_depth=r; cu.bevel_resolution=4; s=cu.splines.new("POLY"); P=[]
     for p,q in zip(pts[:-1],pts[1:]):
@@ -226,6 +226,12 @@ def mentor(night):
     for x,y,r in((-.31,.13,200),(.33,.12,-30)): T(("saucer_circular_03",),(x,y,z)); T(("cup_small_02",),(x,y,z+.008),r); tea((x,y,z+.056),.039)
     put(load("office_notepads","a4_stack"),(.0,-.16,z),-5,(.96,.97,1)); sheet("steps",.20,.283,(.0,-.16,z+.0108),-5,lift=.004,seed=5); put(load(ST,"pen_fancy"),(.165,-.17,z),74)
     light(night,(0,.35,.5),1.9,(-.95,-.35,.72),win=(1.05,.80,3,3),dist=1.3,lampat=(-.16,.62,.60),warm=1.2,cone=100,fill=1.5); camera((.04,-1.02,1.17),(.0,.21,.50),38,4.5,(0,-.15,z),expo=.25 if not night else .6,back=1.02)
+def notes(night):
+    """The sentence to fix, marked in the notes."""
+    flat(cloth("rough_linen","#2f6b54",.5)); sheet("notes",.297,.21,(-.012,.004,.0035),-4,lift=.010,seed=12); sheet("answers",.21,.297,(.05,.02,.0008),84,lift=.003,seed=5,m=mat("blank","#f3efe4",.85)); pen=mat("hl","#8fe3ad",.32,coat=.5); grey=mat("hlg","#20302a",.4,coat=.3); tip=mat("hlt","#c9f5d6",.6)
+    P=[rod(0,0,.0078,.098,pen),rod(0,0,.0084,.004,grey,.090),rod(0,0,.0066,.014,grey,-.011),rod(0,0,.0030,.012,tip,-.0195)]; bpy.context.view_layer.update(); M=Matrix.Translation((.112,-.060,.0125))@Matrix.Rotation(math.radians(24),4,"Z")@Matrix.Rotation(math.radians(90),4,"Y")@Matrix.Translation((0,0,-.04))
+    for o in P: o.matrix_world=M@o.matrix_world
+    light(night,(0,0,0),.95,(-.8,.55,.95),win=(.44,.40,2,2),dist=.9); camera((.0,-.235,.365),(.004,-.004,0),50,8,expo=-.1 if not night else .0,back=1.15)
 def memory(night):
     """What it remembers: each idea on a card with what you said, and string between the ones that belong together."""
     flat(cloth("wool_boucle","#8a6233",.35,bump=.7)); cards=[("p_arrays",-.178,.106,-3),("p_hash",.0,.112,2),("p_index",.180,.104,-2),("p_lists",-.182,.0,3),("p_collision",.004,-.002,-2),("p_cache",.184,-.004,3),("p_trees",-.174,-.108,-2),("p_load",.002,-.114,3),("p_bigo",.178,-.112,-3)]; red=mat("pinr","#b3261e",.25,coat=.6); grn=mat("ping","#1f5c4a",.25,coat=.6); pale=mat("pinw","#e8dfcb",.3,coat=.5); steel=mat("steel",(.6,.6,.6),.25,1); P={}
@@ -251,7 +257,7 @@ def waiting(night):
     light(night,(0,.8,.9),3.6,(-.9,-1.0,.72),win=(.80,.56,3,2),dist=1.0,lampat=(.30,-.62,.46),warm=1.35,cone=100,aim=(.5,.3,0)); camera((.0,-4.55,1.28),(.0,1,1.0),40,0,expo=-.05 if not night else .5,back=1.04)
 def tea(p,r):
     bpy.ops.mesh.primitive_cylinder_add(vertices=64,radius=r,depth=.001,location=p); bpy.context.object.data.materials.append(mat("tea","#8a4a17",.04,coat=1))
-SCENES={f.__name__:f for f in (goal,resume,posting,code,stories,discussion,viva,coding,aptitude,coach,mentor,memory,report,waiting)}
+SCENES={f.__name__:f for f in (goal,resume,posting,code,stories,discussion,viva,coding,aptitude,notes,coach,mentor,memory,report,waiting)}
 
 # ------------------------------------------------------------------ render
 import numpy as np

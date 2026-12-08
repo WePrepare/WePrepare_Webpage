@@ -536,10 +536,11 @@ html.lenis, html.lenis body { height: auto; }
 
 /* every feature on one page, each in the same form */
 .fgroup { padding-block: var(--gap) 0; }
-.fgroup:last-of-type { padding-bottom: var(--gap); }
+.fgroup + .ftable-sec { margin-top: var(--gap); }
 .fcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(3.5rem, 6vw, 6rem) clamp(1.5rem, 3.4vw, 3.5rem); margin-top: clamp(2.5rem, 4.5vw, 4rem); }
 .fcard { display: grid; align-content: start; gap: 1.6rem; scroll-margin-top: 7rem; }
 .fcard .shot { aspect-ratio: 3 / 2; width: 100%; }
+@media (min-width: 56.01rem) { .fcard:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; } }
 .fcard h3 { font-size: clamp(1.6rem, 2.3vw, 2.1rem); }
 .fcard dl { width: 100%; border-top: 1px solid var(--line); font-size: .9375rem; }
 .fcard dl div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--line); }
@@ -550,12 +551,12 @@ html.lenis, html.lenis body { height: auto; }
 .ftable tbody th a { font-weight: 500; }
 
 /* a page about one thing opens on its colour, with the picture across the edge of it */
-.page-head.toned { background: var(--tone); padding-bottom: clamp(11rem, 24vw, 22rem); }
-.toned + .head-shot { margin-top: clamp(-18rem, -20vw, -8rem); }
+body[data-tone] .page-head { background: var(--tone); margin-bottom: clamp(1rem, 3vw, 2.5rem); --ink-2: light-dark(#454d49, #b4beb8); --accent: light-dark(#1b4a3b, #b3dcc5); --line: light-dark(rgb(23 28 26 / .2), rgb(236 238 232 / .2)); }
+.page-head.toned { padding-bottom: clamp(11rem, 24vw, 22rem); }
+.toned + .head-shot { margin-top: calc(clamp(-18rem, -20vw, -8rem) - clamp(1rem, 3vw, 2.5rem)); }
 .head-shot { margin-bottom: clamp(2.5rem, 5vw, 4.5rem); }
 .head-shot .shot { aspect-ratio: 2 / 1; width: 100%; border-radius: 28px; }
 body[data-tone] { --ink-2: light-dark(#5a625d, #9da8a2); --line: light-dark(#d8d6cb, #26302d); --accent: light-dark(#1f5c49, #a3d3b8); }
-.toned { --ink-2: light-dark(#454d49, #b4beb8); --accent: light-dark(#1b4a3b, #b3dcc5); }
 body[data-tone] .top:not([data-tone], .past) { background: var(--tone); }
 .tied { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.25rem, 2.2vw, 2.25rem); }
 .tied a { display: grid; gap: .9rem; text-decoration: none; font-size: 1.0625rem; }

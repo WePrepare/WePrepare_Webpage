@@ -3,6 +3,7 @@ import { qa, link, list } from "../components.mjs";
 
 export default {
   path: "/about/",
+  tone: "terracotta",
   title: "Who builds WePrepare, and why",
   section: "Who we are",
   description: "WePrepare is built by three co-founders. Why we made a practice interview panel, what WePrepare is and isn't, and how far along it is.",

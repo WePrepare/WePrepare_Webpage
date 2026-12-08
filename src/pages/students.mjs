@@ -1,16 +1,18 @@
-import { qa, steps, list, table, link, said, clip, tryButton, figure, screen, still } from "../components.mjs";
+import { qa, steps, list, table, link, said, clip, tryButton, figure, screen, shot, featureTable } from "../components.mjs";
+import { feature, features, inGroup } from "../../data/features.mjs";
 import { story } from "../../data/story.mjs";
 
 export default {
   path: "/students/",
+  tone: "green",
   title: "Interview practice for students facing campus placements",
   ogTitle: "Your first panel shouldn’t be on the day it counts",
   section: "For students",
   description: "Practise with an AI interview panel before your placement drive. What a session is like, what the notes say, what you need, and who sees your answers.",
   crumbs: [["/", "Home"], ["/students/", "For students"]],
-  body: (ctx) => `<div class="page-head"><div class="wrap"><h1>Your first panel shouldn’t be on the day it counts</h1>
+  body: (ctx) => `<div class="page-head toned"><div class="wrap"><h1>Your first panel shouldn’t be on the day it counts</h1>
 <p class="lead">You’ve read the notes and solved the problems. Then three people look at you, one asks why, and the answer you knew comes out in pieces. That part needs practice too.</p>${tryButton()}</div></div>
-<div class="outer head-pic">${still("seat", "The view from the student’s chair: three empty leather chairs across a table, with a name card in front of the middle one.", 'fetchpriority="high"', "(max-width: 84rem) 100vw, 84rem")}</div>
+<div class="outer head-shot">${shot(feature("technical-interview"), "(max-width: 84rem) 100vw, 84rem", 'fetchpriority="high"').replaceAll('loading="lazy" ', "")}</div>
 <div class="wrap qas">
 ${qa(ctx, "What happens in a session?", "You pick what to practise, see a plan, and talk to up to three AI interviewers for 15, 30 or 45 minutes. Then you get notes on every answer.",
   steps([
@@ -24,6 +26,9 @@ ${qa(ctx, "What do the notes say?", "For each question: what you got right, what
   `<p>In one session the sample student said ${said(story.noteQuote)}. This is the note he got back.</p>`)}
 <section class="band band-note">${screen("note", "Part of a real set of notes. The last quote shows the speech service mishearing him, which happens.")}</section>
 <section class="band">${clip(ctx, "mentor")}</section>
+${qa(ctx, "What else is there besides the interview?", "Ways to aim it at your own goal beforehand, and ways to see what to fix afterwards. The rounds themselves are on their own page.",
+  `${featureTable([...inGroup("before"), ...inGroup("after")])}<p>${link("/features/", `All ${features.length} features, with pictures`)}</p>`)}
+<section class="band"><div class="tied">${["roadmap", "resume", "github-projects", "communication-coach", "mentor", "reports"].map((id) => `<a href="${feature(id).href}">${shot(feature(id), "(max-width: 40rem) 92vw, 24rem")}<span>${feature(id).name}</span></a>`).join("")}</div></section>
 ${qa(ctx, "Where should I start?", "Start from what’s coming next for you. One short session on the right thing beats an evening of reading.",
   table(["What’s coming", "Start with", "Then"], [
     ["A drive in a few days", "A 30-minute interview from the company’s job description", "Redo the two weakest questions the next day"],

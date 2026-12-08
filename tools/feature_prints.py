@@ -221,6 +221,15 @@ def answers():
     return W, H, f"""<style>body{{background:#fdfaf3;color:#7c382d;padding:56px 60px}}</style><div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:4px solid #b4574a;padding-bottom:18px;margin-bottom:24px"><p style="font-size:54px;font-weight:700;letter-spacing:-.02em;line-height:1">Answer sheet</p><p style="font-size:26px">Quantitative · 20 minutes</p></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">{cols}</div>"""
 
 
+# ---------------------------------------------------------------- the notes: a real one (data/story.mjs), with the sentence it is about marked
+def notes():
+    W, H = 1188, 840
+    return W, H, """<style>body{background:#fdfbf4;padding:64px 76px;font-size:31px;line-height:1.36} h1{font:650 30px/1 Albert;letter-spacing:.02em;color:#1f5c49;padding-bottom:20px;border-bottom:3px solid #1c2421} .q{font-size:29px;color:#4b5652;margin:24px 0 30px} h2{font:650 27px/1 Albert;color:#b3261e;margin-bottom:14px} mark{display:inline-block;line-height:1.02;margin-bottom:.1em} .s{font:italic 500 80px/1.14 News;letter-spacing:-.02em;margin:6px 0 34px} mark{background:linear-gradient(101deg,rgba(140,232,170,.2) 1%,rgba(140,232,170,.95) 3%,rgba(150,236,178,.85) 60%,rgba(140,232,170,.95) 97%,rgba(140,232,170,.2));padding:.02em .16em;margin-left:-.12em;-webkit-box-decoration-break:clone;color:inherit}</style>
+<h1>Notes on question 3</h1><p class="q">Two keys hash to the same bucket. How can a hash map handle that, and what does it cost?</p>
+<h2>You said</h2><p class="s"><mark>“the second one just</mark><br><mark>overwrites the first one”</mark></p>
+<h2 style="color:#1f5c49">The fix</h2><p style="font-size:36px;line-height:1.34">A hash map never overwrites on a collision. It keeps both: in a list at that bucket, or by finding another slot.</p>"""
+
+
 # ---------------------------------------------------------------- the mentor's three steps
 def steps():
     W, H = 560, 792
@@ -251,7 +260,7 @@ PRINTS = {
     "aloud": (note("Think<br>aloud", -3, 76), 4), "card1": (card("The night the server fell", ["Two hours before the demo.", "I rolled back, then told everyone."], tick % "what did YOU do?"), 6), "card2": (card("The quiet teammate", ["I asked to meet, not to complain.", "We divided the work again."]), 6),
     "card3": (card("The deadline I missed", ["I said yes to three things.", "What I do now: ask which is first."]), 6), "card4": (card("Why this job", ["I like finding out why it’s slow."]), 6), "card5": (card("The time I was wrong", ["About the database. Out loud."]), 6),
     "topic": (topic, 4), "you": (name("You", True), 4), "bhavana": (name("Bhavana"), 4), "dev": (name("Dev"), 4), "farhan": (name("Farhan"), 4), "arjun": (name("Arjun"), 4),
-    "board": (board, 2.6), "laptop": (laptop, 2.6), "answers": (answers, 4.4), "steps": (steps, 5), "notice": (notice, 3), "pause": (flag("2.1 s pause", True), 5), "um": (flag("um", False), 5), "start": (flag("the answer", False), 5),
+    "board": (board, 2.6), "laptop": (laptop, 2.6), "answers": (answers, 4.4), "notes": (notes, 4.2), "steps": (steps, 5), "notice": (notice, 3), "pause": (flag("2.1 s pause", True), 5), "um": (flag("um", False), 5), "start": (flag("the answer", False), 5),
     "p_collision": (pin("Hash collisions", "“the second one just overwrites the first one”", "weak"), 4), "p_hash": (pin("Hash maps", "“a key goes in, a bucket number comes out”", "ok"), 4), "p_arrays": (pin("Arrays", "“the index is just an offset”", "ok"), 4),
     "p_lists": (pin("Linked lists", "“each node knows the next one”", "ok"), 4), "p_trees": (pin("Balanced trees", "", "new"), 4), "p_load": (pin("Load factor", "", "new"), 4), "p_index": (pin("Database indexes", "“it’s a sorted copy of the column”", "ok"), 4), "p_cache": (pin("Caching", "“until the menu changes”", "weak"), 4), "p_bigo": (pin("Big O", "“how it grows, not how long it takes”", "ok"), 4),
 }

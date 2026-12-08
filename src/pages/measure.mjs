@@ -3,6 +3,7 @@ import { longDate, qa, link } from "../components.mjs";
 
 export default {
   path: "/how-we-measure/",
+  tone: "sage",
   title: "How we measure: every number on this site",
   section: "How we measure",
   description: "Where each number on the WePrepare site comes from, how we counted it, when, and what it doesn't prove. No student outside our team is in them yet.",

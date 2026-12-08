@@ -44,7 +44,7 @@ if (lamp) {
 }
 
 // ---- the header is clear over the room, paper everywhere else ----
-const top_ = $("[data-top]"), walk = $("[data-walk]"), colour = $(".page-head.toned");
+const top_ = $("[data-top]"), walk = $("[data-walk]"), colour = $("body[data-tone] .page-head");
 let over = null;
 const header = () => {
   const room = walk && (walk.classList.contains("live") ? walk : $(".walk-room", walk));      // without the walk, only the picture is dark
@@ -64,7 +64,7 @@ if (walk && window.startWalk && !calm.matches && !navigator.connection?.saveData
 const toned = $$("main [data-tone]");
 if (toned.length && "IntersectionObserver" in window) {
   const inMiddle = new Set();
-  let now = "paper";
+  let now = "paper", from = null;
   const turn = (t) => {
     if (t === now) return;
     now = t;
@@ -78,7 +78,10 @@ if (toned.length && "IntersectionObserver" in window) {
   };
   const watch = new IntersectionObserver((es) => {
     es.forEach((e) => (e.isIntersecting ? inMiddle.add(e.target) : inMiddle.delete(e.target)));
-    turn([...inMiddle].at(-1)?.dataset.tone ?? "paper");
+    const next = [...inMiddle].at(-1) ?? null;
+    if (next && from && next.contains(from)) return;                           // in the gap between two rows of one section: keep the last row's colour
+    from = next;
+    turn(next?.dataset.tone ?? "paper");
   }, { rootMargin: "-52% 0px -47% 0px" });
   toned.forEach((el) => watch.observe(el));
 }

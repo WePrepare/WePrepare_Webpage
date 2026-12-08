@@ -2,6 +2,7 @@ import { qa, table, list, link } from "../components.mjs";
 
 export default {
   path: "/your-data/",
+  tone: "slate",
   title: "Where your data goes when you practise",
   section: "Your data",
   description: "What WePrepare stores, which outside services receive your voice and answers, who can see them, and what our delete button doesn't cover yet.",

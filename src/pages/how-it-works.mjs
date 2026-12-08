@@ -1,15 +1,18 @@
-import { qa, steps, table, list, link, said, figure, tryButton, pillars } from "../components.mjs";
+import { qa, steps, table, list, link, said, figure, tryButton, pillars, shot } from "../components.mjs";
+import { feature } from "../../data/features.mjs";
 import { story } from "../../data/story.mjs";
 
 export default {
   path: "/how-it-works/",
+  tone: "green",
   title: "How the WePrepare interview panel works",
   ogTitle: "How the panel works",
   description: "How a WePrepare mock interview is planned, who sits on the panel, how it decides the next question, and how a missed question comes back later.",
   section: "How the panel works",
   crumbs: [["/", "Home"], ["/how-it-works/", "How the panel works"]],
-  body: (ctx) => `<div class="page-head"><div class="wrap"><h1>How the panel works</h1>
+  body: (ctx) => `<div class="page-head toned"><div class="wrap"><h1>How the panel works</h1>
 <p class="lead">You’ve answered a question. What the interviewer does next decides whether that was practice or just a quiz. This page is about that part.</p></div></div>
+<div class="outer head-shot">${shot(feature("technical-interview"), "(max-width: 84rem) 100vw, 84rem", 'fetchpriority="high"').replaceAll('loading="lazy" ', "")}</div>
 <div class="wrap pillars-wrap"><h2>What you get from it</h2>${pillars()}</div>
 <div class="wrap qas">
 ${qa(ctx, "How is a session planned?", "Before the first question, WePrepare splits your time into parts, gives each part to one interviewer, and shows you the plan. You can remove a part before you start.",

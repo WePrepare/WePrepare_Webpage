@@ -140,7 +140,7 @@ const pages = {
       qa(ctx, "How can I do this without WePrepare?", "Record one answer on your phone. Count the seconds before you reach the answer, then record it again and start with that sentence.",
         "<p>Change one thing at a time. Trying to fix your pace, your ums and your structure in one go fixes none of them.</p>"),
       qa(ctx, "What can’t it do?", "It works from your words and their timing, so it can’t hear nervousness, warmth or how you come across in a room.",
-        `<p>It has nothing to show for typed answers. ${link("/your-data/", "What happens to your voice")}</p>`),
+        `<p>The speech recognition misses about one “um” in three, so the count is a little low. Typed answers have nothing to show. ${link("/your-data/", "What happens to your voice")}</p>`),
     ],
   },
   "mentor": {
@@ -212,7 +212,7 @@ const pages = {
   },
 };
 
-const near = (f) => [...inGroup(f.group), ...features].filter((o) => o !== f && o.pic !== undefined && !o.pic.dir).filter((o, i, a) => a.indexOf(o) === i).slice(0, 3);
+const near = (f) => [...inGroup(f.group), ...features].filter((o) => o !== f && !o.pic.dir).filter((o, i, a) => a.indexOf(o) === i).slice(0, 3);
 export const tied = (f) => `<section class="tied-sec"><div class="wrap"><h2>${f.group === "rounds" ? "Other rounds and features" : "What goes with it"}</h2><div class="tied">${near(f).map((o) => `<a href="${o.href}">${shot({ ...o, alt: o.alt }, "(max-width: 40rem) 92vw, 24rem")}<span>${o.name}</span></a>`).join("")}</div></div></section>`;
 
 const one = ([id, p]) => {
@@ -242,7 +242,7 @@ const hub = {
   body: (ctx) => `<div class="page-head"><div class="wrap"><h1>Fifteen ways to get ready for one day</h1>
 <p class="lead">Before an interview, in it, and after it. Each one says what you get and what it can’t do.</p>
 <nav class="toc" aria-label="Features">${features.map((f) => `<a href="#${f.id}">${f.name}</a>`).join("")}</nav></div></div>
-${Object.entries(groups).map(([g, t]) => `<section class="fgroup" data-tone="${inGroup(g)[g === "after" ? 1 : 0].tone}"><div class="outer"><div class="chap-head"><p class="eyebrow">${t.label}</p><h2>${t.title}</h2></div><div class="fcards">${inGroup(g).map(card).join("")}</div></div></section>`).join("\n")}
+${Object.entries(groups).map(([g, t]) => `<section class="fgroup" data-tone="${inGroup(g)[0].tone}"><div class="outer"><div class="chap-head"><p class="eyebrow">${t.label}</p><h2>${t.title}</h2></div><div class="fcards">${inGroup(g).map(card).join("")}</div></div></section>`).join("\n")}
 <section class="ftable-sec"><div class="outer"><h2>All of it in one table</h2>${featureTable()}</div></section>
 <div class="wrap qas">
 ${qa(ctx, "Where should I start?", "With whatever you’ll be asked about first. If a drive is close, start from its job description. If you have months, start from a goal.",

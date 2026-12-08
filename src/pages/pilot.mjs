@@ -2,6 +2,7 @@ import { qa, steps, table, list, link } from "../components.mjs";
 
 export default {
   path: "/colleges/pilot/",
+  tone: "powder",
   title: "How a WePrepare pilot works for a placement cell",
   ogTitle: "How a pilot works",
   description: "How a placement cell pilots WePrepare: which colleges it suits, how six weeks run, how results are judged, what it needs from you, and how it ends.",

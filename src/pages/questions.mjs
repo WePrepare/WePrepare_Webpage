@@ -20,6 +20,13 @@ const groups = (ctx) => [
     ["Can I pause, repeat or skip?", "Yes. You can ask for a question again, skip it and get a different one, or pause a set number of times per interview."],
     ["Which rounds can I practise?", "Technical and HR interviews, group discussions, coding and aptitude. Course vivas work when your college’s courses have been loaded.", `<p>${link("/rounds/", "Every round, and which to practise first")}</p>`],
   ]],
+  ["Before and after the interview", [
+    ["Can it make a plan for the job I want?", `Yes. Pick one of ${figure("roles")} roles, a date and your hours. You get the topics in order, with dates that follow your own pace, and interviews aimed at the goal.`, `<p>${link("/features/roadmap/", "How the roadmap works")}</p>`],
+    ["Will it check my resume?", "It lists the claims you may have to defend, which one to fix first, and the questions each invites. It gives no ATS score, because nobody outside a company can know one.", `<p>${link("/features/resume/", "What it does with your resume")}</p>`],
+    ["Can it ask about my GitHub project?", "Yes. It finds up to twelve decisions in your code and asks about each at its line. It never runs the code and gives no verdict on it.", `<p>${link("/features/github-projects/", "What it looks for")}</p>`],
+    ["Does it help with ums and long pauses?", "Yes, once you’ve given three spoken answers. The coach counts fillers, long pauses and pace, then gives you short drills for one habit. Accent is never counted.", `<p>${link("/features/communication-coach/", "How the coach works")}</p>`],
+    ["Will I know whether I’m getting better?", "Every second week you get a short report with what you earned, one hard truth and the next step. Every number in it can be traced to your own sessions.", `<p>${link("/features/reports/", "What is in the report")}</p>`],
+  ]],
   ["Notes and scores", [
     ["What do the notes say?", "For each question: what you got right, what was missing or wrong, the words you used, and how to fix it."],
     ["Will I get a score?", "Not for an interview. Scores stay hidden until we have checked them against human raters. The coding round does show a mark, because tests either pass or fail."],
@@ -54,6 +61,7 @@ const groups = (ctx) => [
 
 export default {
   path: "/questions/",
+  tone: "blue",
   title: "Questions about WePrepare, answered plainly",
   ogTitle: "The answers, plainly",
   description: "What students and placement officers ask about WePrepare: getting started, the interview, notes and scores, your data, and running it for a college.",

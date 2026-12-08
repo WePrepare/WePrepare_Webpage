@@ -52,7 +52,7 @@ export default {
   <div class="stack" style="--n:${inGroup("before").length}">${inGroup("before").map((f, i) => `<article class="st" style="--i:${i + 1}">${words(f)}<div class="st-pic" data-tint="${f.tone}">${shot(f, "(max-width: 56rem) 92vw, 60vw")}</div></article>`).join("")}</div>
 </div></section>
 
-<section class="chap rounds-chap"><div class="outer">
+<section class="chap rounds-chap" data-tone="green"><div class="outer">
   ${chapter("rounds", "Six rounds, the way a placement drive runs them. You speak or type, and somebody answers.")}
   <ul class="wall">${inGroup("rounds").map((f) => `<li data-tone="${f.tone}"><a href="${f.href}">${shot(f, "(max-width: 56rem) 92vw, 50vw")}<h3>${f.name}</h3><p>${f.line}</p></a></li>`).join("")}</ul>
 </div></section>
@@ -78,7 +78,7 @@ export default {
 </div></div></section>
 
 <section class="after" aria-label="${groups.after.label}">
-${inGroup("after").filter((f) => f.id !== "notes").map((f) => `<article class="aft" data-tone="${f.tone}"><div class="aft-pic">${shot(f, "(max-width: 56rem) 100vw, 62vw")}</div>${words(f)}</article>`).join("\n")}
+${inGroup("after").map((f) => `<article class="aft" data-tone="${f.tone}"><div class="aft-pic">${shot(f, "(max-width: 56rem) 100vw, 62vw")}</div>${words(f)}</article>`).join("\n")}
 <p class="outer all-link">${link("/features/", `All ${features.length} features, with what each one doesn’t do`)}</p>
 </section>
 
