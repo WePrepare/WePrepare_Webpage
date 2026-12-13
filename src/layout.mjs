@@ -68,7 +68,7 @@ ${tryButton("btn-small")}
 </div></header>
 <main id="main">
 ${body}
-${bare ? "" : `<div class="inner signed"><p>Written by ${author ? `${author.name}, ${author.title.toLowerCase()} of ${site.name}` : `the ${site.name} team`}. First published <time datetime="${dates.published}">${longDate(dates.published)}</time>. Last changed <time datetime="${dates.modified}">${longDate(dates.modified)}</time>. <a href="/contact/">Tell us if something here is wrong</a>.</p></div>`}
+${bare && page.path !== "/" ? "" : `<div class="inner signed"><p>Written by ${author ? `${author.name}, ${author.title.toLowerCase()} of ${site.name}` : `the ${site.name} team`}. First published <time datetime="${dates.published}">${longDate(dates.published)}</time>. Last changed <time datetime="${dates.modified}">${longDate(dates.modified)}</time>. <a href="/contact/">Tell us if something here is wrong</a>.</p></div>`}
 </main>
 <footer class="foot"><div class="outer">
 <div class="foot-lead"><p class="foot-name">${wordmark}</p><p>${site.description}</p><p>The interviewers, their faces and their voices are AI-generated. Students shown are sample students.</p></div>
