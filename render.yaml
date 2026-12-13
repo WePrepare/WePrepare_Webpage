@@ -12,6 +12,11 @@ services:
     branch: main
     buildCommand: node build.mjs
     staticPublishPath: ./dist
+    envVars:
+      # The public address. Without it the build falls back to Render's own onrender.com URL
+      # and every canonical link, the sitemap, the schema and llms.txt point there.
+      - key: SITE_URL
+        value: https://weprepare.tech
     headers:
       - path: /*
         name: X-Content-Type-Options
