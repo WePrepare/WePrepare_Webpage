@@ -54,7 +54,7 @@ const stamp = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${(s % 60).
 for (const c of Object.values(clips))
   writeFileSync(join(dist, `assets/video/${c.file}.vtt`), "WEBVTT\n\n" + c.lines.map(([a, b, who, t]) => `${stamp(a)} --> ${stamp(b)}\n<v ${who}>${who}: ${t}`).join("\n\n") + "\n");
 
-const org = { "@type": "Organization", "@id": site.url + "/#org", name: site.name, url: site.url + "/", description: site.description, logo: site.url + "/assets/img/icon-180.png", sameAs: site.profiles, founder: site.founders.map((f) => ({ "@type": "Person", name: f.name, jobTitle: f.title })) };
+const org = { "@type": "Organization", "@id": site.url + "/#org", name: site.name, url: site.url + "/", description: site.description, logo: site.url + "/assets/img/icon-180.png", sameAs: site.profiles, contactPoint: { "@type": "ContactPoint", contactType: "customer support", url: site.url + "/contact/", availableLanguage: "English" }, founder: site.founders.map((f) => ({ "@type": "Person", name: f.name, jobTitle: f.title })) };
 const built = [];
 // The address of a feature's picture, morning light, at a size search engines like.
 const imageUrl = (f) => `${site.url}/assets/${f.pic.dir ?? "feature"}/${f.pic.name ?? f.pic}-light-${process.env.DRAFT_PICTURES && !f.pic.dir ? "900" : "1920"}.webp`;
@@ -100,6 +100,19 @@ writeFileSync(join(dist, "robots.txt"), site.hidden
 writeFileSync(join(dist, `${site.indexNowKey}.txt`), site.indexNowKey);
 writeFileSync(join(dist, "llms.txt"), `# ${site.name}\n\n> ${site.description}\n\n${site.positioning}\n\nWePrepare is not a hiring or screening tool for employers, not an exam test series, and not an assistant for use during a real interview. It is new: no college has used it yet. The panel speaks English only.\n\n## What it does\n\n${features.map((f) => `- [${f.name}](${site.url}${f.href}): ${text(f.line)} Limit: ${text(f.not)}.`).join("\n")}\n\n## Pages\n\n${open.map((b) => `- [${text(b.page.title)}](${site.url}${b.page.path}): ${b.page.description}`).join("\n")}\n\n## Everything in one file\n\n- [The text of every page](${site.url}/llms-full.txt)\n`);
 writeFileSync(join(dist, "llms-full.txt"), `# ${site.name}: the text of every page\n\n${site.positioning}\n\n${open.map((b) => `---\n\nAddress: ${site.url}${b.page.path}\n\n${asText(b.html)}`).join("\n\n")}\n`);
+
+// ---- AI discovery files: the same facts as llms.txt, as data and as a one-line policy ----
+const lastModified = open.map((b) => dates[b.page.path].modified).sort().at(-1);
+const seenQ = new Set();
+const allFaqs = open.flatMap((b) => b.faqs).map((f) => ({ question: text(f.question), answer: text(f.answer) })).filter((f) => !seenQ.has(f.question) && seenQ.add(f.question));
+const json = (name, data) => { mkdirSync(join(dist, "ai"), { recursive: true }); writeFileSync(join(dist, "ai", name), JSON.stringify(data, null, 2) + "\n"); };
+json("summary.json", { name: site.name, category: site.category, description: site.description, url: site.url + "/", language: "en", audience: "Students preparing for campus placements", notFor: ["Hiring or screening candidates for employers", "Exam test series", "Help during a real interview"], contact: site.url + "/contact/", fullText: site.url + "/llms-full.txt", lastModified });
+json("faq.json", { name: site.name, url: site.url + "/questions/", lastModified, faqs: allFaqs });
+json("service.json", { name: site.name, url: site.url + "/", description: site.description, services: features.map((f) => ({ name: f.name, description: text(f.line), limit: text(f.not), url: site.url + f.href })) });
+mkdirSync(join(dist, ".well-known"), { recursive: true });
+writeFileSync(join(dist, ".well-known/ai.txt"), site.hidden
+  ? "# This copy is only for people with the link. Please do not list, quote or train on it.\nUser-Agent: *\nDisallow: /\n"
+  : `# ${site.name}: what AI assistants and crawlers may do here.\n# Every public page may be read, quoted with a link, and used to answer people's questions.\n# Training use follows the team's decision of 8 December 2026, the same as robots.txt.\nUser-Agent: *\nAllow: /\n\nSummary: ${site.url}/ai/summary.json\nFAQ: ${site.url}/ai/faq.json\nServices: ${site.url}/ai/service.json\nLlms: ${site.url}/llms.txt\nSitemap: ${site.url}/sitemap.xml\n`);
 
 // ---- the site's own rules ----
 const BANNED = [[/amrita/i, "a college's name"], [/final[- ]year project/i, "“final-year project”"], [/mnemos/i, "the old name"], [/₹|\brupees?\b|\bINR\b/i, "a price"], [/\bfree\b(?! up)/i, "“free”: student pricing isn't decided"], [/\bseamless|\bunlock|\bempower|\belevate|\brevolution|\bcutting-edge|\bleverage/i, "a filler word"], [/\bguaranteed?\b(?! one)/i, "a guarantee"], [/we ?prepare/i, null]];
