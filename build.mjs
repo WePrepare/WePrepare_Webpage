@@ -54,7 +54,7 @@ const stamp = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${(s % 60).
 for (const c of Object.values(clips))
   writeFileSync(join(dist, `assets/video/${c.file}.vtt`), "WEBVTT\n\n" + c.lines.map(([a, b, who, t]) => `${stamp(a)} --> ${stamp(b)}\n<v ${who}>${who}: ${t}`).join("\n\n") + "\n");
 
-const org = { "@type": "Organization", "@id": site.url + "/#org", name: site.name, url: site.url + "/", description: site.description, logo: site.url + "/assets/img/icon-180.png", sameAs: site.profiles, contactPoint: { "@type": "ContactPoint", contactType: "customer support", url: site.url + "/contact/", availableLanguage: "English" }, founder: site.founders.map((f) => ({ "@type": "Person", name: f.name, jobTitle: f.title })) };
+const org = { "@type": "Organization", "@id": site.url + "/#org", name: site.name, url: site.url + "/", description: site.description, logo: site.url + "/assets/img/icon-180.png", sameAs: site.profiles, contactPoint: { "@type": "ContactPoint", contactType: "customer support", url: site.url + "/contact/", availableLanguage: "English" }, founder: site.founders.map((f) => ({ "@type": "Person", name: f.name, jobTitle: f.title, ...(f.linkedin ? { sameAs: [f.linkedin] } : {}) })) };
 const built = [];
 // The address of a feature's picture, morning light, at a size search engines like.
 const imageUrl = (f) => `${site.url}/assets/${f.pic.dir ?? "feature"}/${f.pic.name ?? f.pic}-light-${process.env.DRAFT_PICTURES && !f.pic.dir ? "900" : "1920"}.webp`;

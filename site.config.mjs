@@ -66,9 +66,10 @@ export const site = {
 
   founders: [
     // `bio` is one line each, used as the author credential on every page they write. Still to be written by them.
-    { name: "Ansh Bajpai", title: "Co-founder", email: "anshbajpai2005@gmail.com", bio: "" },
-    { name: "Abhinav Nair", title: "Co-founder", email: "abhinavnair2nt5@gmail.com", bio: "" },
-    { name: "GS Adithya Krishna", title: "Co-founder", bio: "" },
+    // `linkedin` is each founder's own profile. It goes on their Person in the structured data, not on the Organization.
+    { name: "Ansh Bajpai", title: "Co-founder", email: "anshbajpai2005@gmail.com", bio: "", linkedin: "https://www.linkedin.com/in/ansh-bajpai-95237232b/" },
+    { name: "Abhinav Nair", title: "Co-founder", email: "abhinavnair2nt5@gmail.com", bio: "", linkedin: "https://www.linkedin.com/in/abhinav2825/" },
+    { name: "GS Adithya Krishna", title: "Co-founder", bio: "", linkedin: "https://www.linkedin.com/in/gsadithyakrishna/" },
   ],
   profiles: ["https://github.com/WePrepare"],
   locale: "en-IN",
