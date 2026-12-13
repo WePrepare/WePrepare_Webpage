@@ -33,7 +33,7 @@ export default {
 </section>
 
 <section class="strip-cta"><div class="outer">
-  <div><h2>${site.category}</h2><p>Up to three AI interviewers follow up on what you actually said. Then the notes quote you.</p></div>
+  <div><h2>${site.category}</h2><p>Up to three of our ${figureValue("interviewers")} AI interviewers follow up on what you actually said. Then the notes quote you.</p></div>
   <p class="pills">${tryButton()}<a class="btn btn-line" href="/colleges/">For colleges</a></p>
 </div></section>
 
