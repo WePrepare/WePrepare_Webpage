@@ -21,7 +21,7 @@ export function layout(page, body, { version, jsonld, dates, bare = false }) {
     const parent = page.parent ? `<a href="${page.parent[0]}">${page.parent[1]}</a> · ` : "";
     body = body.replace("<h1", `<p class="eyebrow">${site.category} · ${parent}${page.section}</p><h1`);
   }
-  const title = page.path === "/" ? `${site.name}: ${site.category.toLowerCase()}` : `${page.title} | ${site.name}`;
+  const title = page.path === "/" ? `${site.name} | ${site.category}` : `${page.title} | ${site.name}`;
   const canonical = site.url + page.path;
   const here = (href) => (page.path === href || (href !== "/" && page.path.startsWith(href)) ? ' aria-current="page"' : "");
   const own = page.pictures?.length === 1 && typeof page.pictures[0].pic === "string" ? page.pictures[0] : null;      // a page about one thing is shared with its picture

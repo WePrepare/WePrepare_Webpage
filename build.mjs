@@ -108,7 +108,7 @@ const allFaqs = open.flatMap((b) => b.faqs).map((f) => ({ question: text(f.quest
 const json = (name, data) => { mkdirSync(join(dist, "ai"), { recursive: true }); writeFileSync(join(dist, "ai", name), JSON.stringify(data, null, 2) + "\n"); };
 json("summary.json", { name: site.name, category: site.category, description: site.description, url: site.url + "/", language: "en", audience: "Students preparing for campus placements", notFor: ["Hiring or screening candidates for employers", "Exam test series", "Help during a real interview"], contact: site.url + "/contact/", fullText: site.url + "/llms-full.txt", lastModified });
 json("faq.json", { name: site.name, url: site.url + "/questions/", lastModified, faqs: allFaqs });
-json("service.json", { name: site.name, url: site.url + "/", description: site.description, services: features.map((f) => ({ name: f.name, description: text(f.line), limit: text(f.not), url: site.url + f.href })) });
+json("service.json", { name: site.name, url: site.url + "/", description: site.description, capabilities: features.map((f) => ({ name: f.name, description: text(f.line), limit: text(f.not), url: site.url + f.href })) });
 mkdirSync(join(dist, ".well-known"), { recursive: true });
 writeFileSync(join(dist, ".well-known/ai.txt"), site.hidden
   ? "# This copy is only for people with the link. Please do not list, quote or train on it.\nUser-Agent: *\nDisallow: /\n"
