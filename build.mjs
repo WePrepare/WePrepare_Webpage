@@ -98,6 +98,15 @@ writeFileSync(join(dist, "robots.txt"), site.hidden
   ? "# This copy is only for people with the link. Crawlers may read it, which is how link previews work, but every page asks not to be listed.\nUser-agent: *\nAllow: /\n"
   : `# Every page here is public and may be read, quoted with a link, and listed.\n\n${Object.entries(CRAWLERS).map(([what, names]) => `# ${what}\n${names.map((n) => `User-agent: ${n}`).join("\n")}\nAllow: /`).join("\n\n")}\n\n# Everyone else\nUser-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
 writeFileSync(join(dist, `${site.indexNowKey}.txt`), site.indexNowKey);
+
+// ---- RSS feed: every public page, newest change first, so readers and AI tools can see what changed ----
+if (!site.hidden) {
+  const x = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  const rfc = (d) => new Date(`${d}T00:00:00Z`).toUTCString();
+  const items = [...open].sort((a, b) => dates[b.page.path].modified.localeCompare(dates[a.page.path].modified) || a.page.path.localeCompare(b.page.path));
+  writeFileSync(join(dist, "feed.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n<title>${x(site.name)}: pages and when they changed</title>\n<link>${site.url}/</link>\n<atom:link href="${site.url}/feed.xml" rel="self" type="application/rss+xml"/>\n<description>${x(site.description)}</description>\n<language>en</language>\n<lastBuildDate>${rfc(lastModifiedAll(items))}</lastBuildDate>\n${items.map((b) => `<item><title>${x(text(b.page.ogTitle ?? b.page.title))}</title><link>${site.url}${b.page.path}</link><guid isPermaLink="true">${site.url}${b.page.path}</guid><pubDate>${rfc(dates[b.page.path].modified)}</pubDate><description>${x(b.page.description)}</description></item>`).join("\n")}\n</channel>\n</rss>\n`);
+}
+function lastModifiedAll(list) { return list.map((b) => dates[b.page.path].modified).sort().at(-1); }
 writeFileSync(join(dist, "llms.txt"), `# ${site.name}\n\n> ${site.description}\n\n${site.positioning}\n\nWePrepare is not a hiring or screening tool for employers, not an exam test series, and not an assistant for use during a real interview. It is new: no college has used it yet. The panel speaks English only.\n\n## What it does\n\n${features.map((f) => `- [${f.name}](${site.url}${f.href}): ${text(f.line)} Limit: ${text(f.not)}.`).join("\n")}\n\n## Pages\n\n${open.map((b) => `- [${text(b.page.title)}](${site.url}${b.page.path}): ${b.page.description}`).join("\n")}\n\n## Everything in one file\n\n- [The text of every page](${site.url}/llms-full.txt)\n`);
 writeFileSync(join(dist, "llms-full.txt"), `# ${site.name}: the text of every page\n\n${site.positioning}\n\n${open.map((b) => `---\n\nAddress: ${site.url}${b.page.path}\n\n${asText(b.html)}`).join("\n\n")}\n`);
 
@@ -135,7 +144,7 @@ for (const { page, html, ld, faqs } of built) {
   const out = new Set();
   for (const m of html.matchAll(/href="(\/[^"?]*)/g)) {
     const [p, anchor] = m[1].split("#");
-    if (p.startsWith("/assets/")) { if (!existsSync(join(dist, p))) bad(`missing file ${p}`); continue; }
+    if (p.startsWith("/assets/") || p === "/feed.xml") { if (!existsSync(join(dist, p))) bad(`missing file ${p}`); continue; }
     if (!paths.has(p)) bad(`link to a page that doesn't exist: ${p}`);
     else if (anchor && !built.find((b) => b.page.path === p).html.includes(`id="${anchor}"`)) bad(`link to a missing part: ${m[1]}`);
     out.add(p);
