@@ -105,7 +105,7 @@ export function pictureSet(dir, name) {
 function picture(dir, name, { alt = "", sizes = "100vw", attrs = "", cls = "pic" } = {}) {
   const { widths, size } = pictureSet(dir, name);
   const def = widths.find((w) => w >= 1920) ?? widths.at(-1);
-  const one = (t) => `<img class="on-${t}" src="/assets/${dir}/${name}-${t}-${def}.webp" srcset="${widths.map((w) => `/assets/${dir}/${name}-${t}-${w}.webp ${w}w`).join(", ")}" sizes="${sizes}" width="${size[0]}" height="${size[1]}" alt="${esc(alt)}" loading="lazy" decoding="async" ${attrs}>`;
+  const one = (t) => `<img class="on-${t}" src="/assets/${dir}/${name}-${t}-${def}.webp" srcset="${widths.map((w) => `/assets/${dir}/${name}-${t}-${w}.webp ${w}w`).join(", ")}" sizes="${sizes}" width="${size[0]}" height="${size[1]}" alt="${esc(alt)}"${alt ? "" : ' role="presentation"'} loading="lazy" decoding="async" ${attrs}>`;
   return `<span class="${cls}">${one("light")}${one("dark")}</span>`;
 }
 
