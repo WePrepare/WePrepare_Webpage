@@ -61,6 +61,9 @@ if (walk && window.startWalk && !navigator.connection?.saveData) {
 }
 
 // ---- the page changes colour with what is in the middle of the screen ----
+// W8 preview, on this computer only: ?tone=now is the page as it is live, ?tone=late moves the change to 30% of the screen.
+const tonePreview = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? new URLSearchParams(location.search).get("tone") : null;
+if (tonePreview) document.documentElement.classList.add("tone-free");
 const toned = $$("main [data-tone]");
 if (toned.length && "IntersectionObserver" in window) {
   const inMiddle = new Set();
@@ -82,7 +85,7 @@ if (toned.length && "IntersectionObserver" in window) {
     if (next && from && next.contains(from)) return;                           // in the gap between two rows of one section: keep the last row's colour
     from = next;
     turn(next?.dataset.tone ?? "paper");
-  }, { rootMargin: "-52% 0px -47% 0px" });
+  }, { rootMargin: tonePreview === "late" ? "-30% 0px -69% 0px" : "-52% 0px -47% 0px" });
   toned.forEach((el) => watch.observe(el));
 }
 

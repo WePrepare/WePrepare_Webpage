@@ -481,6 +481,11 @@ html.lenis, html.lenis body { height: auto; }
 [data-tone="powder"] { --tone: light-dark(#c7dbe4, #0e2029); }
 [data-tone="paper"] { --tone: light-dark(#f5f4ef, #0c1110); }
 .tone-bg { position: fixed; inset: 0; z-index: -1; background: var(--tone); pointer-events: none; }
+/* A full-width coloured section keeps its own colour to its edges, which fade into the page's colour over 10rem, so
+   its last row never sits on the next section's colour (the review of 22 December 2026, W8). Only sections with no
+   coloured element inside: the chapters change colour feature by feature, and that stays. */
+:is(section.wait, section.sec, article.aft, section.fgroup)[data-tone]:not(:has([data-tone])) { background: linear-gradient(transparent, var(--tone) 10rem, var(--tone) calc(100% - 10rem), transparent); }
+.tone-free :is(section.wait, section.sec, article.aft, section.fgroup)[data-tone] { background: none; }
 [data-tone] { --ink-2: light-dark(#454d49, #b4beb8); --line: light-dark(rgb(23 28 26 / .17), rgb(236 238 232 / .17)); --accent: light-dark(#1b4a3b, #b3dcc5); }
 .top[data-tone] { background: var(--tone); transition: background-color .9s var(--out), color .35s var(--out), border-color .35s var(--out); }
 .top.over[data-tone] { background: transparent; }
