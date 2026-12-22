@@ -7,7 +7,6 @@
 export const gap = {
   problem: "College knowledge<br>vs. industry expectations",
   promise: "Academically qualified&nbsp;→ industry ready.",
-  lead: "Four milestones, from the resume you already have to your first offer letter.",
 };
 
 // Each ring is drawn by hand, slightly differently, like the sketch it came from.

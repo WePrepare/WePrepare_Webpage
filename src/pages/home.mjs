@@ -42,7 +42,7 @@ export default {
   <div class="path-head">
     <p class="eyebrow">The gap</p>
     <h2 id="path-h">${gap.problem}</h2>
-    <div><p class="path-promise">${gap.promise}</p><p>${gap.lead}</p></div>
+    <p class="path-promise">${gap.promise}</p>
   </div>
   <ol class="path-row">${milestones.map((m, i) => `<li${i === 0 ? ' class="here"' : ""}${i === milestones.length - 1 ? ' class="goal"' : ""}>
     ${i === 0 ? '<p class="path-here">You are here</p>' : ""}<div class="path-ring"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><path d="${m.ring}"/></svg><h3>${m.name}</h3></div>

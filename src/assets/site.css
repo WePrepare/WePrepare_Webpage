@@ -509,8 +509,6 @@ html.lenis, html.lenis body { height: auto; }
 .path-head { display: grid; gap: 1.6rem; max-width: 46rem; }
 .path-head .eyebrow { margin: 0; }
 .path-head h2 { font-size: clamp(2.4rem, 5.2vw, 4.75rem); line-height: 1.04; letter-spacing: -.036em; }
-.path-head div { display: grid; gap: .35rem; }
-.path-head div p:last-child { color: var(--ink-2); max-width: 34rem; }
 .path-promise { font-size: clamp(1.25rem, 1.8vw, 1.5rem); font-weight: 300; letter-spacing: -.016em; }
 .path-row { --d: clamp(9rem, 12.2vw, 11.25rem); --pad: .9rem; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: clamp(3.5rem, 7vw, 6rem); }
 .path-row li { position: relative; display: grid; justify-items: center; align-content: start; gap: 1.5rem; padding-top: 2.4rem; text-align: center; }
