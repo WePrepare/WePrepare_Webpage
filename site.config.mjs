@@ -6,6 +6,8 @@ import { story } from "./data/story.mjs";
 
 // The address this copy is served from. Set SITE_URL for a real build; Render sets its own.
 const address = process.env.SITE_URL ?? process.env.RENDER_EXTERNAL_URL;
+// A copy on this computer always has the app beside it; a hosted copy has it once APP_SIGNIN_URL is set.
+const appOnline = !address || !!process.env.APP_SIGNIN_URL;
 
 export const site = {
   name: "WePrepare",
@@ -17,10 +19,10 @@ export const site = {
 
   url: (address ?? "http://localhost:4180").replace(/\/$/, ""),
 
-  // Where "Try an interview" goes: the app's sign-in page. Set APP_SIGNIN_URL once the app is online.
-  // Until then a hosted copy sends the button to /try/, which says the app isn't online yet.
+  // Where the one main action goes: the app's sign-in page. Set APP_SIGNIN_URL once the app is online.
+  // Until then a hosted copy sends the button to /try/, where a student asks for early access.
   signIn: process.env.APP_SIGNIN_URL ?? (address ? "/try/" : "http://localhost:5173/signin"),
-  appOnline: !address || !!process.env.APP_SIGNIN_URL,
+  appOnline,
 
   // Search engines and AI assistants may read and list every page (the team's decision, 8 December 2026).
   // HIDE_FROM_SEARCH=1 is for a copy that only people with the link should find.
@@ -29,7 +31,12 @@ export const site = {
   // Proves to Bing, and the engines that share with it, that a "this page changed" message is ours (tools/tell_search.mjs).
   indexNowKey: "5f0c7a9b1d3e4c62a8b47e90d1f2c3a6",
 
-  tryLabel: "Try an interview",
+  // The main action's name follows where it goes: a button has to do what it says (the review of 22 December 2026, W1).
+  tryLabel: appOnline ? "Try an interview" : "Ask for early access",
+
+  // The one address the whole team reads. The contact form, the footer, /brief/ and the structured data all use it,
+  // and the build refuses any other address on a page. When there is an address on weprepare.tech, change it here only.
+  teamEmail: "weprepare.ai@gmail.com",
 
   // The positioning sentence (who, what they struggle with, unlike what). Decided before the copy.
   positioning:
@@ -67,12 +74,11 @@ export const site = {
   founders: [
     // `bio` is one line each, used as the author credential on every page they write. Still to be written by them.
     // `linkedin` is each founder's own profile. It goes on their Person in the structured data, not on the Organization.
-    { name: "Ansh Bajpai", title: "Co-founder", email: "anshbajpai2005@gmail.com", bio: "", linkedin: "https://www.linkedin.com/in/ansh-bajpai-95237232b/" },
-    { name: "Abhinav Nair", title: "Co-founder", email: "abhinavnair2nt5@gmail.com", bio: "", linkedin: "https://www.linkedin.com/in/abhinav2825/" },
+    // No personal email addresses on a public page: people write to `teamEmail`.
+    { name: "Ansh Bajpai", title: "Co-founder", bio: "", linkedin: "https://www.linkedin.com/in/ansh-bajpai-95237232b/" },
+    { name: "Abhinav Nair", title: "Co-founder", bio: "", linkedin: "https://www.linkedin.com/in/abhinav2825/" },
     { name: "GS Adithya Krishna", title: "Co-founder", bio: "", linkedin: "https://www.linkedin.com/in/gsadithyakrishna/" },
   ],
   profiles: ["https://github.com/WePrepare"],
   locale: "en-IN",
 };
-
-export const enquiryEmails = site.founders.filter((f) => f.email).map((f) => f.email);

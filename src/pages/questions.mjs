@@ -72,6 +72,6 @@ export default {
     return `<div class="page-head"><div class="wrap"><h1>The answers, plainly</h1><p class="lead">Short answers first. Where there’s more to say, the link goes to the page that says it. Checked against the app on 7 December 2026.</p>
 <p class="toc">${list.map(([g]) => `<a href="#${g.toLowerCase().replace(/[^a-z]+/g, "-")}">${g}</a>`).join("")}</p></div></div>
 <div class="wrap">${list.map(([g, qs]) => `<section class="qgroup" id="${g.toLowerCase().replace(/[^a-z]+/g, "-")}"><h2>${g}</h2><div class="folds">${qs.map(([q, a, d = ""]) => fold(ctx, q, a, d)).join("")}</div></section>`).join("")}</div>
-<section class="onward"><div class="wrap"><h2>Still have a question?</h2><div><p>Write to the founders. You’ll get an answer from one of the three people building it.</p><p class="pair"><a class="btn btn-main" href="/contact/">Write to us</a> ${link(site.signIn, "Or try an interview")}</p></div></div></section>`;
+<section class="onward"><div class="wrap"><h2>Still have a question?</h2><div><p>Write to the founders. You’ll get an answer from one of the three people building it.</p><p class="pair"><a class="btn btn-main" href="/contact/">Write to us</a> ${link(site.signIn, `Or ${site.tryLabel.toLowerCase()}`)}</p></div></div></section>`;
   },
 };

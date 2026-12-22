@@ -1,4 +1,4 @@
-import { site, enquiryEmails } from "../site.config.mjs";
+import { site } from "../site.config.mjs";
 import { wordmark, tryButton, longDate, esc, fetchFirst } from "./components.mjs";
 
 const NAV = [
@@ -73,7 +73,7 @@ ${bare && page.path !== "/" ? "" : `<div class="inner signed"><p>Written by ${au
 <footer class="foot"><div class="outer">
 <div class="foot-lead"><p class="foot-name">${wordmark}</p><p>${site.description}</p><p>The interviewers, their faces and their voices are AI-generated. Students shown are sample students.</p></div>
 ${FOOT.map(([h, ls]) => `<nav aria-label="${h}"><h2>${h}</h2>${ls.map(([href, t]) => `<a href="${href}"${here(href)}>${t}</a>`).join("")}</nav>`).join("")}
-<p class="foot-end"><span>© ${new Date().getFullYear()} ${site.name}</span> <a href="mailto:${enquiryEmails.join(",")}">Email the founders</a> <a href="${site.profiles[0]}">GitHub</a></p>
+<p class="foot-end"><span>© ${new Date().getFullYear()} ${site.name}</span> <a href="mailto:${site.teamEmail}">Email the founders</a> <a href="${site.profiles[0]}">GitHub</a></p>
 </div></footer>
 </body>
 </html>`;

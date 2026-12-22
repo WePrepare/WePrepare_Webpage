@@ -30,5 +30,5 @@ ${qa(ctx, "What does a college need to run it?", "Computers with a current Chrom
 ${qa(ctx, "What will a placement officer see?", "Two weekly totals, and any report a student chooses to share. There is no batch report yet.", `<p>${link("/colleges/", "What a college gets, and what it doesn’t yet")}</p>`)}
 ${qa(ctx, "What doesn’t it do?", "It doesn’t promise a placement, help during a real interview, screen candidates for employers, or speak any language but English.", "")}
 </div>
-<section class="onward"><div class="wrap"><h2>Talk to a person</h2><div><p>The three founders answer every message themselves. Or see it on your own answers first.</p><p class="pair"><a class="btn btn-main" href="/contact/">Write to the founders</a> ${link(site.signIn, "Try an interview")}</p></div></div></section>`,
+<section class="onward"><div class="wrap"><h2>Talk to a person</h2><div><p>The three founders answer every message themselves. Or see it on your own answers first.</p><p class="pair"><a class="btn btn-main" href="/contact/">Write to the founders</a> ${link(site.signIn, site.tryLabel)}</p></div></div></section>`,
 };

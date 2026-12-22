@@ -1,3 +1,4 @@
+import { site } from "../../site.config.mjs";
 import { qa, table, list, link } from "../components.mjs";
 
 export default {
@@ -24,7 +25,7 @@ ${qa(ctx, "Can I delete it?", "Partly, today. The delete button in Settings remo
   `<p>We’re fixing that. Until then, ${link("/contact/", "write to us")} from the email you signed in with and we’ll remove the rest by hand.</p>`)}
 ${qa(ctx, "Can I practise without my voice going anywhere?", "Yes. Type your answers. The text still goes to the AI services that run the panel, but no recording is made.", "")}
 ${qa(ctx, "Do those services train on my answers?", "We haven’t finished checking each provider’s terms, so we won’t tell you they don’t. The answer will be on this page before the first college starts.", "")}
-${qa(ctx, "What does this website collect?", "Nothing about you. It has no tracking, no cookies and no account. It remembers your light or dark setting, in your own browser.",
-  list(["“Try an interview” takes you to the app, where the table above applies.", "The contact form opens your own email program. The message includes the first page you opened here and the site that sent you, where you can see and delete them before sending. The site itself receives nothing."]))}
+${qa(ctx, "What does this website collect?", "Nothing about you. It has no tracking, no cookies and no account. It remembers your light or dark setting, in your own browser. Until you close the tab, your browser also keeps the first page you opened, the site that sent you and any campaign tag. They go into the email draft, where you can delete them.",
+  list([site.appOnline ? `“${site.tryLabel}” takes you to the app, where the table above applies.` : `“${site.tryLabel}” opens an email draft to the founders, like the contact form. Nothing is sent until you press send.`, "The contact form opens your own email program. The message includes the first page you opened here, the site that sent you and any campaign tag, where you can see and delete them before sending. The site itself receives nothing."]))}
 </div>`,
 };

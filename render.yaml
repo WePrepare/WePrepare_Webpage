@@ -2,7 +2,8 @@
 # Every push to main puts the new version online.
 #
 # In the dashboard, under Environment:
-#   APP_SIGNIN_URL     the app's public sign-in page, once there is one. Until then "Try an interview" goes to /try/.
+#   APP_SIGNIN_URL     the app's public sign-in page, once there is one. Until then the main button says
+#                      "Ask for early access" and goes to /try/, where a student asks for a place by email.
 #   SITE_URL           the site's own domain, once it has one.
 #   HIDE_FROM_SEARCH   1, to ask search engines and AI assistants not to list the site.
 services:
@@ -12,6 +13,14 @@ services:
     branch: main
     buildCommand: node build.mjs
     staticPublishPath: ./dist
+    # Only weprepare.tech answers. Render's own weprepare.onrender.com address is switched off, so search engines
+    # see one copy of every page (the review of 22 December 2026, W21). Set it to enabled to switch it back on.
+    renderSubdomainPolicy: disabled
+    # Once APP_SIGNIN_URL is set, the build turns /try/ into a page that forwards to sign-in. For a real 301, add:
+    #   routes:
+    #     - type: redirect
+    #       source: /try/
+    #       destination: <the APP_SIGNIN_URL>
     envVars:
       # The public address. Without it the build falls back to Render's own onrender.com URL
       # and every canonical link, the sitemap, the schema and llms.txt point there.
@@ -30,6 +39,16 @@ services:
       - path: /*
         name: X-Frame-Options
         value: SAMEORIGIN
+      # HTTPS only, for one day to start with. After a clean week, raise it to 15552000 (six months).
+      # No includeSubDomains and no preload (the review of 22 December 2026, W25).
+      - path: /*
+        name: Strict-Transport-Security
+        value: max-age=86400
+      # Reported by the browser, not enforced, until a test of every page shows nothing it would block. Then rename
+      # it Content-Security-Policy. The build refuses an inline script whose sha256 isn't listed here.
+      - path: /*
+        name: Content-Security-Policy-Report-Only
+        value: "default-src 'self'; script-src 'self' 'sha256-opRjTqQ1E5eUpc4SE9v3YoU5wuVpgtqT7zsobCj245Q=' 'sha256-3ETy8g4kGO3CMk53s+V6zWvjFA8425HOLX6zsr1qOCU='; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' mailto:; frame-ancestors 'self'"
       - path: /assets/*
         name: Cache-Control
         value: public, max-age=604800, stale-while-revalidate=2592000

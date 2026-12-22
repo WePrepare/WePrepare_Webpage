@@ -1,6 +1,6 @@
 # WePrepare Webpage
 
-The public site, separate from the app. 31 static pages, light and dark, no packages to install. "Try an interview" goes to the app's sign-in page.
+The public site, separate from the app. 31 static pages, light and dark, no packages to install. Once the app is online, "Try an interview" goes to its sign-in page.
 
 ## Run
 
@@ -15,7 +15,9 @@ npm run build
 
 ## Hosting
 
-Live on Render at https://weprepare.onrender.com. Render reads `render.yaml`, and every push to main goes online in about a minute. The app isn't online yet, so "Try an interview" goes to a page that says so.
+Live at https://weprepare.tech, on Render behind Cloudflare. Render reads `render.yaml`, and every push to main goes online in about a minute. Render's own weprepare.onrender.com address is switched off there, so only weprepare.tech answers. The app isn't online yet, so the main button says "Ask for early access" and goes to `/try/`, where a student asks for a place by email.
+
+The security headers are in `render.yaml` too. The Content-Security-Policy is only reported for now. The build refuses an inline script that the policy doesn't list, so the two can't drift apart.
 
 Search engines and AI assistants may read and list every page (team decision, 8 December 2026). `robots.txt` names them. To hide a copy, set `HIDE_FROM_SEARCH=1`.
 
@@ -25,7 +27,7 @@ For a real launch, set `SITE_URL` and `APP_SIGNIN_URL` (on Render, under Environ
 
 | To change | Edit |
 |---|---|
-| Name, headline, description, sign-in address, founders, messaging | `site.config.mjs` |
+| Name, headline, description, sign-in address, team email, founders, messaging | `site.config.mjs` |
 | A page's words | Its file in `src/pages/` |
 | A feature (name, promise, limit, colour, picture) | `data/features.mjs`. Its own page is in `src/pages/features.mjs` |
 | A number | `data/figures.mjs` (needs a source, method, limit and date) |

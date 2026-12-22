@@ -9,6 +9,7 @@ import { figures } from "./data/figures.mjs";
 import { clips, recorded } from "./data/story.mjs";
 import { features } from "./data/features.mjs";
 import { layout } from "./src/layout.mjs";
+import { esc } from "./src/components.mjs";
 
 const root = dirname(fileURLToPath(import.meta.url));
 const live = join(root, "dist");
@@ -37,6 +38,7 @@ for (const p of site.pillars) {
   if (!(p.proof?.quote?.trim() && p.proof?.who) && !figures[p.proof?.figure]) problems.push(`pillar ${p.label} has no proof (a quote with who said it, or a figure)`);
 }
 for (const f of site.founders) if (!f.bio) warnings.push(`${f.name} has no one-line bio yet, so pages are signed by the team`);
+if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(site.teamEmail ?? "")) problems.push("site.teamEmail is missing: the contact form, the footer and /brief/ would have nowhere to send to");
 
 // ---- pages ----
 const pages = (await Promise.all(readdirSync(join(root, "src/pages")).filter((f) => f.endsWith(".mjs")).map((f) => import(pathToFileURL(join(root, "src/pages", f)))))).flatMap((m) => m.default);
@@ -54,11 +56,19 @@ const stamp = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${(s % 60).
 for (const c of Object.values(clips))
   writeFileSync(join(dist, `assets/video/${c.file}.vtt`), "WEBVTT\n\n" + c.lines.map(([a, b, who, t]) => `${stamp(a)} --> ${stamp(b)}\n<v ${who}>${who}: ${t}`).join("\n\n") + "\n");
 
-const org = { "@type": "Organization", "@id": site.url + "/#org", name: site.name, url: site.url + "/", description: site.description, logo: site.url + "/assets/img/icon-180.png", sameAs: site.profiles, contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: "weprepare.ai@gmail.com", url: site.url + "/contact/", availableLanguage: "English" }, founder: site.founders.map((f) => ({ "@type": "Person", name: f.name, jobTitle: f.title, ...(f.linkedin ? { sameAs: [f.linkedin] } : {}) })) };
+const org = { "@type": "Organization", "@id": site.url + "/#org", name: site.name, url: site.url + "/", description: site.description, logo: site.url + "/assets/img/icon-180.png", sameAs: site.profiles, contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: site.teamEmail, url: site.url + "/contact/", availableLanguage: "English" }, founder: site.founders.map((f) => ({ "@type": "Person", name: f.name, jobTitle: f.title, ...(f.linkedin ? { sameAs: [f.linkedin] } : {}) })) };
 const built = [];
 // The address of a feature's picture, morning light, at a size search engines like.
 const imageUrl = (f) => `${site.url}/assets/${f.pic.dir ?? "feature"}/${f.pic.name ?? f.pic}-light-${process.env.DRAFT_PICTURES && !f.pic.dir ? "900" : "1920"}.webp`;
 for (const page of pages) {
+  if (page.redirect) {      // an old address that now only forwards: no page, no schema, not in the sitemap
+    const to = esc(page.redirect);
+    const file = join(dist, page.path, "index.html");
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, `<!doctype html>\n<html lang="${site.locale}"><head><meta charset="utf-8"><title>${esc(site.name)}</title><meta name="robots" content="noindex"><link rel="canonical" href="${to}"><meta http-equiv="refresh" content="0; url=${to}"></head><body><p><a href="${to}">Go on to ${esc(site.name)}</a></p></body></html>\n`);
+    if (!/localhost|127\.0\.0\.1/.test(site.url)) warnings.push(`${page.path} forwards to ${page.redirect} with a page. For a real 301, add the redirect route that render.yaml describes`);
+    continue;
+  }
   const ctx = { faqs: [], clips: [] };
   const body = page.body(ctx);
   const h = hash(text(body));
@@ -153,12 +163,21 @@ for (const { page, html, ld, faqs } of built) {
   for (const j of ld) JSON.parse(JSON.stringify(j));
   for (const f of faqs) if (!words.includes(text(f.answer))) bad(`answer in the schema isn't on the page: ${f.question}`);
   if (!page.noindex && !html.includes(site.signIn)) bad("no way to the sign-in page");
+  for (const m of html.matchAll(/mailto:([^"?,]+)/g)) if (m[1] !== site.teamEmail) bad(`an address other than the team's: ${m[1]}`);      // no personal inboxes on a public page
 }
 // every page within three clicks of home
 let reach = new Set(["/"]);
 for (let i = 0; i < 3; i++) reach = new Set([...reach].flatMap((p) => [p, ...(links.get(p) ?? [])]));
 for (const { page } of open) if (!reach.has(page.path)) problems.push(`${page.path}: more than three clicks from home`);
 if (!/localhost|127\.0\.0\.1/.test(site.url) && /localhost|127\.0\.0\.1/.test(site.signIn)) problems.push("this copy is for the web, but APP_SIGNIN_URL points at this computer");
+// The security headers live in render.yaml. Every inline script has to be listed in its policy, or a browser
+// refuses the script once the policy is enforced.
+const blueprint = readFileSync(join(root, "render.yaml"), "utf8");
+const header = (name) => blueprint.match(new RegExp(`name: ${name}\\s+value: "?([^"\\n]+)"?`))?.[1] ?? "";
+const policy = header("Content-Security-Policy(?:-Report-Only)?"), policyName = blueprint.includes("name: Content-Security-Policy-Report-Only") ? "Content-Security-Policy-Report-Only" : "Content-Security-Policy";
+const inline = new Set(built.flatMap(({ html }) => [...html.matchAll(/<script(?![^>]*\b(?:src|type)=)[^>]*>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash("sha256").update(m[1]).digest("base64")}'`)));
+if (!policy) problems.push("render.yaml has no Content-Security-Policy");
+for (const h of inline) if (!policy.includes(h)) problems.push(`an inline script isn't allowed by the Content-Security-Policy in render.yaml: add ${h} to its script-src`);
 
 // Netlify and Cloudflare Pages read this file. Another host needs the same settings in its own way.
 // Pictures keep their names when they are remade, so a browser may reuse one for a week and checks again after that.
@@ -167,6 +186,8 @@ writeFileSync(join(dist, "_headers"), `/*
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   X-Frame-Options: SAMEORIGIN
+  Strict-Transport-Security: ${header("Strict-Transport-Security")}
+  ${policyName}: ${policy}
 /assets/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
 /assets/fonts/*
@@ -186,5 +207,5 @@ for (const f of readdirSync(root)) if (f.startsWith("dist.old-") && f !== `dist.
 for (const w of warnings) console.warn("warning:", w);
 if (problems.length) { console.error(`\n${problems.length} problem(s):\n` + [...new Set(problems)].map((p) => "  " + p).join("\n")); process.exitCode = 1; }
 else console.log(`Built ${built.length} pages. “${site.tryLabel}” goes to ${site.signIn}`);
-if (!site.appOnline) console.log(`For ${site.url}. The app isn't online, so “${site.tryLabel}” goes to a page that says so. Set APP_SIGNIN_URL when it is.`);
+if (!site.appOnline) console.log(`For ${site.url}. The app isn't online, so the button says “${site.tryLabel}” and goes to /try/. Set APP_SIGNIN_URL when it is.`);
 if (site.hidden) console.log("Hidden from search engines, because HIDE_FROM_SEARCH is set.");

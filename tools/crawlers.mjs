@@ -2,7 +2,7 @@
 // Fetches robots.txt, the sitemap and every page in it the way each crawler does: with its name, and without running
 // any script. Each page must answer 200, carry its words in the HTML, and not ask to be left out.
 // A host's firewall can turn a crawler away even when robots.txt welcomes it, and only this shows it.
-const base = (process.argv[2] ?? "https://weprepare.onrender.com").replace(/\/$/, "");
+const base = (process.argv[2] ?? "https://weprepare.tech").replace(/\/$/, "");
 
 const AGENTS = {
   Googlebot: "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",

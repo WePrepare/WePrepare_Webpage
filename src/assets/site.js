@@ -136,11 +136,12 @@ if (shuffle) {
   mid.map((o) => [Math.random(), o]).sort((a, b) => a[0] - b[0]).forEach(([, o]) => shuffle.insertBefore(o, last));
 }
 // Where this visit started, kept only in this tab, and shown in the enquiry before it is sent.
+// Campaign tags only: no click IDs such as gclid, which identify one ad click (the review of 22 December 2026, W32).
 try {
   if (!sessionStorage.arrival) {
     const q = new URLSearchParams(location.search), ref = document.referrer ? new URL(document.referrer) : null;
     const from = ref && ref.host !== location.host ? ref.host : "";
-    const camp = ["utm_source", "utm_medium", "utm_campaign", "gclid"].map((k) => q.get(k) && `${k.replace("utm_", "")}=${q.get(k)}`).filter(Boolean).join(", ");
+    const camp = ["utm_source", "utm_medium", "utm_campaign"].map((k) => q.get(k) && `${k.replace("utm_", "")}=${q.get(k)}`).filter(Boolean).join(", ");
     sessionStorage.arrival = JSON.stringify({ page: location.pathname, from, camp });
   }
 } catch { /* private mode: nothing kept */ }
@@ -151,6 +152,16 @@ form?.addEventListener("submit", (e) => {
   let a = {};
   try { a = JSON.parse(sessionStorage.arrival || "{}"); } catch { /* none kept */ }
   const how = [a.page && `First page on the site: ${a.page}`, a.from && `Came from: ${a.from}`, a.camp && `Campaign: ${a.camp}`].filter(Boolean).join("\n");
-  const body = [...f].filter(([k, v]) => v && k !== "Message").map(([k, v]) => `${k}: ${v}`).join("\n") + `\n\n${f.get("Message")}` + (how ? `\n\n--\n${how}` : "");
-  location.href = `${form.getAttribute("action")}?subject=${encodeURIComponent(`WePrepare: ${f.get("I am")}`)}&body=${encodeURIComponent(body)}`;
+  const msg = f.get("Message");
+  const body = [...f].filter(([k, v]) => v && k !== "Message").map(([k, v]) => `${k}: ${v}`).join("\n") + (msg ? `\n\n${msg}` : "") + (how ? `\n\n--\n${how}` : "");
+  const subject = form.dataset.subject || `WePrepare: ${f.get("I am")}`;
+  location.href = `${form.getAttribute("action")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 });
+// For people with no email program: the address, copied. Without the script the address is still there to select.
+for (const b of $$("[data-copy]")) {
+  b.hidden = false;
+  b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = "Copied"; }
+    catch { getSelection().selectAllChildren(b.previousElementSibling); }
+  });
+}
