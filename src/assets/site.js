@@ -3,6 +3,13 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const root = document.documentElement;
 root.classList.add("js");
 
+// One address (W21): a visitor who lands on Render's own address goes to the same page on weprepare.tech. Visitors who
+// come through weprepare.tech never see the onrender.com host, so this does nothing for them.
+if (/\.onrender\.com$/.test(location.hostname)) {
+  const home = $('meta[property="og:url"]')?.content;      // this page on weprepare.tech; its origin is all we need
+  if (home) location.replace(new URL(home).origin + location.pathname + location.search + location.hash);
+}
+
 // ---- smooth scrolling for wheels and trackpads (Lenis); touch keeps its own ----
 if (window.Lenis && matchMedia("(hover: hover) and (pointer: fine)").matches) {
   window.lenis = new Lenis({ autoRaf: true, lerp: 0.085, wheelMultiplier: 0.95, anchors: { offset: -88 } });
