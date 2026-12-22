@@ -28,6 +28,7 @@
   --move: cubic-bezier(.77, 0, .175, 1);
   --edge: clamp(1.25rem, 4.45vw, 4rem);
   --gap: clamp(5rem, 9.5vw, 8.75rem);
+  --gold: light-dark(#7a4f00, #f2b84b);
 }
 [data-theme="light"] { color-scheme: light; }
 [data-theme="dark"] { color-scheme: dark; }
@@ -419,11 +420,23 @@ html.lenis, html.lenis body { height: auto; }
 .old .inner { display: grid; grid-template-columns: minmax(0, 5.2fr) minmax(0, 5.8fr); column-gap: clamp(2.5rem, 7vw, 6.5rem); align-items: start; }
 .old h2 { font-size: clamp(2rem, 3.6vw, 3.1rem); line-height: 1.1; max-width: 12em; }
 .old-lead { font-size: 1.125rem; line-height: 1.6; color: var(--ink-2); margin-top: .45rem; }
-.cells3 { margin-top: 2.25rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--sheet); }
-.cells3 li { display: grid; align-content: start; gap: .6rem; padding: 1.4rem 1.25rem 1.5rem; border-left: 1px solid var(--line); }
-.cells3 li:first-child { border-left: 0; }
-.cells3 b { font-weight: 400; font-size: 1.0625rem; line-height: 1.3; letter-spacing: -.01em; }
+.cells3 { margin-top: 2.25rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+/* each card takes a little of the section's own colour, so it belongs to it in either theme */
+.cells3 li { display: grid; align-content: start; justify-items: start; gap: .6rem; padding: 1.5rem 1.4rem 1.6rem; border: 1px solid var(--line); border-radius: 18px; background: color-mix(in srgb, var(--ink) 5%, transparent); transition: transform .4s var(--out), border-color .4s; }
+.cells3 li:hover { transform: translateY(-6px); border-color: var(--gold); }
+.cells3 em { font-style: normal; font-size: .8125rem; color: var(--gold); border: 1.5px solid var(--gold); border-radius: 999px; padding: .1rem .7rem; margin-bottom: .5rem; rotate: -3deg; }
+.cells3 b { font-weight: 400; font-size: 1.1875rem; line-height: 1.3; letter-spacing: -.01em; }
 .cells3 span { font-size: .9375rem; color: var(--ink-2); line-height: 1.55; }
+.wait .inner:has(> .cells3) { gap: 0; }
+/* they rise one after another, then each tag is stamped on. `animation` leaves hover's own transition alone. */
+.cells3.arrive li { opacity: 0; }
+.cells3.arrive.in li { animation: rise .7s var(--out) calc(var(--n, 0) * .16s) both; }
+.cells3.arrive em { opacity: 0; }
+.cells3.arrive.in em { animation: stamp .35s var(--out) calc(var(--n, 0) * .16s + .65s) both; }
+.cells3 li:nth-child(2) { --n: 1; }
+.cells3 li:nth-child(3) { --n: 2; }
+@keyframes rise { from { opacity: 0; transform: translateY(3rem); } to { opacity: 1; transform: none; } }
+@keyframes stamp { from { opacity: 0; transform: scale(2.2); } to { opacity: 1; transform: none; } }
 
 /* ---- three pillars, each with its proof, in one divided box ---- */
 .pillars-sec .head { margin-bottom: 3.25rem; }
@@ -522,49 +535,57 @@ body:not(.p-home) .chap-head h2 { font-size: clamp(1.9rem, 3.1vw, 2.75rem); line
   .st-pic .shot { height: 100%; }
 }
 
-/* the gap and the path: five hand-drawn rings, from where a student is to the offer letter.
-   The words sit inside the rings, as in the founders' sketch; drawing the rings in comes later. */
+/* the gap and the path: five tickets hanging from one line, from where a student is to the offer letter. */
 .path-head { display: grid; gap: 1.6rem; max-width: 46rem; }
 .path-head .eyebrow { margin: 0; }
 .path-head h2 { font-size: clamp(2.4rem, 5.2vw, 4.75rem); line-height: 1.04; letter-spacing: -.036em; }
 .path-promise { font-size: clamp(1.25rem, 1.8vw, 1.5rem); font-weight: 300; letter-spacing: -.016em; }
-.path-row { --d: clamp(9rem, 12.2vw, 11.25rem); --pad: .9rem; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: clamp(3.5rem, 7vw, 6rem); }
-.path-row li { position: relative; display: grid; justify-items: center; align-content: start; gap: 1.5rem; padding-top: 2.4rem; text-align: center; }
-/* the hairline from this ring to the next one, through both centres */
-.path-row li:not(:last-child)::after { content: ""; position: absolute; top: calc(2.4rem + var(--d) / 2); left: calc(50% + var(--d) / 2 + var(--pad)); width: calc(100% - var(--d) - 2 * var(--pad)); height: 1.6px; background: color-mix(in srgb, var(--ink) 35%, transparent); }
-.path-here { position: absolute; top: 0; font-size: .875rem; color: var(--accent); }
-.path-ring { position: relative; width: var(--d); aspect-ratio: 1; display: grid; place-items: center; }
-.path-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.path-ring path { fill: none; stroke: var(--ink); stroke-opacity: .72; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.path-ring h3 { position: relative; width: 68%; font-size: clamp(.95rem, 1.15vw, 1.0625rem); line-height: 1.25; text-wrap: balance; }
-.path-line { max-width: 14.5rem; font-size: .9375rem; line-height: 1.6; color: var(--ink-2); }
-.path-row .here path { stroke: var(--accent); stroke-opacity: 1; }
-.path-row .goal path { stroke: var(--accent); stroke-opacity: 1; stroke-width: 2.2; }
-.path-row .goal h3 { color: var(--accent); }
-/* W18: drawn in once, the way a pen goes round, when the row comes into view. site.js adds .draw-wait only where it
-   will run the drawing, so without the script the rings are simply there. --i is a ring's
-   place in the row: each starts .18s after the one before; its joining line, words and caption follow it. */
-.path-row.draw-wait path { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
-.path-row.draw-wait :is(h3, .path-line, .path-here) { opacity: 0; }
-.path-row.draw-wait li:not(:last-child)::after { transform: scaleX(0); transform-origin: left center; }
-.path-row.draw-wait li.drawn path { animation: pen .9s var(--out) calc(var(--i, 0) * .18s) both; }
-.path-row.draw-wait li.drawn::after { animation: join .3s var(--out) calc(var(--i, 0) * .18s + .9s) both; }
-.path-row.draw-wait li.drawn :is(h3, .path-here) { animation: words .4s var(--out) calc(var(--i, 0) * .18s + .9s) both; }
-.path-row.draw-wait li.drawn .path-line { animation: words .4s var(--out) calc(var(--i, 0) * .18s + .98s) both; }
-@keyframes pen { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.path-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: clamp(3rem, 6vw, 5rem); perspective: 70rem; }
+.path-row li { position: relative; display: grid; padding: 2.25rem .45rem 0; }
+/* the line they hang from, one piece per ticket, and the strap down to each */
+.path-row li::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: color-mix(in srgb, var(--ink) 30%, transparent); transform-origin: left center; }
+.path-row li::after { content: ""; position: absolute; top: 0; left: 50%; width: 2px; height: 2.25rem; background: color-mix(in srgb, var(--ink) 30%, transparent); }
+.path-row li:first-child::before { left: 50%; }
+.path-row li:last-child::before { right: 50%; }
+.tick { position: relative; overflow: hidden; display: grid; align-content: start; justify-items: start; gap: .8rem; padding: 2rem 1.1rem 1.4rem; border: 1px solid var(--line); border-radius: 18px; background: var(--sheet); transform-origin: top center; transition: translate .4s var(--out), border-color .4s; }
+/* the punched slot the strap goes through */
+.tick::before { content: ""; position: absolute; top: .7rem; left: calc(50% - 1.4rem); width: 2.8rem; height: .4rem; border-radius: 999px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.tick:hover { translate: 0 6px; border-color: var(--accent); }
+.tick-n { font-size: .8125rem; color: var(--ink-2); }
+.tick h3 { font-size: clamp(1.125rem, 1.5vw, 1.375rem); line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
+.path-line { font-size: .9375rem; line-height: 1.6; color: var(--ink-2); }
+.path-here { display: flex; align-items: center; gap: .55rem; font-size: .875rem; color: var(--accent); }
+.path-here::before { content: ""; width: .55rem; height: .55rem; border-radius: 50%; background: currentColor; animation: ping 2s ease-out infinite; box-shadow: 0 0 0 0 currentColor; }
+.here .tick { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--sheet)); }
+.goal .tick { border: 1.5px solid var(--gold); background: color-mix(in srgb, var(--gold) 12%, var(--sheet)); }
+.goal :is(h3, .tick-n) { color: var(--gold); }
+/* a shine that crosses the last ticket now and then */
+.goal .tick::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--gold) 38%, transparent) 50%, transparent 65%); transform: translateX(-110%); animation: shine 4.5s ease-in-out 2s infinite; pointer-events: none; }
+/* W18: once, when the row comes into view, the line runs across and each ticket flips down from it. site.js adds
+   .draw-wait only where it will run this, so without the script the tickets are simply there. --i is a ticket's
+   place in the row: each starts .22s after the one before. */
+.path-row.draw-wait li::before { transform: scaleX(0); }
+.path-row.draw-wait li::after, .path-row.draw-wait .tick { opacity: 0; }
+.path-row.draw-wait li.drawn::before { animation: join .22s linear calc(var(--i, 0) * .22s) both; }
+.path-row.draw-wait li.drawn::after { animation: words .2s var(--out) calc(var(--i, 0) * .22s + .15s) both; }
+.path-row.draw-wait li.drawn .tick { animation: flip .9s var(--out) calc(var(--i, 0) * .22s + .2s) both; }
+@keyframes flip { from { opacity: 0; transform: rotateX(-92deg); } 25% { opacity: 1; } to { opacity: 1; transform: none; } }
 @keyframes join { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes words { from { opacity: 0; } to { opacity: 1; } }
-@media (max-width: 56rem) {
-  .path-row { --d: 7.75rem; grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .path-row li { grid-template-columns: var(--d) minmax(0, 1fr); justify-items: start; align-items: center; column-gap: 1.25rem; padding: 0 0 2.25rem; text-align: left; }
-  .path-row li:first-child { padding-top: 1.6rem; }
-  .path-row li:not(:last-child)::after { top: auto; bottom: .55rem; left: calc(var(--d) / 2); width: 1.6px; height: 1.15rem; }
-  .path-row.draw-wait li:not(:last-child)::after { transform: scaleY(0); transform-origin: center top; }
-  .path-row.draw-wait li.drawn::after { animation-name: join-down; }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 70%, transparent); } 70%, 100% { box-shadow: 0 0 0 .6rem transparent; } }
+@keyframes shine { 0% { transform: translateX(-110%); } 35%, 100% { transform: translateX(110%); } }
+/* stacked: the line runs down the left, and each ticket hangs off it */
+@media (max-width: 70rem) {
+  .path-row { grid-template-columns: minmax(0, 36rem); }
+  .path-row li { padding: 0 0 1rem 1.75rem; }
+  .path-row li::before, .path-row li:first-child::before, .path-row li:last-child::before { top: 0; bottom: 0; left: 0; right: auto; width: 2px; height: auto; transform-origin: center top; }
+  .path-row li:last-child::before { bottom: 50%; }
+  .path-row li::after { top: 50%; left: 0; width: 1.75rem; height: 2px; }
+  .path-row.draw-wait li::before { transform: scaleY(0); }
+  .path-row.draw-wait li.drawn::before { animation-name: join-down; }
+  .tick { padding: 1.5rem 1.25rem 1.25rem; }
+  .tick::before { display: none; }
   @keyframes join-down { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-  .path-here { top: 0; left: 0; }
-  .path-ring h3 { width: 72%; font-size: .8125rem; text-align: center; }
-  .path-line { max-width: none; }
 }
 
 /* the rounds: a wall of six */
@@ -639,8 +660,6 @@ body[data-tone] .top:not([data-tone], .past) { background: var(--tone); }
   .pillars > li { border-left: 0; border-top: 1px solid var(--line); }
   .pillars > li:first-child { border-top: 0; }
   .cells3 { grid-template-columns: minmax(0, 1fr); }
-  .cells3 li { border-left: 0; border-top: 1px solid var(--line); }
-  .cells3 li:first-child { border-top: 0; }
   .split, .qa, .slab, .chapter .wrap, .figs, .contact, .measures div, .round-rows a { grid-template-columns: minmax(0, 1fr); }
   .split { row-gap: 2.5rem; }
   .stack { gap: 4.5rem; margin-top: 2.5rem; }
