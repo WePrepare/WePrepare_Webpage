@@ -504,6 +504,35 @@ html.lenis, html.lenis body { height: auto; }
   .st-pic .shot { height: 100%; }
 }
 
+/* the gap and the path: five hand-drawn rings, from where a student is to the offer letter.
+   The words sit inside the rings, as in the founders' sketch; drawing the rings in comes later. */
+.path-head { display: grid; gap: 1.6rem; max-width: 46rem; }
+.path-head .eyebrow { margin: 0; }
+.path-head h2 { font-size: clamp(2.4rem, 5.2vw, 4.75rem); line-height: 1.04; letter-spacing: -.036em; }
+.path-promise { font-size: clamp(1.25rem, 1.8vw, 1.5rem); font-weight: 300; letter-spacing: -.016em; }
+.path-row { --d: clamp(9rem, 12.2vw, 11.25rem); --pad: .9rem; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: clamp(3.5rem, 7vw, 6rem); }
+.path-row li { position: relative; display: grid; justify-items: center; align-content: start; gap: 1.5rem; padding-top: 2.4rem; text-align: center; }
+/* the hairline from this ring to the next one, through both centres */
+.path-row li:not(:last-child)::after { content: ""; position: absolute; top: calc(2.4rem + var(--d) / 2); left: calc(50% + var(--d) / 2 + var(--pad)); width: calc(100% - var(--d) - 2 * var(--pad)); height: 1px; background: var(--line); }
+.path-here { position: absolute; top: 0; font-size: .8125rem; color: var(--accent); }
+.path-ring { position: relative; width: var(--d); aspect-ratio: 1; display: grid; place-items: center; }
+.path-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.path-ring path { fill: none; stroke: var(--ink); stroke-opacity: .72; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.path-ring h3 { position: relative; width: 68%; font-size: clamp(.95rem, 1.15vw, 1.0625rem); line-height: 1.25; text-wrap: balance; }
+.path-line { max-width: 14.5rem; font-size: .875rem; line-height: 1.55; color: var(--ink-2); }
+.path-row .here path { stroke: var(--accent); stroke-opacity: 1; }
+.path-row .goal path { stroke: var(--accent); stroke-opacity: 1; stroke-width: 2.2; }
+.path-row .goal h3 { color: var(--accent); }
+@media (max-width: 56rem) {
+  .path-row { --d: 7.75rem; grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .path-row li { grid-template-columns: var(--d) minmax(0, 1fr); justify-items: start; align-items: center; column-gap: 1.25rem; padding: 0 0 2.25rem; text-align: left; }
+  .path-row li:first-child { padding-top: 1.6rem; }
+  .path-row li:not(:last-child)::after { top: auto; bottom: .55rem; left: calc(var(--d) / 2); width: 1px; height: 1.15rem; }
+  .path-here { top: 0; left: 0; }
+  .path-ring h3 { width: 72%; font-size: .8125rem; text-align: center; }
+  .path-line { max-width: none; }
+}
+
 /* the rounds: a wall of six */
 .wall { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(2.75rem, 4.6vw, 4.5rem) clamp(1.25rem, 2.2vw, 2.25rem); margin-top: clamp(2.5rem, 5vw, 4.5rem); }
 .wall li { grid-column: span 6; }
