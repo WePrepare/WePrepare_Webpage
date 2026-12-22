@@ -13,9 +13,11 @@ services:
     branch: main
     buildCommand: node build.mjs
     staticPublishPath: ./dist
-    # Only weprepare.tech answers. Render's own weprepare.onrender.com address is switched off, so search engines
-    # see one copy of every page (the review of 22 December 2026, W21). Set it to enabled to switch it back on.
-    renderSubdomainPolicy: disabled
+    # Keep Render's own weprepare.onrender.com address ON. weprepare.tech reaches this service through Cloudflare,
+    # which forwards to that address; Render has no custom domain attached, so it refuses
+    # renderSubdomainPolicy: disabled (and the whole Blueprint sync with it), and switching the address off would take
+    # weprepare.tech down too. Instead, site.js sends anyone who lands on the bare onrender.com address to the same page
+    # on weprepare.tech, and every page's canonical link already names weprepare.tech (the review's W21, 23 Dec 2026).
     # Once APP_SIGNIN_URL is set, the build turns /try/ into a page that forwards to sign-in. For a real 301, add:
     #   routes:
     #     - type: redirect
