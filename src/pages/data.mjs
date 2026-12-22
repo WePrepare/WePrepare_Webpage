@@ -9,7 +9,7 @@ export default {
   description: "What WePrepare stores, which outside services receive your voice and answers, who can see them, and what our delete button covers.",
   crumbs: [["/", "Home"], ["/your-data/", "Your data"]],
   body: (ctx) => `<div class="page-head"><div class="wrap"><h1>Where your data goes</h1>
-<p class="lead">A practice panel has to hear you, so some of what you say leaves our server. This page says what, where it goes, and what isn’t finished. It describes how the app works today. It isn’t a legal privacy policy, and one will be published before the first college starts.</p></div></div>
+<p class="lead">A practice panel has to hear you, so some of what you say leaves our server. This page says what, where it goes, and what isn’t finished. It describes how the app works today. The ${link("/privacy/", "privacy policy")} and ${link("/terms/", "terms of use")} are on their own pages.</p></div></div>
 <div class="wrap wide">${table(["What", "Where it goes", "When", "Do we keep it?"], [
   ["Your recorded voice in an interview", "Groq, to be turned into text", "Each time you answer by speaking", "No, unless you switch on “Keep my answers”"],
   ["Your live speech", "Your browser’s own speech service, for the captions", "While you talk", "No"],
@@ -19,10 +19,10 @@ export default {
   ["Your camera picture", "Nowhere. It is shown only to you", "If you switch it on", "No"],
 ], { caption: "Checked in the app’s code on 7 December 2026" })}${site.trial ? `<p>While we’re testing, what goes to Groq goes through your own Groq account, with the key you add. ${site.trial.key}</p>` : ""}</div>
 <div class="wrap qas">
-${qa(ctx, "What do you store about me?", "Your email, the name you give, your resume if you upload it, your answers, the notes on them, and the skill graph built from them.", "<p>The interviewer’s own voice is made on our server, so the questions you are asked are not sent to a voice company.</p>")}
+${qa(ctx, "What do you store about me?", "Your email, the name you give, your resume if you upload it, your answers, the notes on them, and the skill graph built from them.", "<p>All of it is stored on our server, which is rented from Amazon Web Services in Sydney, Australia. While we’re testing, your browser speaks the interviewer’s lines. Some browsers, Microsoft Edge among them, make that voice on their maker’s servers, so the text of the question goes there.</p>")}
 ${qa(ctx, "Who can see it?", "You can. Placement staff see weekly totals, and a report only if you share it. An administrator can open a report by giving a reason, which you can see.", "")}
-${qa(ctx, "Can I delete it?", "Yes, most of it yourself. The delete button in Settings removes your interviews, answers, notes, resumes, goals, vivas, reports and skill graph, and shows which parts confirmed.",
-  `<p>It doesn’t reach everything yet. Aptitude tests, speaking-coach drills, group discussions, a linked GitHub profile, integrity checks and company reports you wrote stay until you ask: ${link("/contact/", "write to us")} from the email you signed in with and we’ll remove them by hand. The record of your consent also stays, marked withdrawn.</p>`)}
+${qa(ctx, "Can I delete it?", "Yes, most of it yourself. The delete button in Settings removes your interviews, answers, notes, resumes, goals, vivas, aptitude tests, speaking-coach drills, integrity checks, reports and skill graph, and shows which parts confirmed.",
+  `<p>It doesn’t reach everything yet. Group discussions, a linked GitHub profile and company reports you wrote stay until you ask: ${link("/contact/", "write to us")} from the email you signed in with and we’ll remove them by hand. The record of your consent also stays, marked withdrawn. Our backups keep an older copy until newer ones replace them; we keep the last 14.</p>`)}
 ${qa(ctx, "Can I practise without my voice going anywhere?", "Yes. Type your answers. The text still goes to the AI services that run the panel, but no recording is made.", "")}
 ${qa(ctx, "Do those services train on my answers?", "We haven’t finished checking each provider’s terms, so we won’t tell you they don’t. The answer will be on this page before the first college starts.", "")}
 ${qa(ctx, "What does this website collect?", "Nothing about you. It has no tracking, no cookies and no account. It remembers your light or dark setting, in your own browser. Until you close the tab, your browser also keeps the first page you opened, the site that sent you and any campaign tag. They go into the email draft, where you can delete them.",
