@@ -1,11 +1,10 @@
 // Small things the pages can live without. With this file missing, every word is still there.
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
 root.classList.add("js");
 
 // ---- smooth scrolling for wheels and trackpads (Lenis); touch keeps its own ----
-if (!calm.matches && window.Lenis && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+if (window.Lenis && matchMedia("(hover: hover) and (pointer: fine)").matches) {
   window.lenis = new Lenis({ autoRaf: true, lerp: 0.085, wheelMultiplier: 0.95, anchors: { offset: -88 } });
 }
 
@@ -37,7 +36,7 @@ if (lamp) {
       try { localStorage.setItem("theme", next); } catch { /* still holds for this page */ }
       themeChanged();
     };
-    if (!document.startViewTransition || calm.matches) return set();
+    if (!document.startViewTransition) return set();
     root.classList.add("switching");
     document.startViewTransition(set).finished.finally(() => root.classList.remove("switching"));
   });
@@ -56,7 +55,7 @@ addEventListener("scroll", header, { passive: true });
 header();
 
 // ---- the walk into the room (walk.js, home page only) ----
-if (walk && window.startWalk && !calm.matches && !navigator.connection?.saveData) {
+if (walk && window.startWalk && !navigator.connection?.saveData) {
   walkReady = startWalk(walk, { isDark, onSheet: (on) => top_.classList.toggle("glass", on) }) ?? walkReady;
   addEventListener("scroll", () => walk.classList.add("moved"), { once: true, passive: true });      // the cue stops once you have scrolled
 }
@@ -75,7 +74,7 @@ if (toned.length && "IntersectionObserver" in window) {
     sheet.dataset.tone = t;
     document.body.prepend(...before, sheet);
     const done = () => before.forEach((b) => b.remove());                    // the old colour stays underneath until the new one covers it
-    if (calm.matches) done(); else sheet.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: "cubic-bezier(.33, 0, .2, 1)" }).finished.then(done, () => {});
+    sheet.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: "cubic-bezier(.33, 0, .2, 1)" }).finished.then(done, () => {});
   };
   const watch = new IntersectionObserver((es) => {
     es.forEach((e) => (e.isIntersecting ? inMiddle.add(e.target) : inMiddle.delete(e.target)));
@@ -91,7 +90,7 @@ if (toned.length && "IntersectionObserver" in window) {
 // Side by side, the row starts when 60% of it is on screen and each ring follows the one before. Stacked (56rem and
 // below), each ring starts on its own as it comes into view. Nothing is hidden unless it is about to be drawn.
 const rings = $(".path-row");
-if (rings && !calm.matches && "IntersectionObserver" in window) {
+if (rings && "IntersectionObserver" in window) {
   const items = $$("li", rings), stacked = matchMedia("(max-width: 56rem)").matches;
   const draw = (li, i) => { li.style.setProperty("--i", i); li.classList.add("drawn"); };
   if (rings.getBoundingClientRect().top > innerHeight * .4) {          // still below: draw it when it arrives
@@ -106,7 +105,7 @@ if (rings && !calm.matches && "IntersectionObserver" in window) {
 }
 
 // ---- things arrive once, quietly ----
-if (!calm.matches && "IntersectionObserver" in window) {
+if ("IntersectionObserver" in window) {
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -12% 0px" });
   $$(".split-head, .row, .head, .cells, .cells3, .old-head, .old-lead, .pillars > li, .slab, .view-words > *, .fig-big, .fig-side > div, .close h2, .close .outer > div, .head-pic, .qgroup, .qa, .chap-head, .wait-head, .wall li, .aft .f-words, .fcard, .tied a").forEach((el) => {
     if (el.getBoundingClientRect().top < innerHeight) return;   // never hide what is already on screen

@@ -538,7 +538,7 @@ body:not(.p-home) .chap-head h2 { font-size: clamp(1.9rem, 3.1vw, 2.75rem); line
 .path-row .goal path { stroke: var(--accent); stroke-opacity: 1; stroke-width: 2.2; }
 .path-row .goal h3 { color: var(--accent); }
 /* W18: drawn in once, the way a pen goes round, when the row comes into view. site.js adds .draw-wait only where it
-   will run the drawing, so without the script, or with motion reduced, the rings are simply there. --i is a ring's
+   will run the drawing, so without the script the rings are simply there. --i is a ring's
    place in the row: each starts .18s after the one before; its joining line, words and caption follow it. */
 .path-row.draw-wait path { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
 .path-row.draw-wait :is(h3, .path-line, .path-here) { opacity: 0; }
@@ -686,42 +686,39 @@ body[data-tone] .top:not([data-tone], .past) { background: var(--tone); }
   .wide td::before, .a td::before, .ftable td::before { content: attr(data-label); display: block; font-size: .8125rem; color: var(--ink); }
 }
 
-/* ---- motion, only for people who want it ---- */
-@media (prefers-reduced-motion: no-preference) {
-  @view-transition { navigation: auto; }
-  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; }
-  .head-shot .shot { view-transition-name: shot; }
-  ::view-transition-group(shot) { animation-duration: 620ms; animation-timing-function: var(--out); }
-  ::view-transition-old(shot), ::view-transition-new(shot) { height: 100%; object-fit: cover; overflow: clip; border-radius: 26px; }
-  .switching::view-transition-old(root), .switching::view-transition-new(root) { animation-duration: 900ms; animation-timing-function: ease-in-out; }
-  .arrive { opacity: 0; translate: 0 24px; transition: opacity 1s var(--out), translate 1.2s var(--out); }
-  .arrive.in { opacity: 1; translate: 0 0; }
-  /* questions open and close smoothly where the browser can animate to auto height */
-  @supports (interpolate-size: allow-keywords) {
-    :root { interpolate-size: allow-keywords; }
-    .fold::details-content { block-size: 0; overflow-y: clip; transition: block-size .5s var(--out), content-visibility .5s allow-discrete; }
-    .fold[open]::details-content { block-size: auto; }
-  }
-  .row.arrive:nth-child(2) { transition-delay: 70ms; } .row.arrive:nth-child(3) { transition-delay: 140ms; }
-  .walk-cue::after { animation: cue 2.4s 2 var(--move); }      /* twice, then still: a cue, not a loop (W19) */
-  .walk.moved .walk-cue::after { animation: none; }
-  /* Tied to the scroll itself, and only transforms, so the browser runs it without the page's help. Elsewhere the pictures are simply still. */
-  @supports (animation-timeline: view()) {
-    .wall .shot img, .aft .shot img, .wait-pic .shot img { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
-    .wait-pic { animation: grow linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
-    @media (min-width: 56.01rem) {
-      .stack { timeline-scope: --s2, --s3, --s4; }
-      .st:nth-child(2) .f-words { view-timeline: --s2; } .st:nth-child(3) .f-words { view-timeline: --s3; } .st:nth-child(4) .f-words { view-timeline: --s4; }
-      .st:nth-child(1) .shot { animation-timeline: --s2; } .st:nth-child(2) .shot { animation-timeline: --s3; } .st:nth-child(3) .shot { animation-timeline: --s4; }
-      .st:nth-child(-n + 3) .shot { animation-name: under; animation-timing-function: linear; animation-fill-mode: both; animation-range: entry 20% entry 100%; }
-    }
+/* ---- motion: the same for everyone, whatever the system's reduced-motion setting (the owner, 22 December 2026) ---- */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 240ms; }
+.head-shot .shot { view-transition-name: shot; }
+::view-transition-group(shot) { animation-duration: 620ms; animation-timing-function: var(--out); }
+::view-transition-old(shot), ::view-transition-new(shot) { height: 100%; object-fit: cover; overflow: clip; border-radius: 26px; }
+.switching::view-transition-old(root), .switching::view-transition-new(root) { animation-duration: 900ms; animation-timing-function: ease-in-out; }
+.arrive { opacity: 0; translate: 0 24px; transition: opacity 1s var(--out), translate 1.2s var(--out); }
+.arrive.in { opacity: 1; translate: 0 0; }
+/* questions open and close smoothly where the browser can animate to auto height */
+@supports (interpolate-size: allow-keywords) {
+  :root { interpolate-size: allow-keywords; }
+  .fold::details-content { block-size: 0; overflow-y: clip; transition: block-size .5s var(--out), content-visibility .5s allow-discrete; }
+  .fold[open]::details-content { block-size: auto; }
+}
+.row.arrive:nth-child(2) { transition-delay: 70ms; } .row.arrive:nth-child(3) { transition-delay: 140ms; }
+.walk-cue::after { animation: cue 2.4s 2 var(--move); }      /* twice, then still: a cue, not a loop (W19) */
+.walk.moved .walk-cue::after { animation: none; }
+/* Tied to the scroll itself, and only transforms, so the browser runs it without the page's help. Elsewhere the pictures are simply still. */
+@supports (animation-timeline: view()) {
+  .wall .shot img, .aft .shot img, .wait-pic .shot img { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+  .wait-pic { animation: grow linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; }
+  @media (min-width: 56.01rem) {
+    .stack { timeline-scope: --s2, --s3, --s4; }
+    .st:nth-child(2) .f-words { view-timeline: --s2; } .st:nth-child(3) .f-words { view-timeline: --s3; } .st:nth-child(4) .f-words { view-timeline: --s4; }
+    .st:nth-child(1) .shot { animation-timeline: --s2; } .st:nth-child(2) .shot { animation-timeline: --s3; } .st:nth-child(3) .shot { animation-timeline: --s4; }
+    .st:nth-child(-n + 3) .shot { animation-name: under; animation-timing-function: linear; animation-fill-mode: both; animation-range: entry 20% entry 100%; }
   }
 }
 @keyframes settle { from { transform: scale(1.05) translateY(-1.8%); } to { transform: scale(1.05) translateY(1.8%); } }
 @keyframes grow { from { transform: scale(.9); } to { transform: none; } }
 @keyframes under { to { transform: scale(.92); } }
 @keyframes cue { from { background-position: 0 100%; } to { background-position: 0 -100%; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 
 @media print {
   :root { color-scheme: light !important; }

@@ -106,7 +106,7 @@ Calm and exact; nothing bounces. Only transforms, opacity and canvas drawing mov
 - **Clips** show our own play button. The browser's control bar covers the picture, and takes over once the clip plays.
 - **Switching theme** first fetches and decodes the other theme's pictures on screen, then cross-fades.
 - **Questions** open to their height smoothly where the browser supports it.
-- **Reduced motion, data saver, or no WebGL 2** shows the still room and every line of the sheet as a plain page.
+- **Data saver, no WebGL 2, or no script** shows the still room and every line of the sheet as a plain page. The system's reduced-motion setting no longer turns motion off: the site moves the same for everyone (the owner, 22 December 2026).
 
 **How smooth:** `node tools/smooth.mjs light` (or `dark`) scrolls the home page with a mouse wheel and times every frame. On 8 December 2026, on a laptop's built-in graphics (Intel Iris Xe, 1440 × 900, 18 runs at 2× and 4 at 1×, both themes), 21 of 22 runs of the walk had no frame over 18 ms; the other had two slow ones. 16.7 ms is 60 frames a second. The card itself spends about 9 ms on a frame. While you move, the room is drawn with at most two million pixels; when the camera settles, at the screen's full resolution. A slower computer gets fewer pixels in motion.
 
