@@ -84,7 +84,7 @@
   const FULL = `#version 300 es
     void main() { gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4.0 - 1.0, 0.0, 1.0); }`;
   const BLEND = `#version 300 es
-    precision highp float; uniform sampler2D a, b; uniform highp sampler2D da, db; uniform float t; out vec4 o;${SHADE}
+    precision highp float; uniform sampler2D a, b; uniform highp sampler2D da, db; uniform float t, dim, held; uniform vec4 page; out vec4 o;${SHADE}
     void main() {
       ivec2 p = ivec2(gl_FragCoord.xy);
       vec4 A = texelFetch(a, p, 0), B = texelFetch(b, p, 0);
@@ -94,7 +94,12 @@
       wb *= 1.0 - smoothstep(1.05, 1.15, na / nb) * smoothstep(.5, .9, A.a) * smoothstep(0.0, .12, 1.0 - t);
       vec3 c = wa + wb > 0.0 ? (A.rgb * wa + B.rgb * wb) / (wa + wb) : vec3(.07, .05, .035);
       float grain = fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(.06711, .005837)))) - .5;          // half a shade of 256: keeps gradients smooth through the blend
-      o = vec4(shaded(c, 1.0) + grain / 255.0, 1.0);
+      // At night the desk is lamp-lit, not daylit (W16): the room dims by dim, the paper by a little over half of it,
+      // so the words on it keep their contrast. page is the paper's rectangle, as shares of the screen from the top left.
+      vec2 q = vec2(gl_FragCoord.x, screen.y - gl_FragCoord.y) / screen.xy;
+      float on = smoothstep(page.x - .03, page.x + .03, q.x) * (1.0 - smoothstep(page.z - .03, page.z + .03, q.x))
+               * smoothstep(page.y - .03, page.y + .03, q.y) * (1.0 - smoothstep(page.w - .03, page.w + .03, q.y)) * held;      // only once the camera is over it
+      o = vec4((shaded(c, 1.0) + grain / 255.0) * (1.0 - dim * mix(1.0, .55, on)), 1.0);
     }`;
 
   function makeRoom(canvas) {
@@ -164,7 +169,7 @@
       shape: (bmp) => texture(gl.NEAREST, gl.NEAREST, () => fill(bmp)),
       free: (t) => gl.deleteTexture(t),
       /** One frame: up to two stills from where the camera is, blended, then your chair in front. coarse: 2 for half the cells. most: the pixels it may use. shade: how much, and ten rems in canvas pixels. */
-      draw(eye, a, b, t, chairs, coarse, most, [shade, tall]) {
+      draw(eye, a, b, t, chairs, coarse, most, [shade, tall], [dim, page, held] = [0, [0, 0, 0, 0], 0]) {
         const k = Math.min(1, Math.sqrt(most / (W * H))), w = Math.round(W * k), h = Math.round(H * k);
         if (k === 1) full ??= buffers(W, H);
         else if (quick?.w !== w || quick.h !== h) { drop(quick); quick = buffers(w, h); }
@@ -193,6 +198,9 @@
         gl.uniform1f(blend.u("t"), t);
         for (const prog of [blend, chair]) { gl.useProgram(prog.p); gl.uniform3f(prog.u("screen"), w, h, tall * k); gl.uniform1f(prog.u("shade"), shade); }
         gl.useProgram(blend.p);
+        gl.uniform1f(blend.u("dim"), dim);
+        gl.uniform4f(blend.u("page"), ...page);
+        gl.uniform1f(blend.u("held"), held);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -271,7 +279,8 @@
     // most two million pixels and half the cells: nobody can see the difference in motion, and it more than halves the work.
     // A computer that still can't keep 60 frames a second gets fewer. Text is never on the canvas, so it always stays sharp.
     const scale = Math.min(devicePixelRatio || 1, 2), tenRems = 10 * parseFloat(getComputedStyle(document.documentElement).fontSize);
-    let budget = 1.9e6, slow = 0, timed = 0, lastT = 0, lastLoad = 0, calm = 0, wasFine = false;
+    let budget = 1.9e6, slow = 0, timed = 0, lastT = 0, lastLoad = 0, calm = 0, wasFine = false, page = [0, 0, 0, 0];
+    const NIGHT = .45;                                                        // how much the room dims at the desk, at night (W16)
     const fit = () => {
       const box = walk.querySelector(".walk-pin").getBoundingClientRect();
       W = canvas.width = Math.round(box.width * scale);
@@ -281,6 +290,7 @@
       const iw = Math.max(box.width, box.height * WIDE), ih = iw / WIDE, x = (box.width - iw) / 2, y = (box.height - ih) / 2;
       const l = Math.max(0, x + iw * paper[0]), t = Math.max(0, y + ih * paper[1]), r = Math.min(box.width, x + iw * paper[2]), u = Math.min(box.height, y + ih * paper[3]);
       sheet.style.cssText = `left:${l}px;top:${t}px;width:${r - l}px;height:${u - t}px`;
+      page = [l / box.width, t / box.height, r / box.width, u / box.height];
       dirty = true;
     };
     const draw = (fine) => {
@@ -296,7 +306,8 @@
         chairs.push({ part: S.chairs[j], key: C[j], fade: 1 });                // whole, down to its feet, which the next one cuts off
         if (C[j + 1]) chairs.push({ part: S.chairs[j + 1], key: C[j + 1], fade: smooth(.3, .75, (p - C[j].at) / (C[j + 1].at - C[j].at)) });
       }
-      R.draw(eye, a, b, !b ? 0 : !a ? 1 : smooth(.12, .72, s), chairs, fine ? 1 : 2, fine ? Infinity : budget, [1 - smooth(.56, .66, p), tenRems * scale]);
+      const night = theme() === "dark" ? NIGHT * smooth(K.at(-3).at, K.at(-2).at, p) : 0;      // from your seat to the turn towards the desk
+      R.draw(eye, a, b, !b ? 0 : !a ? 1 : smooth(.12, .72, s), chairs, fine ? 1 : 2, fine ? Infinity : budget, [1 - smooth(.56, .66, p), tenRems * scale], [night, page, smooth(K.at(-2).at, K.at(-1).at, p)]);
       if (!canvas.classList.contains("ready")) { canvas.classList.add("ready"); setTimeout(() => canvas.classList.add("done"), 500); }
     };
     const speak = () => {                                                     // the lines and the sheet follow the scroll on their own

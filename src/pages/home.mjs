@@ -45,7 +45,7 @@ export default {
     <p class="path-promise">${gap.promise}</p>
   </div>
   <ol class="path-row">${milestones.map((m, i) => `<li${i === 0 ? ' class="here"' : ""}${i === milestones.length - 1 ? ' class="goal"' : ""}>
-    ${i === 0 ? '<p class="path-here">You are here</p>' : ""}<div class="path-ring"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><path d="${m.ring}"/></svg><h3>${m.name}</h3></div>
+    ${i === 0 ? '<p class="path-here">You are here</p>' : ""}<div class="path-ring"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><path pathLength="1" d="${m.ring}"/></svg><h3>${m.name}</h3></div>
     <p class="path-line">${m.line}</p></li>`).join("")}</ol>
 </div></section>
 

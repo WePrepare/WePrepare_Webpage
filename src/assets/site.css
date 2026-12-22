@@ -148,6 +148,8 @@ a:hover { text-decoration-color: currentColor; }
 .walk-cue::after { content: ""; display: inline-block; width: 1px; height: 2.6rem; margin-left: .9rem; vertical-align: middle; background: linear-gradient(currentColor 40%, transparent 40%) 0 0 / 100% 200%; }
 .sheet { color: #171c1a; display: flex; flex-direction: column; justify-content: center; padding: clamp(1.25rem, 4.6vw, 5rem); }
 .sheet-who { font-size: .875rem; font-weight: 500; color: #5a625d; margin-bottom: .35rem; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .live .sheet-who { color: #3a423e; } }
+[data-theme="dark"] .live .sheet-who { color: #3a423e; }      /* the paper is dimmer at night (W16); this keeps 4.5:1 */
 .sheet-q { font-family: var(--voice); font-size: clamp(1.25rem, 1.75vw, 1.625rem); line-height: 1.45; max-width: 36em; color: #3a423e; }
 .sheet-a, .sheet-c { margin-top: clamp(1.25rem, 4.4svh, 2.6rem); }
 .sheet-said { font-family: var(--voice); font-weight: 400; font-size: clamp(1.6rem, 2.95vw, 2.75rem); line-height: 1.3; letter-spacing: -.018em; text-wrap: pretty; }
@@ -535,11 +537,27 @@ body:not(.p-home) .chap-head h2 { font-size: clamp(1.9rem, 3.1vw, 2.75rem); line
 .path-row .here path { stroke: var(--accent); stroke-opacity: 1; }
 .path-row .goal path { stroke: var(--accent); stroke-opacity: 1; stroke-width: 2.2; }
 .path-row .goal h3 { color: var(--accent); }
+/* W18: drawn in once, the way a pen goes round, when the row comes into view. site.js adds .draw-wait only where it
+   will run the drawing, so without the script, or with motion reduced, the rings are simply there. --i is a ring's
+   place in the row: each starts .18s after the one before; its joining line, words and caption follow it. */
+.path-row.draw-wait path { stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+.path-row.draw-wait :is(h3, .path-line, .path-here) { opacity: 0; }
+.path-row.draw-wait li:not(:last-child)::after { transform: scaleX(0); transform-origin: left center; }
+.path-row.draw-wait li.drawn path { animation: pen .9s var(--out) calc(var(--i, 0) * .18s) both; }
+.path-row.draw-wait li.drawn::after { animation: join .3s var(--out) calc(var(--i, 0) * .18s + .9s) both; }
+.path-row.draw-wait li.drawn :is(h3, .path-here) { animation: words .4s var(--out) calc(var(--i, 0) * .18s + .9s) both; }
+.path-row.draw-wait li.drawn .path-line { animation: words .4s var(--out) calc(var(--i, 0) * .18s + .98s) both; }
+@keyframes pen { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes join { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes words { from { opacity: 0; } to { opacity: 1; } }
 @media (max-width: 56rem) {
   .path-row { --d: 7.75rem; grid-template-columns: minmax(0, 1fr); gap: 0; }
   .path-row li { grid-template-columns: var(--d) minmax(0, 1fr); justify-items: start; align-items: center; column-gap: 1.25rem; padding: 0 0 2.25rem; text-align: left; }
   .path-row li:first-child { padding-top: 1.6rem; }
   .path-row li:not(:last-child)::after { top: auto; bottom: .55rem; left: calc(var(--d) / 2); width: 1.6px; height: 1.15rem; }
+  .path-row.draw-wait li:not(:last-child)::after { transform: scaleY(0); transform-origin: center top; }
+  .path-row.draw-wait li.drawn::after { animation-name: join-down; }
+  @keyframes join-down { from { transform: scaleY(0); } to { transform: scaleY(1); } }
   .path-here { top: 0; left: 0; }
   .path-ring h3 { width: 72%; font-size: .8125rem; text-align: center; }
   .path-line { max-width: none; }
@@ -685,7 +703,8 @@ body[data-tone] .top:not([data-tone], .past) { background: var(--tone); }
     .fold[open]::details-content { block-size: auto; }
   }
   .row.arrive:nth-child(2) { transition-delay: 70ms; } .row.arrive:nth-child(3) { transition-delay: 140ms; }
-  .walk-cue::after { animation: cue 2.4s infinite var(--move); }
+  .walk-cue::after { animation: cue 2.4s 2 var(--move); }      /* twice, then still: a cue, not a loop (W19) */
+  .walk.moved .walk-cue::after { animation: none; }
   /* Tied to the scroll itself, and only transforms, so the browser runs it without the page's help. Elsewhere the pictures are simply still. */
   @supports (animation-timeline: view()) {
     .wall .shot img, .aft .shot img, .wait-pic .shot img { animation: settle linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
