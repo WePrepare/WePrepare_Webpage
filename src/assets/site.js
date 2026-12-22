@@ -58,6 +58,7 @@ header();
 // ---- the walk into the room (walk.js, home page only) ----
 if (walk && window.startWalk && !calm.matches && !navigator.connection?.saveData) {
   walkReady = startWalk(walk, { isDark, onSheet: (on) => top_.classList.toggle("glass", on) }) ?? walkReady;
+  addEventListener("scroll", () => walk.classList.add("moved"), { once: true, passive: true });      // the cue stops once you have scrolled
 }
 
 // ---- the page changes colour with what is in the middle of the screen ----
@@ -84,6 +85,24 @@ if (toned.length && "IntersectionObserver" in window) {
     turn(next?.dataset.tone ?? "paper");
   }, { rootMargin: "-52% 0px -47% 0px" });
   toned.forEach((el) => watch.observe(el));
+}
+
+// ---- the five rings are drawn in, once (W18) ----
+// Side by side, the row starts when 60% of it is on screen and each ring follows the one before. Stacked (56rem and
+// below), each ring starts on its own as it comes into view. Nothing is hidden unless it is about to be drawn.
+const rings = $(".path-row");
+if (rings && !calm.matches && "IntersectionObserver" in window) {
+  const items = $$("li", rings), stacked = matchMedia("(max-width: 56rem)").matches;
+  const draw = (li, i) => { li.style.setProperty("--i", i); li.classList.add("drawn"); };
+  if (rings.getBoundingClientRect().top > innerHeight * .4) {          // still below: draw it when it arrives
+    rings.classList.add("draw-wait");
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      if (e.target === rings) items.forEach(draw); else draw(e.target, 0);
+      io.unobserve(e.target);
+    }), { threshold: .6, rootMargin: "99999px 0px 0px 0px" });      // above the screen counts as seen, so a quick scroll past never leaves one hidden
+    (stacked ? items : [rings]).forEach((el) => io.observe(el));
+  }
 }
 
 // ---- things arrive once, quietly ----
