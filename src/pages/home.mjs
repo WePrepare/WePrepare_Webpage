@@ -2,6 +2,7 @@ import { site } from "../../site.config.mjs";
 import { story, plan, recorded } from "../../data/story.mjs";
 import { tryButton, link, said, figure, fold, clip, longDate, still, figureValue, walkShots, shot } from "../components.mjs";
 import { features, groups, inGroup } from "../../data/features.mjs";
+import { gap, milestones } from "../../data/journey.mjs";
 
 const words = (f, level = 3) => `<div class="f-words"${f.group === "before" ? ` data-tone="${f.tone}"` : ""}><p class="f-name">${f.name}</p><h${level}>${f.promise}</h${level}><p class="f-line">${f.line}</p>${f.proof ? `<p class="f-proof">${f.proof}</p>` : ""}${link(f.href, `More about ${f.about}`)}</div>`;
 const chapter = (g, text) => `<div class="chap-head"><p class="eyebrow">${groups[g].label}</p><h2>${groups[g].title}</h2><p>${text}</p></div>`;
@@ -35,6 +36,17 @@ export default {
 <section class="strip-cta"><div class="outer">
   <div><h2>${site.category}</h2><p>Up to three of our ${figureValue("interviewers")} AI interviewers follow up on what you actually said. Then the notes quote you.</p></div>
   <p class="pills">${tryButton()}<a class="btn btn-line" href="/colleges/">For colleges</a></p>
+</div></section>
+
+<section class="sec path" id="path" aria-labelledby="path-h"><div class="outer">
+  <div class="path-head">
+    <p class="eyebrow">The gap</p>
+    <h2 id="path-h">${gap.problem}</h2>
+    <div><p class="path-promise">${gap.promise}</p><p>${gap.lead}</p></div>
+  </div>
+  <ol class="path-row">${milestones.map((m, i) => `<li${i === 0 ? ' class="here"' : ""}${i === milestones.length - 1 ? ' class="goal"' : ""}>
+    ${i === 0 ? '<p class="path-here">You are here</p>' : ""}<div class="path-ring"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><path d="${m.ring}"/></svg><h3>${m.name}</h3></div>
+    <p class="path-line">${m.line}</p></li>`).join("")}</ol>
 </div></section>
 
 <section class="sec wait" data-tone="powder"><div class="inner"><div class="wait-head"><p class="eyebrow">The old way</p><h2>${site.oldWay}</h2></div></div>
@@ -109,6 +121,7 @@ ${inGroup("after").map((f) => `<article class="aft" data-tone="${f.tone}"><div c
   <div class="folds">
     ${fold(ctx, "Do I need my college to sign up first?", "No. You can sign in on your own with any email address you can open. If your college runs WePrepare, use your college email.")}
     ${fold(ctx, "Which rounds can I practise?", "Technical and HR interviews, group discussions, coding and aptitude. Course vivas work when your college’s courses have been loaded.", `<p>${link("/rounds/", "What each round tests, and which to practise first")}</p>`)}
+    ${fold(ctx, "Do you help with referrals?", "Yes, for the students who prepare hardest and rank at the top. We help them land referrals at top MNCs. A referral gets you into the room; the offer letter is still yours to win.")}
     ${fold(ctx, "Do I have to speak?", "No. You can type every answer. Speaking is better practice, because saying an answer is what a real panel asks of you.")}
     ${fold(ctx, "Will I get a score?", "Not for an interview. The notes tell you what held, what was missing and how to fix it. Scores stay hidden until we have checked them against human raters. The coding round does show a mark, because tests either pass or fail.")}
     ${fold(ctx, "What happens to my voice?", "Your recorded answer is sent to a speech service to be turned into text, and we don’t keep the recording unless you ask us to.", `<p>The text goes to the AI models that run the panel. ${link("/your-data/", "See where everything goes")}</p>`)}

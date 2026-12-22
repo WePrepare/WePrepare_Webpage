@@ -8,6 +8,7 @@
 4. **What they should feel:** the quiet of the room just before it starts.
 5. **Real material:** one recorded argument about a hash map, the notes it produced, four short clips, the app's own screens.
 6. **Never:** prices, placement promises, a college's name, invented users, faked screens.
+7. **Referrals** (the team's decision, 22 December 2026): students who prepare hardest and rank at the top get help landing referrals at top MNCs. A referral is offered; an offer letter never is.
 
 ## The idea
 
@@ -18,6 +19,10 @@ Scrolling walks you in from the door, past your chair and into it, then down to 
 **Light is the morning. Dark is the same room at night, under the lamp.** Same camera, two renders.
 
 The first version (2026-12-07, morning) had flat green grounds, heavy wide type and cut-out faces. It was loud everywhere, so nothing stood out. It was thrown away the same day.
+
+## The gap and the path
+
+Straight after the walk: the problem (“College knowledge vs. industry expectations”), the promise (“Academically qualified → industry ready”) and five hand-drawn rings from where a student is to the first offer letter. The words sit inside the rings, as in the founders' sketch. The milestones live in `data/journey.mjs`, and the app's first-run Welcome walks a new student through the same five, so change both together. Drawing the rings in as you scroll comes later.
 
 ## Placement
 
