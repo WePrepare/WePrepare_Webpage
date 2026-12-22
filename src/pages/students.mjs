@@ -28,7 +28,6 @@ ${qa(ctx, "What do the notes say?", "For each question: what you got right, what
 <section class="band">${clip(ctx, "mentor")}</section>
 ${qa(ctx, "What else is there besides the interview?", "Ways to aim it at your own goal beforehand, and ways to see what to fix afterwards. The rounds themselves are on their own page.",
   `${featureTable([...inGroup("before"), ...inGroup("after")])}<p>${link("/features/", `All ${features.length} features, with pictures`)}</p>`)}
-<section class="band"><div class="tied">${["roadmap", "resume", "github-projects", "communication-coach", "mentor", "reports"].map((id) => `<a href="${feature(id).href}">${shot(feature(id), "(max-width: 40rem) 92vw, 24rem")}<span>${feature(id).name}</span></a>`).join("")}</div></section>
 ${qa(ctx, "Where should I start?", "Start from what’s coming next for you. One short session on the right thing beats an evening of reading.",
   table(["What’s coming", "Start with", "Then"], [
     ["A drive in a few days", "A 30-minute interview from the company’s job description", "Redo the two weakest questions the next day"],

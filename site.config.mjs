@@ -73,11 +73,13 @@ export const site = {
 
   founders: [
     // `bio` is one line each, used as the author credential on every page they write. Still to be written by them.
-    // `linkedin` is each founder's own profile. It goes on their Person in the structured data, not on the Organization.
+    // `built` and `thinks` are one line each on /about/: what they build at WePrepare, and what WePrepare means to them.
+    // Each founder writes their own. Until then /about/ shows a placeholder (the owner's decision, 22 December 2026).
+    // `linkedin` and `github` are each founder's own profiles. They go on their Person in the structured data, not on the Organization.
     // No personal email addresses on a public page: people write to `teamEmail`.
-    { name: "Ansh Bajpai", title: "Co-founder", bio: "", linkedin: "https://www.linkedin.com/in/ansh-bajpai-95237232b/" },
-    { name: "Abhinav Nair", title: "Co-founder", bio: "", linkedin: "https://www.linkedin.com/in/abhinav2825/" },
-    { name: "GS Adithya Krishna", title: "Co-founder", bio: "", linkedin: "https://www.linkedin.com/in/gsadithyakrishna/" },
+    { name: "Ansh Bajpai", title: "Co-founder", bio: "", built: "", thinks: "", linkedin: "https://www.linkedin.com/in/ansh-bajpai-95237232b/", github: "https://github.com/AnshBajpai05" },
+    { name: "Abhinav Nair", title: "Co-founder", bio: "", built: "", thinks: "", linkedin: "https://www.linkedin.com/in/abhinav2825/", github: "https://github.com/Ohyesabhi28" },
+    { name: "GS Adithya Krishna", title: "Co-founder", bio: "", built: "", thinks: "", linkedin: "https://www.linkedin.com/in/gsadithyakrishna/", github: "https://github.com/ADI-KRISH" },
   ],
   profiles: ["https://github.com/WePrepare"],
   locale: "en-IN",
