@@ -22,7 +22,7 @@ The first version (2026-12-07, morning) had flat green grounds, heavy wide type 
 
 ## The gap and the path
 
-Straight after the walk: the problem (“College knowledge vs. industry expectations”), the promise (“Academically qualified → industry ready”) and five hand-drawn rings from where a student is to the first offer letter. The words sit inside the rings, as in the founders' sketch. The milestones live in `data/journey.mjs`, and the app's first-run Welcome walks a new student through the same five, so change both together. Drawing the rings in as you scroll comes later.
+Straight after the walk: the problem (“College knowledge vs. industry expectations”), the promise (“Academically qualified → industry ready”) and five tickets hanging from one line, from where a student is to the first offer letter. The milestones live in `data/journey.mjs`, and the app's first-run Welcome walks a new student through the same five, so change both together.
 
 ## Placement
 
@@ -102,6 +102,7 @@ Calm and exact; nothing bounces. Only transforms, opacity and canvas drawing mov
 - **The page's colour** changes by laying a full-screen sheet of the new colour over the old one and fading it in. Animating the body's background instead would repaint every word on the screen.
 - **The sliding pictures** are only `position: sticky`. Where the browser can tie an animation to the scroll, the picture underneath also steps back a little, and others drift inside their frames. These are transforms, run without the page's script.
 - **A picture you click** grows into the top of the page it opens, in browsers that can do that between pages.
+- **The path** on the home page is five tickets on one line. The line runs across and each ticket flips down from it, once; the last one catches a shine. The three cards under the old way rise in turn, then their tags are stamped on.
 - **Lines** arrive and leave on their own clock (opacity and a short rise), so a fast scroll never leaves one half-drawn.
 - **Clips** show our own play button. The browser's control bar covers the picture, and takes over once the clip plays.
 - **Switching theme** first fetches and decodes the other theme's pictures on screen, then cross-fades.

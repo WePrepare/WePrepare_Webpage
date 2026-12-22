@@ -93,12 +93,12 @@ if (toned.length && "IntersectionObserver" in window) {
   toned.forEach((el) => watch.observe(el));
 }
 
-// ---- the five rings are drawn in, once (W18) ----
-// Side by side, the row starts when 60% of it is on screen and each ring follows the one before. Stacked (56rem and
-// below), each ring starts on its own as it comes into view. Nothing is hidden unless it is about to be drawn.
+// ---- the five tickets flip down from their line, once (W18) ----
+// Side by side, the row starts when 60% of it is on screen and each ticket follows the one before. Stacked (70rem and
+// below), each ticket starts on its own as it comes into view. Nothing is hidden unless it is about to be drawn.
 const rings = $(".path-row");
 if (rings && "IntersectionObserver" in window) {
-  const items = $$("li", rings), stacked = matchMedia("(max-width: 56rem)").matches;
+  const items = $$("li", rings), stacked = matchMedia("(max-width: 70rem)").matches;
   const draw = (li, i) => { li.style.setProperty("--i", i); li.classList.add("drawn"); };
   if (rings.getBoundingClientRect().top > innerHeight * .4) {          // still below: draw it when it arrives
     rings.classList.add("draw-wait");

@@ -45,17 +45,16 @@ export default {
     <p class="path-promise">${gap.promise}</p>
   </div>
   <ol class="path-row">${milestones.map((m, i) => `<li${i === 0 ? ' class="here"' : ""}${i === milestones.length - 1 ? ' class="goal"' : ""}>
-    ${i === 0 ? '<p class="path-here">You are here</p>' : ""}<div class="path-ring"><svg viewBox="0 0 200 200" aria-hidden="true" focusable="false"><path pathLength="1" d="${m.ring}"/></svg><h3>${m.name}</h3></div>
-    <p class="path-line">${m.line}</p></li>`).join("")}</ol>
+    <div class="tick"><p class="tick-n">Step ${i + 1}</p><h3>${m.name}</h3><p class="path-line">${m.line}</p>${i === 0 ? '<p class="path-here">You are here</p>' : ""}</div></li>`).join("")}</ol>
 </div></section>
 
 <section class="sec wait" data-tone="powder"><div class="inner"><div class="wait-head"><p class="eyebrow">The old way</p><h2>${site.oldWay}</h2></div></div>
   <div class="wait-pic">${shot("waiting", "(max-width: 84rem) 100vw, 84rem")}</div>
   <div class="inner"><p class="old-lead">${site.whyNow}</p>
   <ul class="cells3">
-    <li><b>Mock rounds with seniors and faculty</b><span>The closest thing to the day. But evenings are few, and many students get one turn, or none.</span></li>
-    <li><b>Question lists and chatbots</b><span>They ask, and they answer. They don’t come back at the sentence you got wrong.</span></li>
-    <li><b>Practising alone</b><span>You can’t hear the sentence that gives you away, or be asked why.</span></li>
+    <li><em>Too few turns</em><b>Mock rounds with seniors and faculty</b><span>The closest thing to the day. But evenings are few, and many students get one turn, or none.</span></li>
+    <li><em>No follow-up</em><b>Question lists and chatbots</b><span>They ask, and they answer. They don’t come back at the sentence you got wrong.</span></li>
+    <li><em>No one asks why</em><b>Practising alone</b><span>You can’t hear the sentence that gives you away, or be asked why.</span></li>
   </ul></div>
 </section>
 
