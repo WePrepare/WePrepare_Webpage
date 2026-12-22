@@ -2,7 +2,7 @@ import { qa, steps, list, table, link, shot } from "../components.mjs";
 
 export default {
   path: "/colleges/",
-  title: "Mock interview practice for a whole placement batch",
+  title: "Mock interviews for a whole placement batch",
   ogTitle: "Run more mock panels than you have panellists",
   section: "For colleges",
   description: "For placement officers: what WePrepare gives a batch, what you can and can't see today, what setup takes, and how a pilot would run.",

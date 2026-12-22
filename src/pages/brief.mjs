@@ -28,7 +28,7 @@ ${table(["A pilot asks for", "Detail"], [
   ["Measured by", "Whether students practise, and whether teachers agree with the notes. Placement results can’t be shown in six weeks"],
 ])}
 <p class="brief-limits"><b>Know before you decide.</b> WePrepare is new. No college has used it yet, the panel speaks English only, and scores for interviews stay hidden until they’ve been checked against human raters.</p>
-<p class="brief-foot">${site.founders.filter((f) => f.email).map((f) => `${f.name}, ${f.title.toLowerCase()}: <a href="mailto:${f.email}">${f.email}</a>`).join("<br>")}</p>
+<p class="brief-foot">${site.founders.map((f) => f.name).join(", ").replace(/, ([^,]+)$/, " and $1")}, co-founders: <a href="mailto:${site.teamEmail}">${site.teamEmail}</a></p>
 </div>
 <p class="pair no-print"><button class="btn btn-main" type="button" data-print hidden>Print or save as PDF</button> <a class="more" href="/colleges/">Read the full college page</a></p></div>`,
 };

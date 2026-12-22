@@ -5,7 +5,7 @@ import { story } from "../../data/story.mjs";
 export default {
   path: "/students/",
   tone: "green",
-  title: "Interview practice for students facing campus placements",
+  title: "Placement interview practice for students",
   ogTitle: "Your first panel shouldn’t be on the day it counts",
   section: "For students",
   description: "Practise with an AI interview panel before your placement drive. What a session is like, what the notes say, what you need, and who sees your answers.",

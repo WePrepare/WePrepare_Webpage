@@ -9,7 +9,7 @@ export const rounds = [
     slug: "technical-interview",
     name: "Technical interview",
     line: "A panel on your subjects, your resume or a job description. It follows up on your answer, and gets harder when you do well.",
-    title: "Practise a technical interview for campus placements",
+    title: "Technical interview practice for placements",
     description: "How to practise a technical interview with an AI panel: what it asks, how follow-ups work, what the notes say, and what it can't judge.",
     lead: "You know how a hash map works. Then someone asks what happens when two keys collide, and you hear yourself say something you’d never write down.",
     sections: (ctx) => [
@@ -77,7 +77,7 @@ export const rounds = [
     slug: "group-discussion",
     name: "Group discussion",
     line: "AI participants who take a side and answer you by name. Your friends can join too.",
-    title: "Practise a group discussion for campus placements",
+    title: "Group discussion practice for placements",
     description: "How to practise a group discussion with AI participants: how to come in, what the report shows about your part, and what differs from a real GD.",
     lead: "The topic is read out. Six people start at once. You have two good points, and when a gap comes the group has already moved on.",
     sections: (ctx) => [
@@ -140,7 +140,7 @@ export const rounds = [
     slug: "coding-round",
     name: "Coding round",
     line: "An editor, hidden tests, and an interviewer who asks about line 7.",
-    title: "Practise a coding round where you explain as you type",
+    title: "Coding round practice: explain as you type",
     description: "How to practise a coding interview with hidden tests and an interviewer who asks about your code as you write it, plus the languages it can run.",
     lead: "You’ve solved two hundred problems in silence. In the interview someone says, “Talk me through it,” and your fingers stop.",
     sections: (ctx) => [
@@ -215,7 +215,7 @@ ${tied(f)}
 
 const hub = {
   path: "/rounds/",
-  title: "Every round of a campus placement drive, and how to practise it",
+  title: "Every placement round, and how to practise it",
   ogTitle: "Every round of a campus placement drive",
   section: "Rounds",
   description: "Technical and HR interviews, group discussions, vivas, coding and aptitude: what each round of a campus placement drive tests and how to practise it.",

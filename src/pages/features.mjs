@@ -4,7 +4,7 @@ import { features, groups, inGroup, feature } from "../../data/features.mjs";
 // One entry per feature that has no page elsewhere (the rounds and the notes do). Every claim was checked against the app's code.
 const pages = {
   "roadmap": {
-    title: "A roadmap from your career goal to your first interview",
+    title: "From career goal to first interview: a roadmap",
     description: "Pick one of 63 career roles and a date, and get the topics in the order they build on each other, with hours, dates and interviews aimed at the goal.",
     lead: "“I want to be a backend developer by March.” It is a good sentence, and on Monday morning it doesn’t tell you what to open first.",
     sections: (ctx) => [
@@ -40,7 +40,7 @@ const pages = {
     ],
   },
   "resume": {
-    title: "Find the resume lines an interviewer will ask about",
+    title: "Resume lines an interviewer will ask about",
     description: "Upload your resume and see each claim you may have to defend, the one to fix first, likely questions and warning signs. There is no resume score.",
     lead: "You wrote “reduced response time by 75%” at two in the morning. Somebody is going to ask you how you measured it.",
     sections: (ctx) => [
@@ -95,7 +95,7 @@ const pages = {
     ],
   },
   "github-projects": {
-    title: "Interview questions about your own GitHub project",
+    title: "Interview questions on your own GitHub project",
     description: "Give it a GitHub project and it finds up to 12 decisions in your code, each with its file and line and four questions. It never runs or judges the code.",
     lead: "“Walk me through your project” is the easy part. Then they open a file, point at a number, and ask why it isn’t ten times bigger.",
     sections: (ctx) => [
@@ -117,7 +117,7 @@ const pages = {
     ],
   },
   "communication-coach": {
-    title: "Fillers, pauses and pace: how your spoken answers sound",
+    title: "Communication coach: fillers, pauses and pace",
     description: "A communication coach that counts the ums, long pauses and pace in your spoken interview answers, picks one habit, and gives short spoken drills for it.",
     lead: "You knew the answer. It began eleven seconds in, after two ums and a story about your second year.",
     sections: (ctx) => [
@@ -144,7 +144,7 @@ const pages = {
     ],
   },
   "mentor": {
-    title: "An AI mentor who talks you through your last interview",
+    title: "An AI mentor for your last interview",
     description: "After your practice interviews, an AI mentor goes through what held, the one thing to fix and at most three steps, and asks next time whether you did them.",
     lead: "The notes are honest and there are twelve of them. What you want is somebody to say which one matters.",
     sections: (ctx) => [
@@ -167,7 +167,7 @@ const pages = {
     ],
   },
   "skill-graph": {
-    title: "A record of what you’ve shown, and questions that come back",
+    title: "Skill graph: what you’ve shown, asked again",
     description: "WePrepare keeps what you showed on 323 concepts with the answer behind each mark, brings weak ones back later, and keeps your questions to try again.",
     lead: "Three weeks ago you got hash collisions wrong, read about them once, and never thought of them again. Somebody should have.",
     sections: (ctx) => [
@@ -232,7 +232,7 @@ const card = (f) => `<article class="fcard" id="${f.id}"><a href="${f.href}" tab
 
 const hub = {
   path: "/features/",
-  title: "Everything WePrepare does, and what it doesn’t do",
+  title: "Every feature, and what it doesn’t do",
   ogTitle: "Every feature, and what it won’t do",
   section: "Features",
   description: "All fifteen WePrepare features: roadmap, resume, job description and GitHub questions, six practice rounds, notes, coach, mentor, skill graph and reports.",
