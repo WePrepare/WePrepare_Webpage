@@ -30,7 +30,7 @@ export const milestones = [
   },
   {
     name: "Tell us where you are",
-    line: "Link LeetCode, Codeforces and GitHub, and add your grades. An A+ in operating systems means hard OS questions from your first interview.",
+    line: "Link LeetCode, Codeforces and GitHub, and add your grades as they are. A low mark is never held against you: your answers decide what comes next.",
   },
   {
     name: "Have us handle your prep",
