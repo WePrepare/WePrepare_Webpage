@@ -38,6 +38,7 @@ for (const p of site.pillars) {
   if (!(p.proof?.quote?.trim() && p.proof?.who) && !figures[p.proof?.figure]) problems.push(`pillar ${p.label} has no proof (a quote with who said it, or a figure)`);
 }
 for (const f of site.founders) if (!f.bio) warnings.push(`${f.name} has no one-line bio yet, so pages are signed by the team`);
+for (const f of site.founders) for (const [k, what] of [["built", "what they build"], ["thinks", "what WePrepare means to them"]]) if (!f[k]) warnings.push(`${f.name} has no line yet for ${what}, so /about/ shows a placeholder`);
 if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(site.teamEmail ?? "")) problems.push("site.teamEmail is missing: the contact form, the footer and /brief/ would have nowhere to send to");
 
 // ---- pages ----
@@ -56,7 +57,7 @@ const stamp = (s) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${(s % 60).
 for (const c of Object.values(clips))
   writeFileSync(join(dist, `assets/video/${c.file}.vtt`), "WEBVTT\n\n" + c.lines.map(([a, b, who, t]) => `${stamp(a)} --> ${stamp(b)}\n<v ${who}>${who}: ${t}`).join("\n\n") + "\n");
 
-const org = { "@type": "Organization", "@id": site.url + "/#org", name: site.name, url: site.url + "/", description: site.description, logo: site.url + "/assets/img/icon-180.png", sameAs: site.profiles, contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: site.teamEmail, url: site.url + "/contact/", availableLanguage: "English" }, founder: site.founders.map((f) => ({ "@type": "Person", name: f.name, jobTitle: f.title, ...(f.linkedin ? { sameAs: [f.linkedin] } : {}) })) };
+const org = { "@type": "Organization", "@id": site.url + "/#org", name: site.name, url: site.url + "/", description: site.description, logo: site.url + "/assets/img/icon-180.png", sameAs: site.profiles, contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: site.teamEmail, url: site.url + "/contact/", availableLanguage: "English" }, founder: site.founders.map((f) => ({ "@type": "Person", name: f.name, jobTitle: f.title, ...(f.linkedin || f.github ? { sameAs: [f.linkedin, f.github].filter(Boolean) } : {}) })) };
 const built = [];
 // The address of a feature's picture, morning light, at a size search engines like.
 const imageUrl = (f) => `${site.url}/assets/${f.pic.dir ?? "feature"}/${f.pic.name ?? f.pic}-light-${process.env.DRAFT_PICTURES && !f.pic.dir ? "900" : "1920"}.webp`;
