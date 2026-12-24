@@ -15,7 +15,7 @@ npm run build
 
 ## Hosting
 
-Live at https://weprepare.tech, on Render behind Cloudflare. Render reads `render.yaml`, and every push to main goes online in about a minute. weprepare.tech reaches Render through Cloudflare, which forwards to Render's own weprepare.onrender.com address, so that address stays on; a visitor who lands on it is sent to the same page on weprepare.tech (`site.js`), and every canonical link names weprepare.tech. The app isn't online yet, so the main button says "Ask for early access" and goes to `/try/`, where a student asks for a place by email.
+Live at https://weprepare.tech, on Render behind Cloudflare. Render reads `render.yaml`, and every push to main goes online in about a minute. weprepare.tech reaches Render through Cloudflare, which forwards to Render's own weprepare.onrender.com address, so that address stays on; a visitor who lands on it is sent to the same page on weprepare.tech (`site.js`), and every canonical link names weprepare.tech. The app is online at app.weprepare.tech, so the main button says "Try an interview" and goes to its sign-in page; old links to `/try/` forward there.
 
 The security headers are in `render.yaml` too. The Content-Security-Policy is only reported for now. The build refuses an inline script that the policy doesn't list, so the two can't drift apart.
 

@@ -26,18 +26,18 @@
  },
  "/your-data/": {
   "published": "2026-12-07",
-  "modified": "2026-12-22",
-  "hash": "5446177bbb0e"
+  "modified": "2026-12-24",
+  "hash": "ceb7e0667085"
  },
  "/demo/": {
   "published": "2026-12-07",
-  "modified": "2026-12-22",
-  "hash": "fdf74bae651e"
+  "modified": "2026-12-24",
+  "hash": "019e9faa5310"
  },
  "/": {
   "published": "2026-12-07",
-  "modified": "2026-12-22",
-  "hash": "8bf64138269f"
+  "modified": "2026-12-24",
+  "hash": "54719691cc98"
  },
  "/how-we-measure/": {
   "published": "2026-12-07",
@@ -51,58 +51,58 @@
  },
  "/rounds/": {
   "published": "2026-12-07",
-  "modified": "2026-12-22",
-  "hash": "d6a12a235475"
+  "modified": "2026-12-24",
+  "hash": "57fa6e04dbee"
  },
  "/rounds/technical-interview/": {
   "published": "2026-12-07",
-  "modified": "2026-12-22",
-  "hash": "bd08d845ab24"
+  "modified": "2026-12-24",
+  "hash": "bc6149184b3b"
  },
  "/rounds/hr-interview/": {
   "published": "2026-12-07",
-  "modified": "2026-12-22",
-  "hash": "df1c3626af1a"
+  "modified": "2026-12-24",
+  "hash": "b2bf954e9ddb"
  },
  "/rounds/group-discussion/": {
   "published": "2026-12-07",
-  "modified": "2026-12-22",
-  "hash": "24ea7f9e94f2"
+  "modified": "2026-12-24",
+  "hash": "4d4725e71d97"
  },
  "/rounds/course-viva/": {
   "published": "2026-12-07",
-  "modified": "2026-12-22",
-  "hash": "a2a5a29dc5ca"
+  "modified": "2026-12-24",
+  "hash": "f217f270aa43"
  },
  "/rounds/coding-round/": {
   "published": "2026-12-07",
-  "modified": "2026-12-22",
-  "hash": "4b26b9f08091"
+  "modified": "2026-12-24",
+  "hash": "8b8da48dce58"
  },
  "/rounds/aptitude-test/": {
   "published": "2026-12-07",
-  "modified": "2026-12-22",
-  "hash": "e2d1ac5ca210"
+  "modified": "2026-12-24",
+  "hash": "34524c8a9c75"
  },
  "/students/": {
   "published": "2026-12-07",
-  "modified": "2026-12-22",
-  "hash": "22255b1efe85"
+  "modified": "2026-12-24",
+  "hash": "d79fd1d495a9"
  },
  "/how-it-works/": {
   "published": "2026-12-07",
-  "modified": "2026-12-22",
-  "hash": "b1b3d893083f"
+  "modified": "2026-12-24",
+  "hash": "dad49fc4bac4"
  },
  "/how-answers-are-judged/": {
   "published": "2026-12-07",
-  "modified": "2026-12-22",
-  "hash": "509bdb9dde4f"
+  "modified": "2026-12-24",
+  "hash": "4b81b8097099"
  },
  "/questions/": {
   "published": "2026-12-07",
-  "modified": "2026-12-22",
-  "hash": "47ec8c06a41a"
+  "modified": "2026-12-24",
+  "hash": "43b520d1c222"
  },
  "/colleges/pilot/": {
   "published": "2026-12-07",
@@ -111,48 +111,48 @@
  },
  "/features/": {
   "published": "2026-12-08",
-  "modified": "2026-12-22",
-  "hash": "8c7bef846a74"
+  "modified": "2026-12-24",
+  "hash": "03850873c061"
  },
  "/features/roadmap/": {
   "published": "2026-12-08",
-  "modified": "2026-12-22",
-  "hash": "e8a7b43f9cf4"
+  "modified": "2026-12-24",
+  "hash": "5ae299f583bf"
  },
  "/features/resume/": {
   "published": "2026-12-08",
-  "modified": "2026-12-22",
-  "hash": "8cc9500ab2d1"
+  "modified": "2026-12-24",
+  "hash": "0dd3e2651248"
  },
  "/features/job-description/": {
   "published": "2026-12-08",
-  "modified": "2026-12-22",
-  "hash": "e3e6d8b2381c"
+  "modified": "2026-12-24",
+  "hash": "ac4f59ee766e"
  },
  "/features/github-projects/": {
   "published": "2026-12-08",
-  "modified": "2026-12-22",
-  "hash": "66fd107ba0c9"
+  "modified": "2026-12-24",
+  "hash": "4ffdb90efbe0"
  },
  "/features/communication-coach/": {
   "published": "2026-12-08",
-  "modified": "2026-12-22",
-  "hash": "92cac3aab236"
+  "modified": "2026-12-24",
+  "hash": "0b7b4f1dcebb"
  },
  "/features/mentor/": {
   "published": "2026-12-08",
-  "modified": "2026-12-22",
-  "hash": "34de546fd724"
+  "modified": "2026-12-24",
+  "hash": "02395e4720a4"
  },
  "/features/skill-graph/": {
   "published": "2026-12-08",
-  "modified": "2026-12-22",
-  "hash": "8691807d570c"
+  "modified": "2026-12-24",
+  "hash": "945654508bfd"
  },
  "/features/reports/": {
   "published": "2026-12-08",
-  "modified": "2026-12-22",
-  "hash": "fe59ba2089f1"
+  "modified": "2026-12-24",
+  "hash": "8e0393d181b1"
  },
  "/try/": {
   "published": "2026-12-22",
