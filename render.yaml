@@ -28,6 +28,9 @@ services:
       # and every canonical link, the sitemap, the schema and llms.txt point there.
       - key: SITE_URL
         value: https://weprepare.tech
+      # The app is online (24 December 2026): the main button says "Try an interview" and goes here.
+      - key: APP_SIGNIN_URL
+        value: https://app.weprepare.tech/signin
     headers:
       - path: /*
         name: X-Content-Type-Options
