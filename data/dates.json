@@ -11,13 +11,13 @@
  },
  "/colleges/": {
   "published": "2026-12-07",
-  "modified": "2026-12-08",
-  "hash": "b4b345b6973b"
+  "modified": "2026-12-24",
+  "hash": "fddb29cc9099"
  },
  "/compare/": {
   "published": "2026-12-07",
-  "modified": "2026-12-07",
-  "hash": "564950c6f8ab"
+  "modified": "2026-12-24",
+  "hash": "0d30854fd610"
  },
  "/contact/": {
   "published": "2026-12-07",
@@ -27,7 +27,7 @@
  "/your-data/": {
   "published": "2026-12-07",
   "modified": "2026-12-24",
-  "hash": "ceb7e0667085"
+  "hash": "c93ddf1300f7"
  },
  "/demo/": {
   "published": "2026-12-07",
@@ -37,7 +37,7 @@
  "/": {
   "published": "2026-12-07",
   "modified": "2026-12-24",
-  "hash": "54719691cc98"
+  "hash": "5b941379a778"
  },
  "/how-we-measure/": {
   "published": "2026-12-07",
@@ -52,12 +52,12 @@
  "/rounds/": {
   "published": "2026-12-07",
   "modified": "2026-12-24",
-  "hash": "57fa6e04dbee"
+  "hash": "cb25d5bb4e65"
  },
  "/rounds/technical-interview/": {
   "published": "2026-12-07",
   "modified": "2026-12-24",
-  "hash": "bc6149184b3b"
+  "hash": "8ad139f4a8cb"
  },
  "/rounds/hr-interview/": {
   "published": "2026-12-07",
@@ -67,7 +67,7 @@
  "/rounds/group-discussion/": {
   "published": "2026-12-07",
   "modified": "2026-12-24",
-  "hash": "4d4725e71d97"
+  "hash": "fe52140e44d9"
  },
  "/rounds/course-viva/": {
   "published": "2026-12-07",
@@ -87,12 +87,12 @@
  "/students/": {
   "published": "2026-12-07",
   "modified": "2026-12-24",
-  "hash": "d79fd1d495a9"
+  "hash": "c666f32a0cf7"
  },
  "/how-it-works/": {
   "published": "2026-12-07",
   "modified": "2026-12-24",
-  "hash": "dad49fc4bac4"
+  "hash": "6185c8e8eb97"
  },
  "/how-answers-are-judged/": {
   "published": "2026-12-07",
@@ -102,7 +102,7 @@
  "/questions/": {
   "published": "2026-12-07",
   "modified": "2026-12-24",
-  "hash": "43b520d1c222"
+  "hash": "51a3c15a034e"
  },
  "/colleges/pilot/": {
   "published": "2026-12-07",
@@ -112,7 +112,7 @@
  "/features/": {
   "published": "2026-12-08",
   "modified": "2026-12-24",
-  "hash": "03850873c061"
+  "hash": "a31795f11889"
  },
  "/features/roadmap/": {
   "published": "2026-12-08",
@@ -158,5 +158,10 @@
   "published": "2026-12-22",
   "modified": "2026-12-22",
   "hash": "78a478c69b55"
+ },
+ "/mock-panel-kit/": {
+  "published": "2026-12-24",
+  "modified": "2026-12-24",
+  "hash": "c766dafeffba"
  }
 }

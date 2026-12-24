@@ -18,7 +18,7 @@ export default {
 ${qa(ctx, "How is a session planned?", "Before the first question, WePrepare splits your time into parts, gives each part to one interviewer, and shows you the plan. You can remove a part before you start.",
   steps([
     ["You pick a starting point.", "One subject, your resume, a pasted job description, or a goal such as backend developer."],
-    ["You pick a length.", "15, 30 or 45 minutes."],
+    ["You pick a length.", "10, 15, 30 or 45 minutes."],
     ["The plan sets the parts.", "A warm-up, the subjects, and time at the end for your own questions."],
     ["Each part gets an interviewer", "whose subject matches it. One leads and introduces the others."],
   ]))}

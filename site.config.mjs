@@ -38,6 +38,14 @@ export const site = {
   // opens a pop-up that says so and offers early access by email. Set to null once the app is up all day.
   openHours: appOnline ? { from: 18, to: 24, words: "6 pm to 12 midnight" } : null,
 
+  // What a student needs while we test, said before the button is pressed and not after (the review of 25 December 2026).
+  // Every page that mentions it reads it from here. Set to null when anyone can sign in at any hour without a key of their own.
+  trial: appOnline ? {
+    hours: "While we’re testing, the interview room is open from 6 pm to 12 midnight, India time.",
+    need: "You need an invite code from us, and your own key from Groq, the service that runs the AI.",
+    key: "You make the key on Groq’s site with an email address, and paste it into Settings once. We check it with Groq and keep it encrypted, and you can take it away whenever you like.",
+  } : null,
+
   // The one address the whole team reads. The contact form, the footer, /brief/ and the structured data all use it,
   // and the build refuses any other address on a page. When there is an address on weprepare.tech, change it here only.
   teamEmail: "weprepare.ai@gmail.com",

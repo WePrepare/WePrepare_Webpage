@@ -20,6 +20,8 @@ export const wordmark = `${mark()}<span class="name">WePrepare<span class="stop"
 
 /** The one main action. It always has the same name and always goes to the app's sign-in page. */
 export const tryButton = (cls = "") => `<a class="btn btn-main ${cls}" href="${site.signIn}" data-try>${site.tryLabel}</a>`;
+/** What the test asks of a student, beside the button that starts it. Nothing once the test is over. */
+export const trialNote = () => (site.trial ? `<p class="trial-note">${site.trial.hours} ${site.trial.need} <a href="/questions/#getting-started">How to get both</a></p>` : "");
 export const link = (href, text) => `<a class="more" href="${href}">${text}</a>`;
 
 /** Words a student said. The highlight is used for nothing else. */

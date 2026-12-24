@@ -1,3 +1,4 @@
+import { site } from "../../site.config.mjs";
 import { qa, steps, list, table, link, clip, figure, tryButton, screen, shot, featureTable } from "../components.mjs";
 import { feature, inGroup } from "../../data/features.mjs";
 import { tied } from "./features.mjs";
@@ -9,7 +10,7 @@ export const rounds = [
     slug: "technical-interview",
     name: "Technical interview",
     line: "A panel on your subjects, your resume or a job description. It follows up on your answer, and gets harder when you do well.",
-    title: "Technical interview practice for placements",
+    title: "Technical round practice: get asked why",
     description: "How to practise a technical interview with an AI panel: what it asks, how follow-ups work, what the notes say, and what it can't judge.",
     lead: "You know how a hash map works. Then someone asks what happens when two keys collide, and you hear yourself say something you’d never write down.",
     sections: (ctx) => [
@@ -20,7 +21,7 @@ export const rounds = [
         "You choose what to practise and for how long, see the plan, then talk to a panel of up to three interviewers. Notes follow at the end.",
         steps([
           ["Choose the subject.", "Pick a track, upload your resume, paste a job description, or use a goal you’ve set."],
-          ["Choose 15, 30 or 45 minutes.", "Fifteen minutes is five to seven questions."],
+          ["Choose 10, 15, 30 or 45 minutes.", "Fifteen minutes is five to seven questions."],
           ["Read the plan.", "It shows who asks about what. Remove a part if you don’t want it."],
           ["Answer out loud or by typing.", "You can ask for a question to be repeated, or skip it and get a different one."],
           ["Read the notes.", "Each question shows what held, what was missing, your words, and a fix."],
@@ -81,6 +82,7 @@ export const rounds = [
     description: "How to practise a group discussion with AI participants: how to come in, what the report shows about your part, and what differs from a real GD.",
     lead: "The topic is read out. Six people start at once. You have two good points, and when a gap comes the group has already moved on.",
     sections: (ctx) => [
+      site.trial ? `<p class="trial-note">This round isn’t open during testing yet. The recording below shows it, and ${link("/mock-panel-kit/#can-we-use-it-for-a-group-discussion", "you can run one with friends today")}.</p>` : "",
       qa(ctx, "What does a group discussion test?",
         "It tests whether you can get a point into a conversation and help the group get somewhere. How often you spoke matters less than what your turns did.",
         table(["You can", "It looks like"], [

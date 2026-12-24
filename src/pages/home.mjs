@@ -1,6 +1,6 @@
 import { site } from "../../site.config.mjs";
 import { story, plan, recorded } from "../../data/story.mjs";
-import { tryButton, link, said, figure, fold, clip, longDate, still, figureValue, walkShots, shot } from "../components.mjs";
+import { tryButton, trialNote, link, said, figure, fold, clip, longDate, still, figureValue, walkShots, shot } from "../components.mjs";
 import { features, groups, inGroup } from "../../data/features.mjs";
 import { gap, milestones } from "../../data/journey.mjs";
 
@@ -34,7 +34,7 @@ export default {
 </section>
 
 <section class="strip-cta"><div class="outer">
-  <div><h2>Practise the follow-up before a real panel asks it.</h2><p>Up to three of our ${figureValue("interviewers")} AI interviewers follow up on what you actually said. Then the notes quote you.</p></div>
+  <div><h2>Practise the follow-up before a real panel asks it.</h2><p>Up to three of our ${figureValue("interviewers")} AI interviewers follow up on what you actually said. Then the notes quote you.</p>${trialNote()}</div>
   <p class="pills">${tryButton()}<a class="btn btn-line" href="/colleges/">For colleges</a></p>
 </div></section>
 
@@ -55,7 +55,8 @@ export default {
     <li><em>Too few turns</em><b>Mock rounds with seniors and faculty</b><span>The closest thing to the day. But evenings are few, and many students get one turn, or none.</span></li>
     <li><em>No follow-up</em><b>Question lists and chatbots</b><span>They ask, and they answer. They don’t come back at the sentence you got wrong.</span></li>
     <li><em>No one asks why</em><b>Practising alone</b><span>You can’t hear the sentence that gives you away, or be asked why.</span></li>
-  </ul></div>
+  </ul>
+  <p class="kit-link">Want to run one yourselves? ${link("/mock-panel-kit/", "A mock panel for four students in 40 minutes")}</p></div>
 </section>
 
 <section class="chap" data-tone="${inGroup("before")[0].tone}"><div class="outer">
@@ -69,7 +70,7 @@ export default {
 </div></section>
 
 <section class="sec" data-tone="blue"><div class="inner">
-  <div class="head"><h2>Thirty minutes,<br>planned before you sit down</h2><p>You see who asks about what, and you can remove a part. This plan was made for a student aiming to be a backend developer. You can also choose 15 or 45 minutes.</p></div>
+  <div class="head"><h2>Thirty minutes,<br>planned before you sit down</h2><p>You see who asks about what, and you can remove a part. This plan was made for a student aiming to be a backend developer. You can also choose 10, 15 or 45 minutes.</p></div>
   <ol class="cells">${plan.parts.map((p) => `<li style="--m:${p.minutes}"><span class="cell-n">${p.minutes} min</span><b>${p.part}</b><span>${p.who}</span></li>`).join("")}</ol>
 </div></section>
 
@@ -118,15 +119,13 @@ ${inGroup("after").map((f) => `<article class="aft" data-tone="${f.tone}"><div c
 <section class="sec"><div class="inner split">
   <div class="split-head"><h2>The answers, plainly</h2><p>What students and placement officers ask first.</p>${link("/questions/", "See all questions")}</div>
   <div class="folds">
-    ${fold(ctx, "Do I need my college to sign up first?", "No. You can sign in on your own with any email address you can open. If your college runs WePrepare, use your college email.")}
-    ${fold(ctx, "Which rounds can I practise?", "Technical and HR interviews, group discussions, coding and aptitude. Course vivas work when your college’s courses have been loaded.", `<p>${link("/rounds/", "What each round tests, and which to practise first")}</p>`)}
+    ${fold(ctx, "Do I need my college to sign up first?", site.trial ? `No. You sign in on your own, with an email address you can open. ${site.trial.need}` : "No. You can sign in on your own with any email address you can open. If your college runs WePrepare, use your college email.", site.trial ? `<p>${link("/questions/#getting-started", "How to get both")}</p>` : "")}
+    ${fold(ctx, "Which rounds can I practise?", site.trial ? "Technical and HR interviews, coding and aptitude. Course vivas work when your college’s courses have been loaded. Group discussions aren’t open during testing yet." : "Technical and HR interviews, group discussions, coding and aptitude. Course vivas work when your college’s courses have been loaded.", `<p>${link("/rounds/", "What each round tests, and which to practise first")}</p>`)}
     ${fold(ctx, "Do you help with referrals?", "Yes, for the students who prepare hardest and rank at the top. We help them land referrals at top MNCs. A referral gets you into the room; the offer letter is still yours to win.")}
-    ${fold(ctx, "Do I have to speak?", "No. You can type every answer. Speaking is better practice, because saying an answer is what a real panel asks of you.")}
     ${fold(ctx, "Will I get a score?", "Not for an interview. The notes tell you what held, what was missing and how to fix it. Scores stay hidden until we have checked them against human raters. The coding round does show a mark, because tests either pass or fail.")}
     ${fold(ctx, "What happens to my voice?", "Your recorded answer is sent to a speech service to be turned into text, and we don’t keep the recording unless you ask us to.", `<p>The text goes to the AI models that run the panel. ${link("/your-data/", "See where everything goes")}</p>`)}
     ${fold(ctx, "What does it cost?", "We don’t publish a price yet. Nothing on this site or in the app asks for payment details today. Colleges agree terms with us directly.")}
     ${fold(ctx, "What can a placement officer see?", "Today, two weekly totals, and any report a student chooses to share. There is no batch report yet.", `<p>${link("/colleges/", "What a college gets, and what it doesn’t yet")}</p>`)}
-    ${fold(ctx, "Is using this cheating?", "No. It is practice, done before the interview. WePrepare has nothing that listens to a real interview and feeds you answers, and we won’t build it.")}
   </div>
 </div></section>
 

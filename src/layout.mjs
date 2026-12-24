@@ -10,19 +10,14 @@ const NAV = [
 ];
 
 const FOOT = [
-  ["Practise", [["/students/", "For students"], ["/features/", "Every feature"], ["/rounds/", "All rounds"], ["/how-it-works/", "How the panel works"], ["/how-answers-are-judged/", "How answers are judged"], ["/demo/", "See it work"]]],
+  ["Practise", [["/students/", "For students"], ["/features/", "Every feature"], ["/rounds/", "All rounds"], ["/how-it-works/", "How the panel works"], ["/how-answers-are-judged/", "How answers are judged"], ["/mock-panel-kit/", "Mock panel kit"], ["/demo/", "See it work"]]],
   ["For colleges", [["/colleges/", "Running it for a batch"], ["/colleges/pilot/", "How a pilot works"], ["/brief/", "One page to forward"], ["/compare/", "Ways to practise, compared"], ["/contact/", "Write to us"]]],
-  ["Check us", [["/questions/", "Questions, answered"], ["/your-data/", "Where your data goes"], ["/how-we-measure/", "How we measure"], ["/about/", "Who we are"]]],
+  ["Check us", [["/questions/", "Questions, answered"], ["/your-data/", "Where your data goes"], ["/how-we-measure/", "How we measure"], ["/about/", "Who we are"], ["/feed.xml", "What changed"]]],
 ];
 
-// Shown by site.js when someone presses the main button outside the hours the app is up.
-const hoursNote = site.openHours ? `<dialog class="hours" data-hours data-from="${site.openHours.from}" data-to="${site.openHours.to}" aria-labelledby="hours-title" aria-describedby="hours-text">
-<h2 id="hours-title">Testing is closed right now</h2>
-<p id="hours-text">It is open only from ${site.openHours.words}, India time. Please come back then. If you want early access, you can email us.</p>
-<p class="pair"><a class="btn btn-main" href="mailto:${site.teamEmail}?subject=${encodeURIComponent(`${site.name}: early access`)}">Email us for early access</a> <button class="btn btn-line" type="button" data-hours-close>Close</button></p>
-<p class="form-copy"><span>${site.teamEmail}</span> <button class="btn-copy" type="button" data-copy="${site.teamEmail}" hidden>Copy address</button></p>
-</dialog>
-` : "";
+// The hours the app is up. site.js builds the box that says "closed right now" when someone presses the main button outside
+// them. Its words are not written into the page: a search engine or an assistant would read them as the page's own.
+const hours = site.openHours ? ` data-hours="${esc(JSON.stringify({ ...site.openHours, email: site.teamEmail, name: site.name }))}"` : "";
 
 export function layout(page, body, { version, jsonld, dates, bare = false }) {
   // Every page opens by naming the category, then where you are in the site.
@@ -66,7 +61,7 @@ ${(page.scripts ?? []).map((f) => `<script src="${f}?v=${version}" defer></scrip
 `).join("")}<script src="/assets/site.js?v=${version}" defer></script>
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j).replace(/</g, "\\u003c")}</script>`).join("\n")}
 </head>
-<body${page.tone ? ` data-tone="${page.tone}"` : ""} class="${page.hero ? "has-hero" : "no-hero"} p-${page.path === "/" ? "home" : page.path.split("/")[1] || "x"}">
+<body${hours}${page.tone ? ` data-tone="${page.tone}"` : ""} class="${page.hero ? "has-hero" : "no-hero"} p-${page.path === "/" ? "home" : page.path.split("/")[1] || "x"}">
 <a class="skip" href="#main">Skip to the page</a>
 <header class="top" data-top><div class="outer">
 <a class="brand" href="/"${page.path === "/" ? ' aria-current="page"' : ""} aria-label="${site.name}, home">${wordmark}</a>
@@ -84,6 +79,6 @@ ${bare && page.path !== "/" ? "" : `<div class="inner signed"><p>Written by ${au
 ${FOOT.map(([h, ls]) => `<nav aria-label="${h}"><h2>${h}</h2>${ls.map(([href, t]) => `<a href="${href}"${here(href)}>${t}</a>`).join("")}</nav>`).join("")}
 <p class="foot-end"><span>© ${new Date().getFullYear()} ${site.name}</span> <a href="mailto:${site.teamEmail}">Email the founders</a> <a href="${site.profiles[0]}">GitHub</a></p>
 </div></footer>
-${hoursNote}</body>
+</body>
 </html>`;
 }
