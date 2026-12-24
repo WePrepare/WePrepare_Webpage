@@ -34,6 +34,10 @@ export const site = {
   // The main action's name follows where it goes: a button has to do what it says (the review of 22 December 2026, W1).
   tryLabel: appOnline ? "Try an interview" : "Ask for early access",
 
+  // The app's server runs only in these hours, India time (24 is midnight). Outside them, a click on the main action
+  // opens a pop-up that says so and offers early access by email. Set to null once the app is up all day.
+  openHours: appOnline ? { from: 18, to: 24, words: "6 pm to 12 midnight" } : null,
+
   // The one address the whole team reads. The contact form, the footer, /brief/ and the structured data all use it,
   // and the build refuses any other address on a page. When there is an address on weprepare.tech, change it here only.
   teamEmail: "weprepare.ai@gmail.com",

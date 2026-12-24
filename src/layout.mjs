@@ -15,6 +15,15 @@ const FOOT = [
   ["Check us", [["/questions/", "Questions, answered"], ["/your-data/", "Where your data goes"], ["/how-we-measure/", "How we measure"], ["/about/", "Who we are"]]],
 ];
 
+// Shown by site.js when someone presses the main button outside the hours the app is up.
+const hoursNote = site.openHours ? `<dialog class="hours" data-hours data-from="${site.openHours.from}" data-to="${site.openHours.to}" aria-labelledby="hours-title" aria-describedby="hours-text">
+<h2 id="hours-title">Testing is closed right now</h2>
+<p id="hours-text">It is open only from ${site.openHours.words}, India time. Please come back then. If you want early access, you can email us.</p>
+<p class="pair"><a class="btn btn-main" href="mailto:${site.teamEmail}?subject=${encodeURIComponent(`${site.name}: early access`)}">Email us for early access</a> <button class="btn btn-line" type="button" data-hours-close>Close</button></p>
+<p class="form-copy"><span>${site.teamEmail}</span> <button class="btn-copy" type="button" data-copy="${site.teamEmail}" hidden>Copy address</button></p>
+</dialog>
+` : "";
+
 export function layout(page, body, { version, jsonld, dates, bare = false }) {
   // Every page opens by naming the category, then where you are in the site.
   if (!page.hero && page.section) {
@@ -75,6 +84,6 @@ ${bare && page.path !== "/" ? "" : `<div class="inner signed"><p>Written by ${au
 ${FOOT.map(([h, ls]) => `<nav aria-label="${h}"><h2>${h}</h2>${ls.map(([href, t]) => `<a href="${href}"${here(href)}>${t}</a>`).join("")}</nav>`).join("")}
 <p class="foot-end"><span>© ${new Date().getFullYear()} ${site.name}</span> <a href="mailto:${site.teamEmail}">Email the founders</a> <a href="${site.profiles[0]}">GitHub</a></p>
 </div></footer>
-</body>
+${hoursNote}</body>
 </html>`;
 }
