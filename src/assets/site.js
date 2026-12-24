@@ -152,6 +152,23 @@ if (menu) {
   addEventListener("keydown", (e) => { if (e.key === "Escape" && menu.open) { menu.open = false; $("summary", menu).focus(); } });
   addEventListener("click", (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
 }
+// ---- the app is up only in the evening: outside those hours, say so instead of opening a page that can't answer ----
+const hours = $("[data-hours]"), signIn = $("[data-try]")?.href;
+if (hours?.showModal && signIn) {
+  const isOpen = () => { const h = (Date.now() / 36e5 + 5.5) % 24; return h >= +hours.dataset.from && h < +hours.dataset.to; };      // India time, wherever the visitor is
+  addEventListener("click", (e) => {
+    if (e.target.closest?.("a")?.href !== signIn || isOpen()) return;
+    e.preventDefault();
+    if (menu) menu.open = false;
+    window.lenis?.stop();
+    hours.showModal();
+  }, true);
+  hours.addEventListener("click", (e) => {      // the button, or the dimmed page around the box
+    const b = hours.getBoundingClientRect(), outside = e.target === hours && (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom);
+    if (outside || e.target.closest("[data-hours-close]")) hours.close();
+  });
+  hours.addEventListener("close", () => window.lenis?.start());
+}
 const print = $("[data-print]");
 if (print) { print.hidden = false; print.addEventListener("click", () => window.print()); }
 
