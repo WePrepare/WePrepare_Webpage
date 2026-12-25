@@ -10,7 +10,7 @@ const groups = (ctx) => [
     ...(site.trial ? [
       ["How do I get an invite code?", `Write to us at ${site.teamEmail} and say which college you’re at and when your next drive is. Each code works for one email address.`],
       ["Why do I need my own Groq key?", `Groq runs the AI that asks and marks. While we’re testing, each student’s sessions run on their own Groq account. ${site.trial.key}`],
-      ["When can I practise?", `${site.trial.hours} Outside those hours the button tells you so.`],
+      ["When can I practise?", `${site.trial.hours}`],
     ] : []),
     ["What do I need to start?", "A laptop or desktop with a current Chrome or Edge, an email address, and a microphone if you want to speak. Nothing is installed."],
     ["Is there a phone app?", "No. Use a laptop or desktop for now."],
