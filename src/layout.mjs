@@ -12,7 +12,7 @@ const NAV = [
 const FOOT = [
   ["Practise", [["/students/", "For students"], ["/features/", "Every feature"], ["/rounds/", "All rounds"], ["/how-it-works/", "How the panel works"], ["/how-answers-are-judged/", "How answers are judged"], ["/mock-panel-kit/", "Mock panel kit"], ["/demo/", "See it work"]]],
   ["For colleges", [["/colleges/", "Running it for a batch"], ["/colleges/pilot/", "How a pilot works"], ["/brief/", "One page to forward"], ["/compare/", "Ways to practise, compared"], ["/contact/", "Write to us"]]],
-  ["Check us", [["/questions/", "Questions, answered"], ["/your-data/", "Where your data goes"], ["/how-we-measure/", "How we measure"], ["/about/", "Who we are"], ["/feed.xml", "What changed"]]],
+  ["Check us", [["/questions/", "Questions, answered"], ["/your-data/", "Where your data goes"], ["/how-we-measure/", "How we measure"], ["/about/", "Who we are"], ["/privacy/", "Privacy policy"], ["/terms/", "Terms of use"], ["/feed.xml", "What changed"]]],
 ];
 
 // The hours the app is up. site.js builds the box that says "closed right now" when someone presses the main button outside

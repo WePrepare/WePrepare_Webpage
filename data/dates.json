@@ -6,8 +6,8 @@
  },
  "/brief/": {
   "published": "2026-12-07",
-  "modified": "2026-12-22",
-  "hash": "700307819b5b"
+  "modified": "2026-12-25",
+  "hash": "d2b76bdffc00"
  },
  "/colleges/": {
   "published": "2026-12-07",
@@ -26,8 +26,8 @@
  },
  "/your-data/": {
   "published": "2026-12-07",
-  "modified": "2026-12-24",
-  "hash": "c93ddf1300f7"
+  "modified": "2026-12-25",
+  "hash": "fe0251a15fdf"
  },
  "/demo/": {
   "published": "2026-12-07",
@@ -161,7 +161,17 @@
  },
  "/mock-panel-kit/": {
   "published": "2026-12-24",
-  "modified": "2026-12-24",
-  "hash": "c766dafeffba"
+  "modified": "2026-12-25",
+  "hash": "8bebf289853a"
+ },
+ "/privacy/": {
+  "published": "2026-12-25",
+  "modified": "2026-12-25",
+  "hash": "31eb8a825046"
+ },
+ "/terms/": {
+  "published": "2026-12-25",
+  "modified": "2026-12-25",
+  "hash": "d570065d56f9"
  }
 }
