@@ -34,14 +34,14 @@ export const site = {
   // The main action's name follows where it goes: a button has to do what it says (the review of 22 December 2026, W1).
   tryLabel: appOnline ? "Try an interview" : "Ask for early access",
 
-  // The app's server runs only in these hours, India time (24 is midnight). Outside them, a click on the main action
-  // opens a pop-up that says so and offers early access by email. Set to null once the app is up all day.
-  openHours: appOnline ? { from: 18, to: 24, words: "6 pm to 12 midnight" } : null,
+  // Hours the app is up, India time, as { from: 18, to: 24, words: "6 pm to 12 midnight" }. Outside them, a click on the main action
+  // opens a pop-up that says so and offers early access by email. null: the app is up all day, so no pop-up.
+  openHours: null,
 
   // What a student needs while we test, said before the button is pressed and not after (the review of 25 December 2026).
   // Every page that mentions it reads it from here. Set to null when anyone can sign in at any hour without a key of their own.
   trial: appOnline ? {
-    hours: "While we’re testing, the interview room is open from 6 pm to 12 midnight, India time.",
+    hours: "While we’re testing, the interview room is open all day.",
     need: "You need an invite code from us, and your own key from Groq, the service that runs the AI.",
     key: "You make the key on Groq’s site with an email address, and paste it into Settings once. We check it with Groq and keep it encrypted, and you can take it away whenever you like.",
   } : null,
