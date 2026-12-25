@@ -56,7 +56,7 @@ export default {
     <li><em>No follow-up</em><b>Question lists and chatbots</b><span>They ask, and they answer. They don’t come back at the sentence you got wrong.</span></li>
     <li><em>No one asks why</em><b>Practising alone</b><span>You can’t hear the sentence that gives you away, or be asked why.</span></li>
   </ul>
-  <p class="kit-link">Want to run one yourselves? ${link("/mock-panel-kit/", "A mock panel for four students in 40 minutes")}</p></div>
+  <p class="kit-link">Want to run one yourselves? ${link("/mock-panel-kit/", "A mock panel for four friends, ten minutes each")}</p></div>
 </section>
 
 <section class="chap" data-tone="${inGroup("before")[0].tone}"><div class="outer">
