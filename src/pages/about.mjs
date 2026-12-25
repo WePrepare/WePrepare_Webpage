@@ -1,11 +1,10 @@
 import { site } from "../../site.config.mjs";
 import { qa, link, list } from "../components.mjs";
 
-// One box in three cells (DESIGN.md: never separate cards). The portrait is a plain figure until there is a photo,
-// and each line shows a placeholder until its founder writes it.
-const PORTRAIT = `<div class="portrait" aria-hidden="true"><svg viewBox="0 0 80 100" focusable="false"><circle cx="40" cy="38" r="15"/><path d="M12 92c2-18 13-28 28-28s26 10 28 28"/></svg></div>`;
-const line = (text, placeholder) => (text ? `<p>${text}</p>` : `<p class="to-write">${placeholder}</p>`);
-const person = (f) => `<li>${PORTRAIT}<h3>${f.name}</h3><span class="role">${f.title}</span>${line(f.built, "One line: what they build here.")}${line(f.thinks, "One line: what WePrepare means to them.")}<p class="people-links">${f.linkedin ? `<a href="${f.linkedin}">LinkedIn</a>` : ""}${f.github ? `<a href="${f.github}">GitHub</a>` : ""}</p></li>`;
+// One box in three cells (DESIGN.md: never separate cards). A line shows only once its founder has written it:
+// visitors were reading "One line: what they build here." as finished text (the review of 25 December 2026).
+const line = (text) => (text ? `<p>${text}</p>` : "");
+const person = (f) => `<li><h3>${f.name}</h3><span class="role">${f.title}</span>${line(f.built)}${line(f.thinks)}<p class="people-links">${f.linkedin ? `<a href="${f.linkedin}">LinkedIn</a>` : ""}${f.github ? `<a href="${f.github}">GitHub</a>` : ""}</p></li>`;
 
 export default {
   path: "/about/",

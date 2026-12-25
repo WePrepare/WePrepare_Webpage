@@ -38,7 +38,7 @@ for (const p of site.pillars) {
   if (!(p.proof?.quote?.trim() && p.proof?.who) && !figures[p.proof?.figure]) problems.push(`pillar ${p.label} has no proof (a quote with who said it, or a figure)`);
 }
 for (const f of site.founders) if (!f.bio) warnings.push(`${f.name} has no one-line bio yet, so pages are signed by the team`);
-for (const f of site.founders) for (const [k, what] of [["built", "what they build"], ["thinks", "what WePrepare means to them"]]) if (!f[k]) warnings.push(`${f.name} has no line yet for ${what}, so /about/ shows a placeholder`);
+for (const f of site.founders) for (const [k, what] of [["built", "what they build"], ["thinks", "what WePrepare means to them"]]) if (!f[k]) warnings.push(`${f.name} has no line yet for ${what}, so /about/ leaves it out`);
 if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(site.teamEmail ?? "")) problems.push("site.teamEmail is missing: the contact form, the footer and /brief/ would have nowhere to send to");
 
 // ---- pages ----
