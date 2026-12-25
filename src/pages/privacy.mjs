@@ -47,7 +47,7 @@ ${qa(ctx, "What can I do about my data?", "See it, correct it, take back a choic
   list([
     "Correct your profile at any time in Settings.",
     "Switch “Keep my answers” off at any time. Recordings made after that are not kept.",
-    `Delete: the button in Settings removes your interviews, answers, notes, resumes, goals, vivas, aptitude tests, speaking-coach drills, integrity checks, reports and skill graph. Group discussions, a linked GitHub profile and company reports you wrote stay until you ${link("/contact/", "write to us")} from the email you sign in with, and we will remove them by hand.`,
+    `Delete: the button in Settings removes your interviews, answers, notes, resumes, goals, vivas, aptitude tests, speaking-coach drills, integrity checks, reports, the GitHub repositories and coding profiles you linked, company reports you wrote, and skill graph. It shows which parts confirmed. If one doesn’t, ${link("/contact/", "write to us")} from the email you sign in with, and we will remove it by hand. The record of your consent stays, marked withdrawn, and material you shared with everyone stays for other students, without your name.`,
     `Ask for a copy of what we hold, or ask a question about it, at ${site.teamEmail}.`,
   ]))}
 ${qa(ctx, "How is it kept safe?", "It is stored on the server WePrepare runs on, and every request to it has to come from your own signed-in session.",
