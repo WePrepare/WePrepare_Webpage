@@ -24,7 +24,7 @@ ${qa(ctx, "What does the app collect?", "What you give it to practise: your emai
   list([
     "<b>To sign in:</b> your email address. You sign in with a one-time code sent to it, or, while we’re testing, with an invite code. An invite code belongs to the first email that uses it. We keep the email you sign in with on our sign-in list, so that your code works for you alone and we can remind you before an unused resume is deleted.",
     "<b>In the welcome:</b> your name, your resume and what is read from it (such as your degree and CGPA), your programme, semester, courses and the grades you choose to give, the role you are aiming for, your coding profiles and a GitHub repository, your drives, your pace, and three answers in your own words.",
-    "<b>When you practise:</b> your answers as text, your spoken answers while they are turned into text, the code you write in a coding round, your choices in an aptitude section, and the notes, reports and skill graph built from them.",
+    "<b>When you practise:</b> your answers as text, your spoken answers while they are turned into text, the code you write in a coding round, your choices in an aptitude section, and the notes, reports and skill graph built from them. If you paste text into a typed answer in a mock interview, we also keep how many characters were pasted.",
     "<b>Your recorded voice</b> is kept only if you switch on “Keep my answers”.",
     "<b>Your camera picture</b> is shown only to you. It is never sent anywhere.",
   ]))}
