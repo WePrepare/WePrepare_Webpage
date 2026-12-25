@@ -759,6 +759,7 @@ body[data-tone] .top:not([data-tone], .past) { background: var(--tone); }
 /* ---- the mock panel kit ---- */
 .kit-h { margin-top: 2.25rem; font-size: 1.1875rem; font-weight: 500; }
 .short + .kit-h { margin-top: 1.25rem; }
+.kit-card { display: grid; gap: 1.15rem; min-width: 0; } .kit-card > p { max-width: 62ch; color: var(--ink-2); }
 .kit-say { margin-top: 1rem; }
 .kit-form { margin-top: 1.25rem; border: 1px solid var(--line); border-radius: 14px; background: var(--sheet); }
 .kit-form p { padding: 1rem 1.25rem 2.6rem; font-size: .9375rem; }
