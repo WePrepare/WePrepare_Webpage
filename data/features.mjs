@@ -47,7 +47,7 @@ export const features = [
     id: "technical-interview", about: "technical interviews", group: "rounds", name: "Technical interview", href: "/rounds/technical-interview/", pic: { dir: "room", name: "seat" }, tone: "green",
     promise: "Three people, and one of them asks why",
     line: "Up to three interviewers on your subjects, your resume or a job description. They follow up on your answer.",
-    does: "Runs a 15, 30 or 45 minute panel interview, spoken or typed", gets: "Follow-up questions about what you said, then notes on every answer", not: "It doesn’t judge your face, accent or clothes",
+    does: "Runs a 10, 15, 30 or 45 minute panel interview, spoken or typed", gets: "Follow-up questions about what you said, then notes on every answer", not: "It doesn’t judge your face, accent or clothes",
     alt: "The view from the student’s chair: three empty leather chairs across a table, with a name card in front of the middle one.",
   },
   {

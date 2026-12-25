@@ -16,7 +16,7 @@ export default {
 <p class="lead">They all promise interview practice, so they sound alike. The last column is the useful one.</p></div></div>
 <div class="wrap wide">${table(["", ...compareColumns], compareRows.map((r) => [r.name, ...r.cells.map((x) => x.text)]), { cls: "compare", caption: `Oldest check: ${longDate(checked)}. The row on AI tools is from public pages, and we did not test those products.` })}</div>
 <div class="wrap qas">
-${qa(ctx, "Which should a student choose?", "Use more than one. Practise alone or with an AI panel until the basics hold, then ask a person for the turn that’s hard to get.", "")}
+${qa(ctx, "Which should a student choose?", "Use more than one. Practise alone or with an AI panel until the basics hold, then ask a person for the turn that’s hard to get.", `<p>${link("/mock-panel-kit/", "Run a mock panel with three friends")}, with the questions and roles worked out for you.</p>`)}
 ${qa(ctx, "Which should a college choose?", "Answer these in order, and stop at the first yes.",
   steps([
     ["Can your own staff and alumni give every student two mocks?", "Then do that. Nothing here is better."],

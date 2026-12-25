@@ -1,3 +1,4 @@
+import { site } from "../../site.config.mjs";
 import { qa, steps, list, table, link, shot } from "../components.mjs";
 
 export default {
@@ -14,7 +15,7 @@ export default {
 <div class="outer head-shot">${shot("waiting", "(max-width: 84rem) 100vw, 84rem", 'fetchpriority="high"').replaceAll('loading="lazy" ', "")}</div>
 <div class="wrap glance-wrap"><h2>At a glance</h2>${table(["", "Today"], [
   ["Who it’s for", "Students preparing for campus placements, run for a batch by the placement cell"],
-  ["Rounds", "Technical and HR interviews, group discussion, coding, aptitude, and course vivas once your courses are loaded"],
+  ["Rounds", `Technical and HR interviews, ${site.trial ? "" : "group discussion, "}coding, aptitude, and course vivas once your courses are loaded${site.trial ? ". Group discussion isn’t open during testing yet" : ""}`],
   ["How students sign in", "An email address and a one-time code. No college single sign-on yet"],
   ["Student list", "Each student signs in. No roster upload yet"],
   ["What the placement officer (TPO) sees", "Two weekly totals, and reports students choose to share"],
@@ -27,7 +28,7 @@ export default {
   ["Price", "Agreed with each college. None published"],
 ], { cls: "glance", caption: "Checked against the app on 7 December 2026" })}</div>
 <div class="wrap qas">
-${qa(ctx, "What does WePrepare give a batch?", "An interview panel each student can practise with on their own time, with notes that quote their answers. It also covers group discussions, vivas, coding and aptitude.",
+${qa(ctx, "What does WePrepare give a batch?", "An interview panel each student can practise with on their own time, with notes that quote their answers. It also covers vivas, coding and aptitude, and group discussions once that round opens.",
   `<p>Your own panellists can then spend their hours on students who have already practised. ${link("/features/", "See every feature, with a table you can forward")}</p>`)}
 ${qa(ctx, "What can a placement officer see?", "Today, two weekly totals, and any report a student chooses to share. There is no batch report yet.",
   table(["You can see today", "You can’t see today"], [
@@ -58,5 +59,5 @@ ${qa(ctx, "What does it cost?", "We agree terms with each college directly, beca
 ${qa(ctx, "Who else is using it?", "No college yet. We’re choosing our first partner colleges now, so you’d be working with the three founders, and you’d shape what gets built.",
   `<p>If you need a product that other colleges have already run for a year, we aren’t that yet. ${link("/compare/", "Compare your options")}</p>`)}
 </div>
-<section class="onward"><div class="wrap"><h2>Tell us about your drive</h2><div><p>When it is, how many students, and what you did last year. That is enough for a useful first reply.</p><p class="pair"><a class="btn btn-main" href="/contact/">Write to the founders</a> <a class="more" href="/demo/">See it work first</a></p></div></div></section>`,
+<section class="onward"><div class="wrap"><h2>Tell us about your drive</h2><div><p>When it is, how many students, and what you did last year. That is enough for a useful first reply.</p><p class="pair"><a class="btn btn-main" href="/contact/">Write to the founders</a> <a class="more" href="/demo/">See it work first</a></p><p>Not ready to write? ${link("/mock-panel-kit/", "Print our mock panel kit")} and run one this week without us.</p></div></div></section>`,
 };

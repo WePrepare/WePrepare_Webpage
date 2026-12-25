@@ -153,9 +153,17 @@ if (menu) {
   addEventListener("click", (e) => { if (menu.open && !menu.contains(e.target)) menu.open = false; });
 }
 // ---- the app is up only in the evening: outside those hours, say so instead of opening a page that can't answer ----
-const hours = $("[data-hours]"), signIn = $("[data-try]")?.href;
-if (hours?.showModal && signIn) {
-  const isOpen = () => { const h = (Date.now() / 36e5 + 5.5) % 24; return h >= +hours.dataset.from && h < +hours.dataset.to; };      // India time, wherever the visitor is
+const open = document.body.dataset.hours && JSON.parse(document.body.dataset.hours), signIn = $("[data-try]")?.href;
+if (open && signIn && window.HTMLDialogElement) {
+  const isOpen = () => { const h = (Date.now() / 36e5 + 5.5) % 24; return h >= open.from && h < open.to; };      // India time, wherever the visitor is
+  const hours = Object.assign(document.createElement("dialog"), { className: "hours" });
+  hours.setAttribute("aria-labelledby", "hours-title");
+  hours.setAttribute("aria-describedby", "hours-text");
+  hours.innerHTML = `<h2 id="hours-title">Testing is closed right now</h2>
+<p id="hours-text">It is open only from ${open.words}, India time. Please come back then. If you want early access, you can email us.</p>
+<p class="pair"><a class="btn btn-main" href="mailto:${open.email}?subject=${encodeURIComponent(`${open.name}: early access`)}">Email us for early access</a> <button class="btn btn-line" type="button" data-hours-close>Close</button></p>
+<p class="form-copy"><span>${open.email}</span> <button class="btn-copy" type="button" data-copy="${open.email}" hidden>Copy address</button></p>`;
+  document.body.append(hours);
   addEventListener("click", (e) => {
     if (e.target.closest?.("a")?.href !== signIn || isOpen()) return;
     e.preventDefault();
