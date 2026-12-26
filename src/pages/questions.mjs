@@ -45,7 +45,7 @@ const groups = (ctx) => [
     ["Do you train AI models on my answers?", "We don’t train any model on them. Whether the outside services that run the panel keep what they receive is something we’re still checking, and the answer will be on the data page before the first college starts."],
   ]],
   ["For colleges", [
-    ["What does a college get?", "A panel each student can practise with on their own time, notes that quote their answers, and group discussion, viva, coding and aptitude practice in one record.", `<p>${link("/colleges/", "The college page")}</p>`],
+    ["What does a college get?", `A panel each student can practise with on their own time, notes that quote their answers, and ${site.trial ? "" : "group discussion, "}viva, coding and aptitude practice in one record.`, `<p>${link("/colleges/", "The college page")}</p>`],
     ["What can a placement officer (TPO) see?", "Two weekly totals, and any report a student chooses to share. There is no batch report yet."],
     ["Can students use our college login?", "Not yet. Students sign in with an email address and a one-time code."],
     ["Can we upload our student list?", "Not yet. Each student signs in on their own."],

@@ -10,7 +10,7 @@ export const rounds = [
     slug: "technical-interview",
     name: "Technical interview",
     line: "A panel on your subjects, your resume or a job description. It follows up on your answer, and gets harder when you do well.",
-    title: "Technical round practice: get asked why",
+    title: "Technical interview practice for campus placements",
     description: "How to practise a technical interview with an AI panel: what it asks, how follow-ups work, what the notes say, and what it can't judge.",
     lead: "You know how a hash map works. Then someone asks what happens when two keys collide, and you hear yourself say something you’d never write down.",
     sections: (ctx) => [
@@ -266,13 +266,13 @@ const hub = {
   description: "Technical and HR interviews, group discussions, vivas, coding and aptitude: what each round of a campus placement drive tests and how to practise it.",
   crumbs: [["/", "Home"], ["/rounds/", "Rounds"]],
   body: (ctx) => `<div class="page-head"><div class="wrap"><h1>Six rounds, and which one to practise first</h1><p class="lead">Few drives use all six. Find out which rounds yours has, then start with the one you’ve done least.</p></div></div>
-<div class="outer wall-wrap"><ul class="wall">${rounds.map((r) => `<li data-tone="${feature(r.slug).tone}"><a href="/rounds/${r.slug}/">${shot(feature(r.slug), "(max-width: 56rem) 92vw, 50vw")}<h2>${r.name}</h2><p>${r.line}</p></a></li>`).join("")}</ul></div>
+<div class="outer wall-wrap"><ul class="wall">${rounds.map((r) => `<li data-tone="${feature(r.slug).tone}"><a href="/rounds/${r.slug}/">${shot(feature(r.slug), "(max-width: 56rem) 92vw, 50vw")}<h2>${r.name}</h2><p>${(site.trial && feature(r.slug).trialLine) || r.line}</p></a></li>`).join("")}</ul></div>
 <div class="wrap qas">
 ${qa(ctx, "Which round should I practise first?", "The one you have never done aloud. For many students that is the panel interview or the group discussion, because both need other people.",
   table(["If this is you", "Start with"], [
     ["You’ve never faced a panel", `<a href="/rounds/technical-interview/">Technical interview</a>, 15 minutes, on your strongest subject`],
     ["You know it but can’t say it", `<a href="/rounds/technical-interview/">Technical interview</a>, spoken, one topic`],
-    ["You go quiet in groups", `<a href="/rounds/group-discussion/">Group discussion</a> with AI participants`],
+    ["You go quiet in groups", site.trial ? `<a href="/mock-panel-kit/#can-we-use-it-for-a-group-discussion">A discussion with friends</a>, until our AI one opens` : `<a href="/rounds/group-discussion/">Group discussion</a> with AI participants`],
     ["Your stories run long", `<a href="/rounds/hr-interview/">HR interview</a>`],
     ["You solve problems in silence", `<a href="/rounds/coding-round/">Coding round</a>`],
     ["A lab exam is near", `<a href="/rounds/course-viva/">Course viva</a>, if your college’s courses are loaded`],

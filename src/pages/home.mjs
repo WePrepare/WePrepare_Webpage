@@ -66,7 +66,7 @@ export default {
 
 <section class="chap rounds-chap" data-tone="green"><div class="outer">
   ${chapter("rounds", "Six rounds, the way a placement drive runs them. You speak or type, and somebody answers.")}
-  <ul class="wall">${inGroup("rounds").map((f) => `<li data-tone="${f.tone}"><a href="${f.href}">${shot(f, "(max-width: 56rem) 92vw, 50vw")}<h3>${f.name}</h3><p>${f.line}</p></a></li>`).join("")}</ul>
+  <ul class="wall">${inGroup("rounds").map((f) => `<li data-tone="${f.tone}"><a href="${f.href}">${shot(f, "(max-width: 56rem) 92vw, 50vw")}<h3>${f.name}</h3><p>${(site.trial && f.trialLine) || f.line}</p></a></li>`).join("")}</ul>
 </div></section>
 
 <section class="sec" data-tone="blue"><div class="inner">
