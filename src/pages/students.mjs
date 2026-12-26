@@ -32,7 +32,7 @@ ${qa(ctx, "What else is there besides the interview?", "Ways to aim it at your o
 ${qa(ctx, "Where should I start?", "Start from what’s coming next for you. One short session on the right thing beats an evening of reading.",
   table(["What’s coming", "Start with", "Then"], [
     ["A drive in a few days", "A 30-minute interview from the company’s job description", "Redo the two weakest questions the next day"],
-    ["A drive next month", "A goal for the role, and its first interview", "One interview and one discussion a week"],
+    ["A drive next month", "A goal for the role, and its first interview", site.trial ? "One interview a week, and one discussion with friends" : "One interview and one discussion a week"],
     site.trial ? ["A group discussion", `One with friends in the same room. ${link("/mock-panel-kit/#can-we-use-it-for-a-group-discussion", "How to run it")}`, "One with AI participants, once that round opens"] : ["A group discussion", "One discussion with AI participants", "One with friends in the same room"],
     ["A lab viva", "A viva on your slides, if your college’s courses are loaded", "Reread the pages it quoted"],
     ["Nothing yet", "Fifteen minutes on a subject you think you know", "See what the notes say"],

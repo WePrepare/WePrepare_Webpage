@@ -6,8 +6,8 @@
  },
  "/brief/": {
   "published": "2026-12-07",
-  "modified": "2026-12-25",
-  "hash": "700307819b5b"
+  "modified": "2026-12-26",
+  "hash": "d2b76bdffc00"
  },
  "/colleges/": {
   "published": "2026-12-07",
@@ -36,8 +36,8 @@
  },
  "/": {
   "published": "2026-12-07",
-  "modified": "2026-12-25",
-  "hash": "899704ec6ad7"
+  "modified": "2026-12-26",
+  "hash": "153946b491f9"
  },
  "/how-we-measure/": {
   "published": "2026-12-07",
@@ -51,8 +51,8 @@
  },
  "/rounds/": {
   "published": "2026-12-07",
-  "modified": "2026-12-24",
-  "hash": "cb25d5bb4e65"
+  "modified": "2026-12-26",
+  "hash": "c62c554c8e2b"
  },
  "/rounds/technical-interview/": {
   "published": "2026-12-07",
@@ -86,8 +86,8 @@
  },
  "/students/": {
   "published": "2026-12-07",
-  "modified": "2026-12-25",
-  "hash": "14d2142e0800"
+  "modified": "2026-12-26",
+  "hash": "02fd3429b103"
  },
  "/how-it-works/": {
   "published": "2026-12-07",
@@ -101,8 +101,8 @@
  },
  "/questions/": {
   "published": "2026-12-07",
-  "modified": "2026-12-25",
-  "hash": "e180c92ac6f9"
+  "modified": "2026-12-26",
+  "hash": "2c14113408f7"
  },
  "/colleges/pilot/": {
   "published": "2026-12-07",
@@ -161,8 +161,8 @@
  },
  "/mock-panel-kit/": {
   "published": "2026-12-24",
-  "modified": "2026-12-25",
-  "hash": "0cbf9e620107"
+  "modified": "2026-12-26",
+  "hash": "0a4abaf86b87"
  },
  "/privacy/": {
   "published": "2026-12-25",

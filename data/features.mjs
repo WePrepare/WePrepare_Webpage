@@ -61,6 +61,8 @@ export const features = [
     id: "group-discussion", about: "group discussions", group: "rounds", name: "Group discussion", href: "/rounds/group-discussion/", pic: "discussion", tone: "teal",
     promise: "A seat at a table that argues back",
     line: "AI participants who take a side and answer you by name. Your friends can join too.",
+    // Said on the cards while `site.trial` is on: the round is closed until testing ends.
+    trialLine: "Not open while we’re testing. Watch a recording, or run one with friends.",
     does: "Runs a timed discussion with AI participants, and friends if you like", gets: "How long you spoke, whose points you built on, and where you could have come in", not: "It isn’t as noisy as ten nervous people in one room",
     alt: "A round table from above with five different chairs. Name cards read Arjun, Bhavana, Farhan, Dev and You. The topic in the middle: “Will AI create more jobs than it takes?”",
   },
