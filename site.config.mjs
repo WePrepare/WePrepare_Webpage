@@ -48,7 +48,7 @@ export const site = {
 
   // The one address the whole team reads. The contact form, the footer, /brief/ and the structured data all use it,
   // and the build refuses any other address on a page. When there is an address on weprepare.tech, change it here only.
-  teamEmail: "weprepare.ai@gmail.com",
+  teamEmail: "team@weprepare.tech",
 
   // The positioning sentence (who, what they struggle with, unlike what). Decided before the copy.
   positioning:
